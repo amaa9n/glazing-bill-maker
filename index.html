@@ -2161,6 +2161,421 @@
     .scroll-thumb{ transition:opacity .2s linear; }
   }
 
+  /* ============================================================
+     ALIGNMENT SYSTEM — ek hi margin, 8pt grid, native app jaisa
+     Screen margin har jagah 16px. Har card ki padding 16px, isliye
+     stacked cards ke andar ke kinare ek hi vertical line par milte
+     hain. Saari spacing 8 ke multiples me (8/16/24), saare buttons
+     barabar height (48 standard, 56 primary/action, 44 chhote),
+     grid wale buttons barabar width ke. Koi tile idhar-udhar nahi.
+     ============================================================ */
+  :root{--margin:16px;--pad:16px;--gap:8px;--gap-lg:16px;--btn-h:48px;--btn-h-lg:56px}
+  body{padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wrap{max-width:1240px;padding:max(16px,env(safe-area-inset-top,0px)) var(--margin) 16px}
+
+  /* ---- upar wali patti: brand | menu (bilkul beech me) | profile ---- */
+  .topbar{
+    display:grid;grid-template-columns:1fr minmax(320px,560px) 1fr;
+    grid-template-areas:"brand menu profile";
+    align-items:center;gap:var(--gap-lg);
+    padding:var(--pad);margin-bottom:var(--gap-lg);border-radius:32px;
+    top:16px;
+  }
+  .brandline{grid-area:brand;justify-self:start;gap:12px;min-height:48px}
+  .brandmark{width:48px;height:48px;border-radius:14px}
+  .brandline .eyebrow{line-height:16px}
+  .brandline .b1{line-height:24px}
+  .bubble-menu{grid-area:menu;justify-self:stretch;width:100%;max-width:none;height:64px;margin:0}
+  .bubble-indicator{top:0;height:100%;aspect-ratio:1}
+  .bubble-item svg{width:24px;height:24px;display:block}
+  .bubble-item .blabel{bottom:8px;height:16px;line-height:16px}
+  .bubble-item.active svg{transform:translate3d(0,-8px,0) scale(1.06)}
+  .bills-count{top:8px;left:calc(50% + 4px);min-width:20px;height:20px;padding:0 6px;line-height:20px}
+  .bubble-item.active .bills-count{transform:translate3d(0,-8px,0)}
+  .profile-switch{grid-area:profile;justify-self:end;gap:var(--gap);min-height:48px}
+  .profile-switch select,.profile-switch .btn{height:48px;min-height:48px}
+  .profile-switch .btn{padding:0 16px;white-space:nowrap}
+
+  /* select par apna chevron — har browser me ek jaisa, kinare se 16px */
+  select{
+    appearance:none;-webkit-appearance:none;
+    padding:0 40px 0 16px;height:48px;min-height:48px;line-height:normal;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),linear-gradient(180deg,var(--clear-1),var(--clear-2));
+    background-repeat:no-repeat,no-repeat;
+    background-position:right 16px center,0 0;
+    background-size:16px 16px,100% 100%;
+  }
+  input{height:48px;min-height:48px;padding:0 16px;line-height:normal}
+  textarea{min-height:72px;padding:12px 16px;line-height:24px}
+  label{margin:0 0 8px;line-height:16px}
+  .field{margin-bottom:16px}
+  .grid2{gap:var(--gap-lg)}
+  .grid2>.field{margin-bottom:0}
+  .grid2+.field{margin-top:16px}
+
+  /* ---- buttons: ek height, ek padding, text baseline beech me ---- */
+  .btn{
+    height:var(--btn-h);min-height:var(--btn-h);padding:0 16px;gap:8px;
+    font-size:16px;line-height:20px;text-align:center;white-space:normal;
+  }
+  .btn svg{display:block;flex:none}
+  .drawer-close,.ib-close,.extra-remove{width:40px;height:40px;min-height:40px;padding:0;line-height:40px}
+
+  /* ---- install banner ---- */
+  .install-banner{
+    grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;
+    gap:var(--gap-lg);padding:var(--pad);margin-bottom:var(--gap-lg);border-radius:28px;
+  }
+  .ib-icon{width:48px;height:48px;border-radius:14px;margin:0}
+  .ib-text b{line-height:24px}
+  .ib-text span{line-height:20px;margin-top:0}
+  .install-banner .btn{height:48px;min-height:48px;padding:0 16px;white-space:nowrap}
+  .ib-close{margin:0}
+
+  /* ---- do column: kinare mile hue, beech me sirf 16 ---- */
+  .layout{grid-template-columns:minmax(400px,480px) minmax(0,1fr);gap:var(--gap-lg)}
+  .wizard{padding:var(--pad);border-radius:32px}
+  .preview-col{top:128px;display:flex;flex-direction:column;align-items:stretch}
+  .preview-label{
+    height:48px;min-height:48px;padding:0 16px;margin:0 0 16px;gap:16px;
+    line-height:20px;border-radius:999px;
+  }
+  .preview-label span{min-width:0}
+  .a4{width:100%;max-width:none;margin:0;border-radius:24px}
+  body[data-step="5"] .preview-col .a4,
+  body[data-step="5"] .bill-actions{width:100%;min-width:0;max-width:none}
+  body[data-step="5"] .bill-actions{margin:16px 0 0;padding:var(--pad);border-radius:28px}
+  .bill-actions .export-grid{margin:0}
+  .bill-actions .share-main{height:56px;min-height:56px;margin-top:8px;padding:0 16px;border-radius:16px}
+  .bill-actions .field{margin:16px 0 0}
+  .file-note{margin:8px 0 0;line-height:20px}
+
+  /* ---- steps: gole ek line par, label har gole ke bilkul neeche ---- */
+  .progress{margin:0 0 16px;padding:0}
+  .pline-track{left:10%;right:10%;top:20px;height:4px}
+  .pstep{min-height:64px;padding:0;gap:8px}
+  .pstep .dot{width:40px;height:40px;font-size:15px;line-height:40px}
+  .pstep .plabel{height:16px;line-height:16px;font-size:11px;white-space:nowrap}
+
+  /* ---- sawaal wale panels ---- */
+  .q{margin:0 0 8px;line-height:1.16}
+  .qsub{margin:0 0 16px;line-height:24px}
+  .prefix-row{gap:8px;margin-bottom:16px;min-height:40px;align-items:center;flex-wrap:nowrap}
+  .prefix-chip{
+    display:inline-flex;align-items:center;height:40px;padding:0 16px;
+    line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
+  .prefix-row span:last-child{line-height:20px;white-space:nowrap}
+  .big-input{gap:16px;align-items:center}
+  .big-input input{height:72px;min-height:72px;padding:0 8px;border-radius:20px;line-height:72px}
+  .stepper{width:56px;height:56px;font-size:26px;line-height:56px;padding:0}
+  .full-bill,.subject-preview,.off-note,.zero-note{
+    margin-top:16px;padding:var(--pad);border-radius:20px;line-height:24px;
+  }
+  .subject-preview{margin-top:0}
+  .party-picker{margin-top:16px}
+  .party-row{gap:8px;align-items:stretch}
+  .party-row select{flex:1 1 auto;min-width:0;height:48px;border-radius:16px;font-size:15px}
+  .party-row .btn{flex:none;height:48px;min-height:48px;padding:0 16px;border-radius:16px;white-space:nowrap}
+  .party-detail{margin:8px 0 0;line-height:20px}
+  .made-toggle{margin-bottom:16px}
+  .seg2{gap:4px;padding:4px;margin-bottom:16px}
+  .seg2 button{height:44px;min-height:44px;padding:0 8px;line-height:20px}
+  .rate-badge{
+    display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;
+    margin-bottom:16px;line-height:20px;
+  }
+  .amount-live{margin-top:16px;min-height:72px;padding:var(--pad);border-radius:20px;align-items:center}
+  .amount-live .al-label{line-height:16px}
+  .amount-live .al-calc{margin-top:4px;line-height:20px}
+  .amount-live .al-val{line-height:1}
+  .running{margin:8px 0 0;line-height:20px}
+  .extra-ask{margin-top:16px;padding:var(--pad);border-radius:24px}
+  .extra-q{margin:0 0 8px;line-height:24px}
+  .extra-sub{margin:0 0 16px;line-height:20px}
+  .extra-ask .made-toggle{margin-bottom:0}
+  .extra-card{margin-top:16px;padding:var(--pad);border-radius:20px}
+  .extra-head{gap:16px;margin-bottom:16px;min-height:40px;align-items:center}
+  .extra-amt{margin:8px 0 0;line-height:24px}
+  .add-extra-btn{width:100%;height:48px;min-height:48px;margin-top:16px;padding:0 16px;border-radius:16px}
+  .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+  .chip{height:44px;min-height:44px;padding:0 8px;line-height:20px;text-align:center;white-space:nowrap}
+  .err{margin:16px 0 0;padding:var(--pad);border-radius:20px;line-height:24px}
+  .summary-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+  .sum-chip{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    height:44px;min-height:44px;padding:0 12px;line-height:20px;text-align:center;
+    white-space:nowrap;overflow:hidden;
+  }
+  .sum-chip:last-child:nth-child(odd){grid-column:span 2}
+
+  /* ---- neeche wala action bar: Peeche fixed, Aage Badho baaki ---- */
+  .nav{gap:8px;margin-top:24px;padding:8px;border-radius:999px;align-items:stretch}
+  .nav .btn{height:56px;min-height:56px;padding:0 16px;font-size:16.5px}
+  .nav .btn:first-child:not(.grow){flex:0 0 128px}
+  .nav .grow{flex:1 1 auto;min-width:0}
+
+  /* ---- bill ready ---- */
+  .ready-head{gap:16px;margin-bottom:8px;min-height:48px}
+  .ready-tick{width:48px;height:48px}
+  .saved-indicator{gap:8px;min-height:48px;margin-top:16px;padding:8px 16px;border-radius:16px;line-height:20px}
+  .sum-rows{margin:16px 0 8px;border-radius:24px}
+  .sum-row{gap:16px;min-height:56px;padding:8px 16px;align-items:center}
+  .sum-row .sr-l{line-height:20px}
+  .sum-row .sr-v,.sum-row .sr-edit{line-height:24px}
+  .sum-total{min-height:72px;padding:var(--pad);margin:0;border-radius:24px;align-items:center}
+  .sum-total .st-l{line-height:16px}
+  .sum-total .st-v{line-height:1}
+  .words{margin:8px 0 0;line-height:20px}
+  .qr-ask{margin-top:16px;padding:var(--pad);border-radius:24px}
+  .qr-ask .extra-q{margin-bottom:8px}
+  .qr-ask-sub{margin:0 0 16px;line-height:20px}
+  .qr-fields{margin-top:16px}
+  .pay-box{margin-top:16px;padding:var(--pad);border-radius:24px}
+  .pay-head{gap:16px;margin-bottom:16px;min-height:40px}
+  .pay-icon{width:40px;height:40px}
+  .pay-title b{line-height:24px}
+  .pay-title span{line-height:16px;margin-top:0}
+  .pay-fixed{height:32px;padding:0 12px;gap:4px;line-height:32px}
+  .pay-main{gap:16px;margin-bottom:16px;align-items:center}
+  .pay-qr{width:96px;height:96px;border-radius:16px}
+  .pay-amt-label{line-height:16px}
+  .pay-amt{line-height:32px}
+  .pay-upi{margin-top:4px;line-height:20px}
+  .pay-status{margin-top:4px;line-height:20px}
+  .pay-link{gap:8px;height:48px;padding:0 16px;border-radius:16px}
+  .pay-link input{height:auto;min-height:0;padding:0;line-height:20px}
+  .pay-actions{gap:8px;margin-top:8px}
+  .pay-actions .btn{flex:1 1 0;min-width:0;height:48px;min-height:48px;padding:0 8px;border-radius:16px;white-space:nowrap}
+  .qr-upload-row{gap:8px;margin-top:16px;align-items:stretch;flex-wrap:nowrap}
+  .qr-upload-row .btn{flex:1 1 0;min-width:0;height:48px;min-height:48px;padding:0 12px;border-radius:16px}
+  .qr-thumb{width:48px;height:48px;border-radius:12px;align-self:center}
+  .qr-note{margin:8px 0 0;line-height:20px}
+
+  /* ---- download / share tiles: barabar width, barabar height ---- */
+  .export-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+  .export-grid .btn{height:56px;min-height:56px;padding:0 8px;border-radius:16px;font-size:15px}
+  .share-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+  .share-grid .btn{height:64px;min-height:64px;padding:8px;border-radius:16px;flex-direction:column;gap:2px;line-height:20px}
+  .share-grid .btn small{line-height:16px}
+  .detail-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+  .detail-actions .btn{height:56px;min-height:56px;padding:0 8px;border-radius:16px}
+
+  /* ---- sheets: chaaron taraf 16 ka margin, andar bhi 16 ---- */
+  .drawer{
+    top:16px;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(440px,calc(100vw - 32px));border-radius:32px;
+  }
+  .help-sheet,.bills-sheet{
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(660px,calc(100vw - 32px));border-radius:32px;
+  }
+  .bills-sheet{width:min(700px,calc(100vw - 32px))}
+  .drawer-head,.help-head{gap:16px;padding:24px 16px 16px;align-items:flex-start}
+  .drawer-head::before,.help-head::before{top:8px}
+  .drawer-head h2,.help-head h2{line-height:32px}
+  .drawer-head p,.help-head p{margin:4px 0 0;line-height:20px}
+  .drawer-body,.help-body,.bills-body{padding:16px}
+  .drawer-body h3{gap:8px;margin:24px 0 8px;line-height:24px}
+  .drawer-body h3:first-child{margin-top:0}
+  .drawer-body h3 .tag{height:24px;padding:0 8px;line-height:24px}
+  .drawer-body .hint{margin:0 0 16px;line-height:24px}
+  .sb-item{padding:var(--pad);margin-bottom:16px;border-radius:24px}
+  .sb-item h4{margin:0 0 16px;line-height:24px}
+  .rate-input input{height:56px;min-height:56px;padding:0 16px 0 48px;border-radius:16px;line-height:56px}
+  .rate-input .rs{left:16px;line-height:24px}
+  .saved-note{margin:8px 0 0;min-height:20px;line-height:20px}
+  .help-sec{padding:var(--pad);margin-bottom:16px;border-radius:24px}
+  .help-sec:last-child{margin-bottom:0}
+  .help-sec h3{gap:8px;margin:0 0 8px;min-height:32px;line-height:24px}
+  .help-sec h3 .hs-ic{width:32px;height:32px;border-radius:8px}
+  .help-sec>p{margin:0 0 8px;line-height:24px}
+  .help-steps{margin:0}
+  .help-steps li{padding:8px 0 8px 48px;min-height:48px;line-height:24px}
+  .help-steps li::before{left:0;top:8px;width:32px;height:32px;line-height:32px}
+  .help-note{margin-top:16px;padding:var(--pad);border-radius:20px;line-height:24px}
+  .help-plat{margin:16px 0 8px;line-height:16px}
+  .help-sec .btn{width:100%;height:48px;min-height:48px;margin-top:16px;padding:0 16px}
+
+  /* theme tiles: sab ek height, naam ke liye fixed jagah */
+  .theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+  .theme-opt{display:flex;flex-direction:column;padding:8px;border-radius:20px}
+  .theme-swatch{width:100%;height:56px;border-radius:14px}
+  .theme-name{
+    display:flex;align-items:center;justify-content:center;
+    height:32px;margin-top:8px;line-height:16px;text-align:center;
+  }
+  .theme-check{top:16px;right:16px;width:24px;height:24px}
+
+  /* party / profile cards */
+  .party-list,.profile-list{gap:8px;margin-bottom:16px}
+  .party-card,.profile-card{padding:var(--pad);border-radius:24px}
+  .party-card .pc-head,.profile-card .pc-head{gap:16px;align-items:center;min-height:24px}
+  .party-card .pc-name,.profile-card .pf-name{line-height:24px}
+  .party-card .pc-addr{margin-top:8px;line-height:20px}
+  .party-card .pc-vendor,.profile-card .pf-sub{margin-top:4px;line-height:16px}
+  .profile-card .pf-logo{width:48px;height:48px;border-radius:14px}
+  .party-card .pc-actions,.profile-card .pc-actions{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px;
+  }
+  .party-card .pc-actions .btn,.profile-card .pc-actions .btn{
+    height:44px;min-height:44px;padding:0 8px;border-radius:14px;white-space:nowrap;
+  }
+  .party-card .pc-actions .btn:first-child,.profile-card .pc-actions .btn:first-child{grid-column:span 2}
+  .party-form{padding:var(--pad);margin-bottom:16px;border-radius:24px}
+  .party-form h4{margin:0 0 16px;line-height:24px}
+  .party-form .pf-actions{gap:8px;margin-top:16px}
+  #profileForm .pf-actions{margin-top:16px !important}
+  .party-form .pf-actions .btn{flex:1 1 0;min-width:0;height:48px;min-height:48px;padding:0 8px;border-radius:16px}
+
+  /* saved bills */
+  .g-mini{gap:16px;min-height:56px;padding:8px 16px;margin-bottom:16px;border-radius:20px;line-height:20px}
+  .g-mini .g-dot{margin-top:0}
+  .bills-tools{gap:8px;margin-bottom:16px}
+  .bills-search svg{left:16px}
+  .bills-search input{height:48px;min-height:48px;padding:0 16px 0 44px}
+  .bills-summary{gap:8px 16px;min-height:48px;padding:8px 16px;margin-bottom:16px;border-radius:20px;align-items:center;line-height:20px}
+  .bill-list{gap:8px}
+  .bill-card{gap:16px;min-height:80px;padding:var(--pad);border-radius:24px;align-items:center}
+  .bill-card .bc-ic{width:48px;height:48px;border-radius:14px}
+  .bill-card .bc-title{line-height:24px}
+  .bill-card .bc-sub{margin-top:0;line-height:20px}
+  .bill-card .bc-amt b{line-height:24px}
+  .bill-card .bc-amt span{margin-top:0;line-height:16px}
+  .bills-empty{padding:32px 16px;border-radius:24px}
+  .bills-empty .be-ic{width:56px;height:56px;margin:0 auto 16px;border-radius:16px}
+  .bills-empty h3{margin:0 0 8px;line-height:24px}
+  .bills-empty p{line-height:24px}
+  .detail-top{gap:8px;margin-bottom:16px;align-items:center;min-height:48px}
+  .detail-top .btn{height:48px;min-height:48px;padding:0 16px;flex:none}
+  .detail-top .dt-title{line-height:24px}
+  .detail-top .dt-sub{margin-top:0;line-height:16px}
+  .bills-detail .a4{width:100%;max-width:none;margin:0;border-radius:20px}
+
+  /* Google backup + settings ke baaki buttons */
+  .gbackup-card{padding:var(--pad);margin-bottom:16px;border-radius:24px}
+  .g-status{gap:16px;align-items:flex-start}
+  .g-dot{width:12px;height:12px;margin-top:6px}
+  .g-status-title{line-height:24px}
+  .g-status-sub{margin-top:0;line-height:20px}
+  .g-last{margin-top:4px;line-height:16px}
+  .google-btn{width:100%;height:56px;min-height:56px;margin-top:16px;padding:0 16px;border-radius:16px}
+  .g-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+  .g-actions .btn{height:48px;min-height:48px;padding:0 8px;border-radius:16px}
+  .g-disconnect{width:100%;height:48px;min-height:48px;margin-top:8px;padding:0 16px}
+  .drawer-body .grid2>.btn{height:56px;min-height:56px;padding:0 8px;border-radius:16px}
+  #resetBtn{width:100%;height:48px;min-height:48px;margin-top:16px !important;padding:0 16px}
+  #subjectAutoBtn{height:40px;min-height:40px !important;padding:0 16px !important;vertical-align:middle}
+  #fileAutoBtn{height:48px;min-height:48px;padding:0 16px;border-radius:16px}
+
+  /* modal: dono buttons barabar */
+  .modal-bg{padding:16px}
+  .modal{max-width:420px;padding:24px;border-radius:28px}
+  .modal h3{margin:0 0 8px;line-height:24px}
+  .modal p{margin:0 0 16px;line-height:24px}
+  .modal .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+  .modal .acts .btn{height:48px;min-height:48px;padding:0 8px}
+
+  /* tablet: menu dusri line par, poori width — kinare phir bhi mile hue */
+  @media (max-width:1023px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .preview-col{position:static;margin-top:16px}
+    .topbar{
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:"brand profile" "menu menu";
+    }
+    .bubble-menu{order:initial}
+    .profile-switch{order:initial;width:auto}
+    .profile-switch select{flex:none}
+    body[data-step="5"] .preview-col{order:-1;margin-top:0}
+    body[data-step="5"] .wizard{margin-top:0}
+  }
+
+  /* phone: wahi 16 margin, wahi heights — bas type thoda chhota */
+  @media (max-width:560px){
+    body{padding-bottom:0}
+    .wrap{
+      padding:max(16px,env(safe-area-inset-top,0px)) var(--margin) calc(16px + env(safe-area-inset-bottom,0px));
+      min-height:calc(100dvh - var(--bottom-padding,0px));
+    }
+    .topbar{
+      grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"brand" "menu" "profile";
+      gap:16px;padding:var(--pad);margin-bottom:16px;border-radius:28px;top:auto;
+    }
+    .brandline{min-height:40px;gap:12px}
+    .brandmark{width:40px;height:40px;border-radius:12px}
+    .brandline .eyebrow{font-size:10px;line-height:16px}
+    .brandline .b1{font-size:20px;line-height:24px}
+    .bubble-menu{height:56px}
+    .bubble-item svg{width:24px;height:24px}
+    .bubble-item .blabel{bottom:4px;font-size:10.5px}
+    .bubble-item.active svg{transform:translate3d(0,-8px,0) scale(1.06)}
+    .profile-switch{justify-self:stretch;width:100%}
+    .profile-switch select{flex:1 1 auto;min-width:0;max-width:none}
+    .install-banner{
+      grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+      gap:8px 16px;padding:var(--pad);margin-bottom:16px;border-radius:24px;
+    }
+    .ib-icon{width:40px;height:40px;border-radius:12px}
+    .install-banner .btn{grid-column:1/-1;justify-self:stretch;width:100%;height:44px;min-height:44px;padding:0 16px}
+    .ib-close{grid-column:3;grid-row:1}
+    .layout{flex:1 1 auto;display:flex;flex-direction:column;gap:16px}
+    .wizard{flex:1 1 auto;display:flex;flex-direction:column;padding:var(--pad);border-radius:28px}
+    .panel.active{flex:1 1 auto;display:flex;flex-direction:column}
+    .progress{margin-bottom:16px}
+    .pline-track{top:20px}
+    .pstep{min-height:64px;gap:8px;padding:0}
+    .pstep .dot{width:40px;height:40px;font-size:14px;line-height:40px}
+    .pstep .plabel{display:block;font-size:10px}
+    body[data-step="1"] .progress{margin-bottom:16px}
+    .q,body[data-step="1"] .q{font-size:28px;margin-bottom:8px}
+    .qsub,body[data-step="1"] .qsub{font-size:15px;line-height:20px;margin-bottom:16px}
+    .prefix-chip{font-size:13px}
+    .big-input{gap:8px}
+    .big-input input,body[data-step="1"] .big-input input{height:64px;min-height:64px;font-size:32px;line-height:64px;border-radius:20px}
+    .stepper{width:52px;height:52px;line-height:52px}
+    .full-bill,body[data-step="1"] .full-bill{margin-top:16px;padding:var(--pad)}
+    .party-picker{margin-top:16px}
+    .party-row select,.party-row .btn{height:48px;min-height:48px}
+    .party-detail{display:none}
+    .amount-live .al-val,.sum-total .st-v{font-size:27px}
+    .chip{height:44px;min-height:44px;padding:0 4px;font-size:13px}
+    .field{margin-bottom:16px}
+    label{font-size:12px;margin-bottom:8px}
+    input,select{height:48px;min-height:48px}
+    .summary-strip{display:none}
+    .nav{
+      bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      margin-top:auto;padding:8px;gap:8px;
+    }
+    .panel.active>*:nth-last-child(2){margin-bottom:16px}
+    .nav .btn{height:56px;min-height:56px;padding:0 16px;font-size:16px}
+    .nav .btn:first-child:not(.grow){flex-basis:112px}
+    .export-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .export-grid .btn{height:56px;min-height:56px;padding:0 4px;font-size:14px;gap:4px}
+    .preview-col{margin-top:0}
+    body[data-step="5"] .bill-actions{padding:var(--pad);margin-top:16px;border-radius:24px}
+    .drawer{top:16px;right:16px;width:calc(100vw - 32px)}
+    .help-sheet,.bills-sheet{width:calc(100vw - 32px);border-radius:28px}
+    .drawer-body,.help-body,.bills-body{padding:16px}
+    .bill-card{padding:var(--pad);gap:16px;min-height:80px}
+    .bill-card .bc-ic{width:48px;height:48px}
+    .bill-card .bc-chev{display:block}
+    .share-grid .btn{height:64px;min-height:64px;font-size:14px}
+    .sum-row{min-height:56px;padding:8px 16px}
+    .qr-ask,.pay-box{padding:var(--pad);border-radius:24px}
+    .pay-qr{width:88px;height:88px}
+    .pay-actions .btn{font-size:14px;padding:0 4px}
+    .theme-swatch{height:48px}
+  }
+  @media (max-width:380px){
+    .pstep .plabel{display:block;font-size:9.5px}
+    .export-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .nav .btn:first-child:not(.grow){flex-basis:104px}
+    .party-row .btn{padding:0 12px}
+  }
+
 </style>
 </head>
 <body data-step="1">
