@@ -477,18 +477,77 @@
   }
   .saved-note{font-size:13px;color:var(--green);font-weight:700;min-height:20px;margin:4px 0 0}
 
-  /* toast + modal: floating glass */
+  /* ---------- Dynamic Island toast: upar kaala pill, spring se expand/shrink ----------
+     Band haalat = asli Dynamic Island jaisa 126x37 pill; khulne par icon + text ke
+     hisaab se smooth morph hota hai, phir wapas sikud kar gayab. */
   .toast{
-    position:fixed;left:50%;transform:translate(-50%,24px) scale(.96);
-    bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    z-index:120;max-width:92vw;text-align:center;
-    padding:15px 24px;border-radius:999px;font-weight:700;font-size:14.5px;line-height:1.45;
-    color:#fff;background:rgba(18,26,42,.66);border:1px solid rgba(255,255,255,.34);
-    -webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 22px 50px rgba(0,0,0,.4);
-    opacity:0;pointer-events:none;transition:opacity .4s var(--ease), transform .4s var(--spring);
+    --island-accent:#30d158;
+    position:fixed;z-index:200;
+    top:calc(max(12px, env(safe-area-inset-top,0px) - 46px));
+    left:50%;transform:translate(-50%,0);
+    width:126px;height:37px;max-width:calc(100vw - 20px);
+    display:flex;align-items:center;gap:11px;
+    padding:8px 18px 8px 9px;border-radius:999px;overflow:hidden;
+    color:#fff;background:#000;border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 18px 44px rgba(0,0,0,.42), 0 4px 14px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.14);
+    opacity:0;pointer-events:none;cursor:pointer;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    will-change:width,height,opacity,transform;
+    transition:width .58s cubic-bezier(.34,1.28,.4,1), height .58s cubic-bezier(.34,1.28,.4,1),
+               opacity .28s var(--ease), transform .58s cubic-bezier(.34,1.28,.4,1),
+               border-radius .58s cubic-bezier(.34,1.28,.4,1);
   }
-  .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  .toast.show{opacity:1;pointer-events:auto}
+  .toast.leaving{opacity:1;pointer-events:none;transform:translate(-50%,-1px)}
+  .toast.wrap-sub{border-radius:30px;padding-top:11px;padding-bottom:11px}
+  .toast.type-share,.toast.type-download,.toast.type-info{--island-accent:#0a84ff}
+  .toast.type-backup{--island-accent:#64d2ff}
+  .toast.type-restore{--island-accent:#2fd4b6}
+  .toast.type-error,.toast.type-delete{--island-accent:#ff453a}
+  .island-icon{
+    width:38px;height:38px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;color:var(--island-accent);
+    background:rgba(48,209,88,.18);
+    background:color-mix(in srgb, var(--island-accent) 20%, transparent);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--island-accent) 34%, transparent);
+    opacity:0;transform:scale(.55);
+    transition:opacity .2s var(--ease), transform .2s var(--ease), background-color .3s var(--ease), color .3s var(--ease);
+  }
+  .island-text{flex:1 1 auto;min-width:0;opacity:0;transform:translateX(-5px);
+    transition:opacity .2s var(--ease), transform .2s var(--ease)}
+  .toast.show .island-icon{opacity:1;transform:scale(1);
+    transition:opacity .3s var(--ease) .1s, transform .5s cubic-bezier(.34,1.45,.4,1) .08s,
+               background-color .3s var(--ease), color .3s var(--ease)}
+  .toast.show .island-text{opacity:1;transform:none;
+    transition:opacity .32s var(--ease) .14s, transform .5s cubic-bezier(.34,1.3,.4,1) .12s}
+  .toast.leaving .island-icon,.toast.leaving .island-text{
+    opacity:0;transform:scale(.8);transition:opacity .16s var(--ease), transform .16s var(--ease)}
+  .island-title{
+    display:block;font-size:15.5px;font-weight:750;line-height:1.22;letter-spacing:-.018em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .island-sub{
+    display:block;margin-top:1px;font-size:12.5px;font-weight:600;line-height:1.35;
+    color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-variant-numeric:tabular-nums;
+  }
+  .toast.wrap-sub .island-sub{white-space:normal;overflow:visible;text-overflow:clip}
+  .toast.no-sub .island-sub{display:none}
+  /* camera lens — sirf sikudte waqt dikhta hai, asli island jaisa */
+  .island-lens{
+    position:absolute;right:17px;top:50%;width:11px;height:11px;border-radius:50%;
+    transform:translateY(-50%);opacity:0;pointer-events:none;
+    background:radial-gradient(circle at 36% 34%, #3d4b63 0 26%, #141c2a 52%, #05070c 100%);
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.09);
+    transition:opacity .18s var(--ease);
+  }
+  .toast.leaving .island-lens{opacity:1;transition:opacity .22s var(--ease) .16s}
+  .island-icon svg{display:block;animation:islandPop .5s cubic-bezier(.34,1.5,.4,1) .1s both}
+  @keyframes islandPop{from{transform:scale(.4)}to{transform:scale(1)}}
+  .island-icon .ic-draw{stroke-dasharray:26;stroke-dashoffset:26;animation:islandDraw .42s var(--ease) .2s forwards}
+  @keyframes islandDraw{to{stroke-dashoffset:0}}
+  .toast:active{transform:translate(-50%,0) scale(.97)}
   .modal-bg{
     position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:20px;
     background:rgba(8,14,26,.4);
@@ -899,7 +958,6 @@
     .bill-card .bc-chev{display:none}
     .share-grid{gap:8px}
     .share-grid .btn{min-height:58px;padding:12px 6px;font-size:14.5px}
-    .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .ready-tick{width:44px;height:44px}
     .sum-rows{margin:14px 0 10px;border-radius:20px}
     .sum-row{padding:12px 15px;min-height:50px}
@@ -919,7 +977,8 @@
   @media (prefers-reduced-motion:reduce){
     .panel.active,.ready-tick,.modal,.err.show{animation:none}
     .sum-row{transition:none}
-    .btn,.stepper,.chip,.pstep,.drawer,.toast,.help-sheet,.bills-sheet,.bills-bg,.bill-card,.install-banner{transition:none}
+    .btn,.stepper,.chip,.pstep,.drawer,.toast,.toast .island-icon,.toast .island-text,.toast .island-lens,.help-sheet,.bills-sheet,.bills-bg,.bill-card,.install-banner{transition:none}
+    .island-icon svg,.island-icon .ic-draw{animation:none;stroke-dashoffset:0}
     html{scroll-behavior:auto}
   }
   @media (prefers-reduced-transparency:reduce){
@@ -1417,7 +1476,11 @@
   </div>
 </aside>
 
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="island-icon" id="toastIcon" aria-hidden="true"></span>
+  <span class="island-text"><span class="island-title" id="toastTitle"></span><span class="island-sub" id="toastSub"></span></span>
+  <span class="island-lens" aria-hidden="true"></span>
+</div>
 
 <div class="modal-bg" id="modalBg">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1723,6 +1786,7 @@
       for(i = 0; i < savedBills.length; i++)
         if(savedBills[i].id === currentRecordId){ idx = i; break; }
     }
+    var isNewBill = idx < 0;
     if(idx >= 0){
       savedBills[idx].bill = snap;
       savedBills[idx].updatedAt = now;
@@ -1747,6 +1811,8 @@
     var ind = $("savedIndicatorText");
     if(ind) ind.textContent = googleSavedText();
     if(billsOpen) renderBillList();
+    /* naya bill pehli baar save ho tabhi Dynamic Island me "Saved" — edits par repeat nahi */
+    if(isNewBill) toast("Saved", "Bill No. " + state.billNo + " · device me save ho gaya", "success");
     return true;
   }
   function findRecord(id){
@@ -2048,7 +2114,7 @@
   $("fileAutoBtn").addEventListener("click", function(){
     state.fileAuto = true;
     updateWizard();
-    toast("File ka naam auto ho gaya: " + cleanFileName("pdf"));
+    toast("File name auto", cleanFileName("pdf"), "success");
   });
 
   $("nextBillBtn").addEventListener("click", function(){
@@ -2068,7 +2134,7 @@
     fillSidebar();
     maxStepReached = 1;
     goStep(1);
-    toast("Naya bill shuru — Bill No. " + state.billNo + " suggest kiya hai.");
+    toast("Naya bill ready", "Bill No. " + state.billNo + " suggest kiya hai", "info");
   }
 
   /* ---------- sidebar ---------- */
@@ -2149,7 +2215,7 @@
     state.subjectAuto = true;
     updateWizard();
     saveSettings();
-    toast("Subject line date se ban gayi.");
+    toast("Subject ban gaya", "Date se auto line lag gayi", "success");
   });
   document.querySelectorAll("[data-toggle]").forEach(function(seg){
     var f = seg.getAttribute("data-toggle");
@@ -2181,14 +2247,67 @@
     if(modalAction) modalAction();
     modalAction = null;
   });
-  var toastTimer = null;
-  function toast(msg){
+  /* ---------- Dynamic Island toast ----------
+     toast("Saved", "Bill No. 24 · device me save ho gaya", "success")
+     type: success | share | download | backup | restore | info | delete | error */
+  var ISLAND_ICONS = {
+    success:  "<svg width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'><path class='ic-draw' d='M4.5 12.6l4.8 4.8L19.5 6.8'/></svg>",
+    share:    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><path d='M12 15.5V4'/><path d='M7.4 8.2L12 3.6l4.6 4.6'/><path d='M5 13.2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.8'/></svg>",
+    download: "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v10.5'/><path d='M6.6 10.2L12 15.6l5.4-5.4'/><path d='M4.5 20h15'/></svg>",
+    backup:   "<svg width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 19h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.7 9.2 4.6 4.6 0 0 0 7 19z'/><path d='M12 16.8v-5'/><path d='M9.7 14l2.3-2.3 2.3 2.3'/></svg>",
+    restore:  "<svg width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 19h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.7 9.2 4.6 4.6 0 0 0 7 19z'/><path d='M12 11.8v5'/><path d='M9.7 14.5L12 16.8l2.3-2.3'/></svg>",
+    info:     "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.3' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='M12 11v5.2'/><path d='M12 7.6h.01' stroke-width='3.2'/></svg>",
+    "delete": "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16'/><path d='M9.5 7V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V7'/><path d='M6.2 7l.9 12.2A1.8 1.8 0 0 0 8.9 21h6.2a1.8 1.8 0 0 0 1.8-1.8L17.8 7'/><path d='M10 11.2v5.6M14 11.2v5.6'/></svg>",
+    error:    "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.3' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.6v5.4'/><path d='M12 16.4h.01' stroke-width='3.2'/></svg>"
+  };
+  var toastTimer = null, toastFadeTimer = null, toastVisible = false;
+  var islandReduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function hideToast(){
     var el = $("toast");
-    el.textContent = msg;
-    el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3400);
+    if(!toastVisible) return;
+    toastVisible = false;
+    if(islandReduce){ el.classList.remove("show", "leaving"); return; }
+    /* pehle sikud kar island bano, phir gayab */
+    el.classList.remove("show");
+    el.classList.add("leaving");
+    el.style.width = "126px";
+    el.style.height = "37px";
+    clearTimeout(toastFadeTimer);
+    toastFadeTimer = setTimeout(function(){ el.classList.remove("leaving"); }, 430);
   }
+  function toast(title, sub, type){
+    var el = $("toast");
+    type = ISLAND_ICONS[type] ? type : "success";
+    sub = sub || "";
+    clearTimeout(toastTimer);
+    clearTimeout(toastFadeTimer);
+    $("toastIcon").innerHTML = ISLAND_ICONS[type];
+    $("toastTitle").textContent = title;
+    $("toastSub").textContent = sub;
+    var wrap = sub.length > 44;
+    el.className = "toast type-" + type + (wrap ? " wrap-sub" : "") + (sub ? "" : " no-sub");
+    /* khula size naapo: icon + text, screen se bahar kabhi nahi */
+    var maxW = Math.min(window.innerWidth - 20, 420);
+    var textW = Math.max($("toastTitle").scrollWidth, wrap ? 0 : $("toastSub").scrollWidth);
+    var targetW = wrap ? Math.min(maxW, 356)
+                       : Math.min(maxW, Math.max(196, 9 + 38 + 11 + textW + 18 + 2));
+    var wasVisible = toastVisible;
+    toastVisible = true;
+    if(!wasVisible && !islandReduce){
+      el.style.width = "126px";
+      el.style.height = "37px";
+      void el.offsetWidth; /* band island se shuru karo, phir spring se kholo */
+    }
+    el.classList.add("show");
+    el.style.width = targetW + "px";
+    var textH = $("toastTitle").offsetHeight + (sub ? $("toastSub").offsetHeight + 1 : 0);
+    el.style.height = Math.max(56, textH + (wrap ? 22 : 16)) + "px";
+    if(navigator.vibrate) try{ navigator.vibrate(type === "error" ? [12, 40, 12] : 10); }catch(e){}
+    var hold = type === "error" ? 4400 : (wrap ? 4000 : 2700);
+    toastTimer = setTimeout(hideToast, hold);
+  }
+  $("toast").addEventListener("click", hideToast);
 
   /* ---------- export: PDF / Word / Image, asli format exact ---------- */
   var LX = 71, RX = 538, CX = 304.5;
@@ -2387,9 +2506,9 @@
     try{
       downloadBlob(buildPdfBlob(), cleanFileName("pdf"));
       finalize();
-      toast("PDF download ho gayi: " + cleanFileName("pdf") + " · Agli baar Bill No. " + bumpedBillNo(state.billNo) + " suggest hoga.");
+      toast("PDF ready", cleanFileName("pdf") + " · Agla Bill No. " + bumpedBillNo(state.billNo), "download");
     }catch(err){
-      toast("PDF nahi ban payi, dobara try karo.");
+      toast("PDF nahi bani", "Dobara try karo", "error");
     }
   }
 
@@ -2432,10 +2551,10 @@
   function makeImage(type){
     var filename = cleanFileName(type);
     buildImageBlob(type, function(blob){
-      if(!blob){ toast("Image nahi ban payi, dobara try karo."); return; }
+      if(!blob){ toast("Image nahi bani", "Dobara try karo", "error"); return; }
       downloadBlob(blob, filename);
       finalize();
-      toast("Image download ho gayi: " + filename);
+      toast("Image ready", filename, "download");
     });
   }
 
@@ -2570,9 +2689,9 @@
     try{
       downloadBlob(buildDocxBlob(), cleanFileName("docx"));
       finalize();
-      toast("Word file download ho gayi: " + cleanFileName("docx"));
+      toast("Word ready", cleanFileName("docx"), "download");
     }catch(err){
-      toast("Word file nahi ban payi, dobara try karo.");
+      toast("Word file nahi bani", "Dobara try karo", "error");
     }
   }
 
@@ -2585,8 +2704,8 @@
   }
   function shareBlob(blob, filename){
     var done = function(shared){
-      toast(shared ? "Share ho gaya: " + filename
-                   : "File download ho gayi: " + filename);
+      if(shared) toast("Shared", filename, "share");
+      else toast("Downloaded", filename, "download");
     };
     try{
       var file = new File([blob], filename, {type: blob.type});
@@ -2613,13 +2732,13 @@
       } else {
         withBill(rec.bill, function(){
           buildImageBlob("jpg", function(blob){
-            if(!blob){ toast("JPG nahi ban payi, dobara try karo."); return; }
+            if(!blob){ toast("JPG nahi bani", "Dobara try karo", "error"); return; }
             shareBlob(blob, filename);
           });
         });
       }
     }catch(err){
-      toast("File nahi ban payi, dobara try karo.");
+      toast("File nahi bani", "Dobara try karo", "error");
     }
   }
 
@@ -3138,9 +3257,10 @@
         refreshAfterGoogleMerge(out.result);
         setSavedIndicatorGoogle("✓ Device + Google Drive me backup ho gaya · " + googleWhen(googleMeta.lastBackupAt));
         if(out.result.added > 0)
-          toast("Google se " + out.result.added + " bill wapas aa gaye — kul " + out.result.total + " bill save hain, backup bhi ho gaya.");
+          toast("Restore ho gaya", out.result.added + " bill wapas · kul " + out.result.total + " save · backup bhi ho gaya", "restore");
         else if(manualRestore)
-          toast(out.found ? "Google se restore ho gaya — kul " + out.result.total + " bill hain." : "Google par abhi koi backup nahi mila — pehla backup abhi bana diya hai.");
+          if(out.found) toast("Restore ho gaya", "Kul " + out.result.total + " bill hain", "restore");
+          else toast("Pehla backup ban gaya", "Google par pehle koi backup nahi tha", "backup");
         if(googleAgainAfter){ googleAgainAfter = false; queueGoogleBackup(1200); }
         return out;
       })
@@ -3167,7 +3287,7 @@
         googleBusy = false;
         renderGoogleUI();
         setSavedIndicatorGoogle("✓ Device + Google Drive me backup ho gaya · " + googleWhen(googleMeta.lastBackupAt));
-        if(manual) toast("Google Drive me backup ho gaya — " + savedBills.length + " bill surakshit hain.");
+        if(manual) toast("Backup ho gaya", savedBills.length + " bill Google Drive me surakshit", "backup");
         if(googleAgainAfter){ googleAgainAfter = false; queueGoogleBackup(1200); }
       })
       .catch(function(e){
@@ -3177,14 +3297,14 @@
         saveGoogleMeta();
         renderGoogleUI();
         setSavedIndicatorGoogle("✓ Device me save hai · Google backup pending hai — Advance Settings se connect karo.");
-        if(manual) toast(googleError);
+        if(manual) toast("Backup nahi hua", googleError, "error");
       });
   }
   function connectGoogle(){
     if(!googleClientIdValid(googleClientId())){
       $("googleSetup").open = true;
       renderGoogleUI();
-      toast("Pehle Client ID daalo — Help me step-by-step diya hai.");
+      toast("Pehle Client ID daalo", "Help me step-by-step diya hai", "info");
       $("googleClientId").focus();
       return;
     }
@@ -3195,14 +3315,14 @@
       .then(function(){
         googleBusy = false;
         renderGoogleUI();
-        toast("Google connect ho gaya — backup ho raha hai…");
+        toast("Google connect ho gaya", "Backup ho raha hai…", "backup");
         return syncGoogleNow(false);
       })
       .catch(function(e){
         googleBusy = false;
         googleError = googleFriendlyError(e);
         renderGoogleUI();
-        toast(googleError);
+        toast("Google connect nahi hua", googleError, "error");
       });
   }
   function setGoogleClientId(id){
@@ -3236,7 +3356,7 @@
     openModal("Google se restore kar dein?",
       "Google Drive wale backup ke bill is device ke bills ke saath merge ho jayenge — koi bill delete nahi hoga. Settings Google wali ho jayengi, abhi wala bill waisa hi rahega.",
       "Haan, Restore Karo", function(){
-        syncGoogleNow(true).catch(function(e){ toast(googleFriendlyError(e)); });
+        syncGoogleNow(true).catch(function(e){ toast("Restore nahi hua", googleFriendlyError(e), "error"); });
       });
   });
   $("googleDisconnectBtn").addEventListener("click", function(){
@@ -3250,7 +3370,7 @@
     if(token && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke){
       try{ google.accounts.oauth2.revoke(token, function(){}); }catch(e){}
     }
-    toast("Google disconnect ho gaya. Bills device me aur purana backup Drive me surakshit hai.");
+    toast("Google disconnect ho gaya", "Bills device me, purana backup Drive me surakshit hai", "info");
   });
   function openGoogleSettings(){
     if(helpOpen) closeHelpFn();
@@ -3284,7 +3404,7 @@
     var backup = {settings: persisted, savedBills: savedBills, googleClientId: googleClientId()};
     var blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
     downloadBlob(blob, "bill-maker-backup.json");
-    toast("Backup download ho gaya — settings aur " + savedBills.length + " saved bill saath hain.");
+    toast("Backup ready", "Settings + " + savedBills.length + " saved bill download ho gaye", "download");
   });
   $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
   $("importFile").addEventListener("change", function(){
@@ -3318,8 +3438,8 @@
         }
         closeDrawerFn();
         startFresh();
-        toast("Backup load ho gaya — saved bills bhi aa gaye.");
-      }catch(e){ toast("Yeh backup file sahi nahi lagi."); }
+        toast("Backup load ho gaya", "Saved bills bhi aa gaye", "restore");
+      }catch(e){ toast("Backup file sahi nahi lagi", "Doosri file try karo", "error"); }
       $("importFile").value = "";
     };
     reader.readAsText(f);
@@ -3332,7 +3452,7 @@
         persistNow();
         closeDrawerFn();
         startFresh();
-        toast("Original Nov-26 bill wapas aa gaya.");
+        toast("Original bill wapas aa gaya", "Nov-26 wala format lag gaya", "restore");
       });
   });
 
@@ -3441,7 +3561,7 @@
         if(currentRecordId === rec.id){ currentRecordId = null; lastSavedSignature = ""; }
         persistBills();
         showBillList();
-        toast("Bill No. " + rec.bill.billNo + " delete ho gaya.");
+        toast("Deleted", "Bill No. " + rec.bill.billNo + " hat gaya", "delete");
       });
   });
   $("openSavedBtn").addEventListener("click", function(){
@@ -3456,7 +3576,7 @@
     maxStepReached = 5;
     closeBillsFn();
     goStep(5);
-    toast("Bill No. " + state.billNo + " khul gaya — badlaav khud save ho jayega.");
+    toast("Bill khul gaya", "Bill No. " + state.billNo + " · badlaav khud save hoga", "info");
   });
 
   /* ---------- help sheet ---------- */
