@@ -3220,6 +3220,53 @@
     .set-track,.set-list-inner,.drawer-back,#drawerSub,.drawer-head h2{transition:none}
     .set-pane.active{animation:none}
   }
+  /* ============================================================
+     Saved bill preview — compact screen.
+     Bill par tap karte hi wahi asli preview (sheetHtml) chhoti
+     height me khulta hai: upar hi Edit, neeche Edit/Delete aur
+     share ki ek-ek compact row — bina scroll kiye sab dikhe.
+     Preview par tap karne se bada, dobara tap se compact.
+     ============================================================ */
+  .bills-sheet.detail-open .help-head{padding-top:18px;padding-bottom:10px}
+  .bills-sheet.detail-open .help-head p{display:none}
+  .bills-detail .detail-top{margin-bottom:10px;min-height:42px}
+  .bills-detail .detail-top .btn{height:42px;min-height:42px;padding:0 14px;border-radius:14px;font-size:14px}
+  .bills-detail .detail-edit-top{flex:none;padding:0 17px;font-size:14.5px}
+  .bills-detail .dt-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bills-detail .a4{
+    width:min(560px,100%,max(240px,calc((100dvh - 415px)*.7727)));
+    min-width:min(250px,100%);margin:0 auto;cursor:zoom-in;
+    transition:width .38s var(--spring);
+  }
+  .bills-detail .a4.detail-big{width:min(560px,100%);cursor:zoom-out}
+  .detail-hint{
+    text-align:center;color:var(--muted);font-size:11.5px;font-weight:650;
+    margin:7px 0 0;line-height:16px;
+  }
+  .bills-detail .detail-actions{
+    grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:8px;margin-top:9px;
+  }
+  .bills-detail .detail-actions .btn{
+    height:50px;min-height:50px;padding:0 10px;border-radius:16px;font-size:15px;
+  }
+  .bills-detail .share-grid{gap:8px;margin-top:8px}
+  .bills-detail .share-grid .btn{
+    height:48px;min-height:48px;padding:6px 4px;border-radius:15px;
+    font-size:13.5px;flex-direction:row;gap:5px;line-height:18px;white-space:nowrap;
+  }
+  .bills-detail .share-grid .btn small{font-size:11px;line-height:14px}
+  @media (max-width:560px){
+    .bills-detail .a4{width:min(100%,max(240px,calc((100dvh - 430px)*.7727)))}
+    .bills-detail .a4.detail-big{width:100%}
+    .bills-detail .detail-top{gap:7px}
+    .bills-detail .detail-top .btn{padding:0 11px}
+    .bills-detail .detail-edit-top{padding:0 14px}
+    .bills-detail .dt-title{font-size:16.5px}
+    .bills-detail .dt-sub{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bills-detail .a4{transition:none}
+  }
 </style>
 </head>
 <body data-step="1">
@@ -3920,17 +3967,18 @@
           <div class="dt-title" id="detailTitle"></div>
           <div class="dt-sub" id="detailSub"></div>
         </div>
+        <button class="btn btn-primary detail-edit-top" id="editSavedTopBtn" type="button" aria-label="Ye bill edit karo">✎ Edit</button>
       </div>
-      <div class="a4"><div class="sheet" id="detailSheet"></div></div>
-      <div class="share-grid">
-        <button class="btn btn-ghost" id="sharePdfBtn" type="button">Share PDF<small>PDF file</small></button>
-        <button class="btn btn-teal" id="shareWordBtn" type="button">Share Word<small>.docx file</small></button>
-        <button class="btn btn-ghost" id="shareJpgBtn" type="button">Share JPG<small>Photo image</small></button>
-      </div>
-      <p class="file-note">Share dabane par phone ka share menu khulega (WhatsApp waghera). Jahan share na chale, wahan file seedha download ho jayegi.</p>
+      <div class="a4" id="detailA4" role="button" tabindex="0" aria-label="Bill preview — tap karke bada ya compact karo" title="Tap karke bada / compact karo"><div class="sheet" id="detailSheet"></div></div>
+      <p class="detail-hint">Preview par tap karo — bada / compact</p>
       <div class="detail-actions">
-        <button class="btn btn-ghost" id="openSavedBtn" type="button">Bill Kholo / Badlo</button>
+        <button class="btn btn-primary" id="openSavedBtn" type="button">✎ Bill Edit Karo</button>
         <button class="btn btn-danger" id="deleteSavedBtn" type="button">Delete Karo</button>
+      </div>
+      <div class="share-grid">
+        <button class="btn btn-ghost" id="sharePdfBtn" type="button">Share PDF</button>
+        <button class="btn btn-teal" id="shareWordBtn" type="button">Share Word</button>
+        <button class="btn btn-ghost" id="shareJpgBtn" type="button">Share JPG</button>
       </div>
     </div>
   </div>
@@ -3978,9 +4026,10 @@
       <p>Jaise hi bill <b>ready</b> hota hai, woh <b>khud isi device me save</b> ho jata hai. Download karne par bhi wahi bill update ho jata hai — ek hi bill number ki do copy nahi banti.</p>
       <ol class="help-steps">
         <li>Upar <b>Bills</b> wala button dabao — saare bane hue bill dikhenge: bill number, mahina, total amount aur banne ki date.</li>
-        <li>Kisi bill par tap karo — uska pura preview khul jayega.</li>
+        <li>Kisi bill par tap karo — wahi bill wala preview <b>compact screen</b> par khul jayega. Preview par tap karne se woh bada ho jayega, dobara tap se wapas compact.</li>
+        <li>Bill badalna ho to upar ya neeche wala <b>✎ Edit / Bill Edit Karo</b> dabao — puri editing khul jayegi aur har badlaav <b>khud Saved Bills me save</b> hoga. Hatana ho to <b>Delete Karo</b> (pehle confirm puchega).</li>
         <li>Wahi se <b>Share PDF</b>, <b>Share Word</b> ya <b>Share JPG</b> dabakar WhatsApp waghera par bhej do. Share na chale to file download ho jayegi.</li>
-        <li>Bill badalna ho to <b>Bill Kholo / Badlo</b>, hatana ho to <b>Delete Karo</b> (pehle confirm puchega).</li>
+        <li><b>Naya Bill</b> dabane par jo bill ban raha tha woh pehle <b>Saved Bills me save</b> hoga, phir naya bill sabse bade saved number se <b>agle number</b> par shuru hoga — purana number dobara nahi aayega.</li>
       </ol>
       <div class="help-note">Saved bills <b>offline</b> bhi khulte aur share hote hain. Phone badalne par bill na khoyein, iske liye <b>Google Backup</b> on kar lo (neeche diya hai) — ya Advance Settings se <b>Backup Download</b> karke dusre phone par <b>Backup Load</b> kar lo.</div>
       <button class="btn btn-ghost" id="helpOpenBills" type="button">Saved Bills kholo</button>
@@ -4632,8 +4681,21 @@
     finalEditMode = !!sess.finalEditMode;
     maxStepReached = Math.max(1, Math.min(5, sess.maxStepReached || sess.step || 1));
     currentRecordId = sess.currentRecordId || null;
+    /* draft ka saved record gayab ho ya juda hi na ho, par usi number ka
+       bill Saved Bills me ho, to usi se jod do — duplicate nahi banega
+       aur Naya Bill dabane par number aage badhega */
+    if(!currentRecordId || !findRecord(currentRecordId)){
+      currentRecordId = null;
+      for(var ri = 0; ri < savedBills.length; ri++){
+        if(billKey(savedBills[ri].bill) === billKey(state)){
+          currentRecordId = savedBills[ri].id;
+          break;
+        }
+      }
+    }
     exported = !!sess.exported;
-    lastBillDisplay = sess.lastBillDisplay || (persisted.billPrefix + persisted.billNo);
+    var latestBase = latestBillBase();
+    lastBillDisplay = latestBase.billPrefix + latestBase.billNo;
     lastSavedSignature = "";
     renderExtraItems();
     restoredSession = sess;
@@ -4704,14 +4766,42 @@
   }
   function cleanFileName(ext, st){ return baseFileName(st) + "." + (ext || "pdf"); }
 
-  /* ---------- draft banana: pichle bill se +1, agla mahina, quantity khaali ---------- */
+  /* ---------- draft banana: pichle bill se +1, agla mahina, quantity khaali ----------
+     Naya number sirf persisted (download/final hue bill) se nahi banta —
+     Saved Bills me jo sabse bada number hai, usse agla banta hai. Isliye
+     bill sirf save hua ho (download na hua ho), Saved Bills se khola ho,
+     ya backup/restore se aaya ho — purana number (jaise 24) dobara
+     suggest nahi hoga aur saved bill overwrite nahi hoga. */
+  function billNoValue(raw){
+    var n = parseInt(String(raw == null ? "" : raw).replace(/\D/g, ""), 10);
+    return isNaN(n) ? -1 : n;
+  }
+  function latestBillBase(){
+    var prefix = String(persisted.billPrefix || "").trim().toUpperCase();
+    var best = {
+      billPrefix: persisted.billPrefix || "",
+      billNo: persisted.billNo || "0",
+      fromDate: persisted.fromDate || ""
+    };
+    (savedBills || []).forEach(function(r){
+      var b = r && r.bill;
+      if(!b) return;
+      if(String(b.billPrefix || "").trim().toUpperCase() !== prefix) return;
+      var n = billNoValue(b.billNo), bestN = billNoValue(best.billNo);
+      if(n > bestN || (n === bestN && String(b.fromDate || "") > String(best.fromDate || ""))){
+        best = {billPrefix: b.billPrefix || "", billNo: b.billNo || "0", fromDate: b.fromDate || ""};
+      }
+    });
+    return best;
+  }
   function makeDraft(){
     state = clone(persisted);
     syncDraftParty();
     applyQrSettingsToDraft();
-    lastBillDisplay = persisted.billPrefix + persisted.billNo;
-    state.billNo = bumpedBillNo(persisted.billNo);
-    var base = persisted.fromDate ? new Date(persisted.fromDate + "T00:00:00") : new Date();
+    var latest = latestBillBase();
+    lastBillDisplay = latest.billPrefix + latest.billNo;
+    state.billNo = bumpedBillNo(latest.billNo);
+    var base = latest.fromDate ? new Date(latest.fromDate + "T00:00:00") : new Date();
     if(isNaN(base.getTime())) base = new Date();
     var md = monthDates(base.getFullYear(), base.getMonth() + 1);
     state.fromDate = md.from;
@@ -4889,6 +4979,44 @@
     for(var i = 0; i < savedBills.length; i++)
       if(savedBills[i].id === id) return savedBills[i];
     return null;
+  }
+  /* abhi wale draft me save karne layak kuch hai ya bilkul khaali hai */
+  function draftHasContent(){
+    if(!state || !String(state.billNo || "").trim()) return false;
+    if(!state.fromDate || !state.toDate || !state.billDate) return false;
+    var hasFixed = (state.items || []).some(function(it){
+      return it.included !== false && it.qty !== "" && it.qty != null && num(it.qty) > 0;
+    });
+    var hasExtra = (state.extraItems || []).some(function(ex){
+      return String(ex.name || "").trim() && num(ex.rate) > 0 && num(ex.qty) > 0;
+    });
+    return hasFixed || hasExtra;
+  }
+  /* Naya Bill dabane / Saved Bill edit kholne se pehle: jo bill ban
+     raha tha woh Saved Bills me pakka save ho jaye — download hua ho
+     ya na hua ho. Aadha extra item aur khaali quantity wala item bill
+     me nahi jayega, baaki bill jaisa bana tha waisa save hoga.
+     Purana saved bill edit kar rahe ho to persisted base peeche nahi
+     jayega, isliye agla number phir bhi sabse bade se aage badhega. */
+  function saveDraftBeforeLeaving(){
+    if(!draftHasContent()) return false;
+    state.extraItems = (state.extraItems || []).filter(function(ex){
+      return String(ex.name || "").trim() && num(ex.rate) > 0 && num(ex.qty) > 0;
+    });
+    (state.items || []).forEach(function(it){
+      if(it.included !== false && (it.qty === "" || it.qty == null)) it.included = false;
+    });
+    if(!saveCurrentBill(true)) return false;
+    var samePrefix = String(state.billPrefix || "").trim().toUpperCase() ===
+      String(persisted.billPrefix || "").trim().toUpperCase();
+    if(samePrefix && billNoValue(state.billNo) >= billNoValue(persisted.billNo)){
+      persisted = clone(state);
+      persisted.items.forEach(function(it){ it.qty = num(it.qty); });
+      (persisted.extraItems || []).forEach(function(ex){ ex.qty = num(ex.qty); ex.rate = num(ex.rate); });
+      persistNow();
+    }
+    flushBackupNow();
+    return true;
   }
   function monthLabelOf(b){
     var d = b.fromDate ? new Date(b.fromDate + "T00:00:00") : null;
@@ -5584,7 +5712,9 @@
   function updateWizard(){
     refreshAuto();
     /* step 1 */
-    $("billHint").innerHTML = "Pichla bill <b>" + esc(lastBillDisplay) + "</b> tha — agla number suggest kar diya hai. Alag chahiye to badal do.";
+    $("billHint").innerHTML = currentRecordId
+      ? "Ye <b>saved Bill No. " + esc(state.billNo) + "</b> edit ho raha hai — har badlaav khud Saved Bills me save hoga."
+      : "Pichla bill <b>" + esc(lastBillDisplay) + "</b> tha — agla number suggest kar diya hai. Alag chahiye to badal do.";
     $("prefixChip").textContent = state.billPrefix;
     syncInput($("wBillNo"), state.billNo);
     $("fullBillNo").textContent = state.billPrefix + state.billNo;
@@ -5724,6 +5854,10 @@
     $("filePreview").textContent = baseFileName() + ".pdf / .docx / .png";
     /* bill ready = device me auto-save (wahi bill update hota hai, duplicate nahi) */
     saveCurrentBill(false);
+    } else if(currentRecordId){
+      /* saved bill edit ho raha hai to kisi bhi step par badlaav turant
+         Saved Bills me save ho — Bill Ready tak jaana zaroori nahi */
+      saveCurrentBill(false);
     }
     /* sidebar subject (agar wahi type nahi ho raha) */
     syncInput($("sbSubject"), state.subject || "");
@@ -6135,16 +6269,37 @@
   });
 
   function requestNextBill(){
-    if(!exported && !currentRecordId){
-      openModal("Agla bill bana dein?",
-        "Is bill ka abhi download nahi hua hai. Agla bill banane par ye wala draft hat jayega aur naya bill phir " +
-        "usi number se suggest hoga jo abhi hai.",
-        "Haan, agla banao", function(){ startFresh(); });
+    /* jo bill ban raha tha woh pehle Saved Bills me save — download
+       hua ho ya na hua ho. Phir naya bill sabse bade saved number se
+       agle number par shuru hoga, purana number dobara nahi aayega. */
+    if(draftHasContent()){
+      var prevNo = state.billNo;
+      if(!saveDraftBeforeLeaving()){
+        toast("Save nahi ho paya", "Bill No. " + prevNo + " yahi rakha hai — storage check karke dobara try karo", "error");
+        return;
+      }
+      startFresh(prevNo);
       return;
     }
-    /* saved bill hi agle bill ka base bane — number/mahina aage badhe, purana overwrite na ho */
-    if(currentRecordId && !exported) finalize();
-    startFresh();
+    /* bilkul khaali draft save karne layak nahi — confirm karke number
+       aage badha do, taaki wahi number baar-baar na dikhe */
+    var nextNo = bumpedBillNo(latestBillBase().billNo);
+    if(billNoValue(state.billNo) >= billNoValue(nextNo)) nextNo = bumpedBillNo(state.billNo);
+    openModal("Naya bill bana dein?",
+      "Is bill me abhi koi item nahi hai, isliye ye Saved Bills me save nahi hoga. " +
+      "Naya bill Bill No. " + nextNo + " se shuru hoga.",
+      "Haan, naya banao", function(){
+        var samePrefix = String(state.billPrefix || "").trim().toUpperCase() ===
+          String(persisted.billPrefix || "").trim().toUpperCase();
+        if(samePrefix && billNoValue(state.billNo) > billNoValue(persisted.billNo)){
+          persisted.billNo = state.billNo;
+          persisted.fromDate = state.fromDate;
+          persisted.toDate = state.toDate;
+          persisted.billDate = state.billDate;
+          persistNow();
+        }
+        startFresh();
+      });
   }
   $("nextBillBtn").addEventListener("click", requestNextBill);
   $("finalNewBillBtn").addEventListener("click", requestNextBill);
@@ -6158,13 +6313,16 @@
     if(wiz) wiz.scrollIntoView({behavior:"smooth", block:"start"});
     scheduleSessionSave();
   });
-  function startFresh(){
+  function startFresh(savedBillNo){
     finalEditMode = false;
     makeDraft();
     fillSidebar();
     maxStepReached = 1;
     goStep(1);
-    toast("Naya bill ready", "Bill No. " + state.billNo + " suggest kiya hai", "info");
+    toast("Naya bill ready",
+      (savedBillNo ? "Bill No. " + savedBillNo + " Saved Bills me save ho gaya · " : "") +
+      "Ab Bill No. " + state.billNo,
+      savedBillNo ? "success" : "info");
   }
 
   /* ---------- sidebar: pehle titles ki list, tap par section ----------
@@ -8845,7 +9003,7 @@
   });
   $("resetBtn").addEventListener("click", function(){
     openModal("Reset kar dein?",
-      "Settings original Nov-26 wale bill (Bill No. 23) jaisi ho jayengi — naam, address, rate sab. Phir naya bill Bill No. 24 se suggest hoga. Saved Bills delete nahi honge.",
+      "Settings original Nov-26 wale bill (Bill No. 23) jaisi ho jayengi — naam, address, rate sab. Saved Bills delete nahi honge, isliye naya bill sabse bade saved number se agle number par suggest hoga, taaki koi purana bill overwrite na ho.",
       "Haan, Reset Karo", function(){
         var keepIdentity = {
           shopName:persisted.shopName, shopAddress:persisted.shopAddress,
@@ -8919,20 +9077,29 @@
   }
   function showBillList(){
     detailRecordId = null;
+    $("billsSheet").classList.remove("detail-open");
     $("billsDetail").hidden = true;
     $("billsListView").hidden = false;
     renderBillList();
     scheduleSessionSave();
   }
+  /* saved bill par click = wahi asli preview, compact screen par,
+     upar aur neeche Edit ke saath. Preview tap = bada/compact. */
   function showBillDetail(id){
     var rec = findRecord(id);
     if(!rec){ showBillList(); return; }
     detailRecordId = id;
     var b = rec.bill;
-    $("detailTitle").textContent = "Bill No. " + b.billNo + (monthLabelOf(b) ? " · " + monthLabelOf(b) : "");
-    $("detailSub").textContent = fmtDate(b.fromDate) + " → " + fmtDate(b.toDate) +
-      " · Total Rs. " + fmt(total(b)) + " · Save hua " + savedWhen(rec.savedAt);
+    $("detailTitle").textContent = "Bill No. " + b.billNo;
+    var fromD = b.fromDate ? new Date(b.fromDate + "T00:00:00") : null;
+    $("detailSub").textContent =
+      (fromD && !isNaN(fromD.getTime())
+        ? MONTHS[fromD.getMonth()] + " " + fromD.getFullYear() + " · "
+        : fmtDate(b.fromDate) + " → " + fmtDate(b.toDate) + " · ") +
+      "Total Rs. " + fmt(total(b));
     $("detailSheet").innerHTML = sheetHtml(b);
+    $("detailA4").classList.remove("detail-big");
+    $("billsSheet").classList.add("detail-open");
     $("billsListView").hidden = true;
     $("billsDetail").hidden = false;
     document.querySelector(".bills-body").scrollTop = 0;
@@ -8953,6 +9120,7 @@
   function closeBillsFn(){
     billsOpen = false;
     $("billsSheet").classList.remove("open");
+    $("billsSheet").classList.remove("detail-open");
     $("billsBg").classList.remove("open");
     $("billsSheet").setAttribute("aria-hidden", "true");
     scheduleSessionSave();
@@ -8987,23 +9155,48 @@
         toast("Deleted", "Bill No. " + rec.bill.billNo + " hat gaya", "delete");
       });
   });
-  $("openSavedBtn").addEventListener("click", function(){
+  /* Saved Bills se seedha editing: abhi ban raha dusra bill pehle save
+     ho jaye, phir chuna hua bill puri editing (summary + QR options)
+     ke saath khule — compact final screen ke peeche na chhupe.
+     Har badlaav usi saved bill me khud save hota rahega. */
+  function openSavedBillForEdit(){
     var rec = findRecord(detailRecordId);
     if(!rec) return;
+    if(currentRecordId !== rec.id && draftHasContent() && !saveDraftBeforeLeaving()){
+      toast("Save nahi ho paya", "Abhi wala Bill No. " + state.billNo + " yahi rakha hai — storage check karke dobara try karo", "error");
+      return;
+    }
     state = normalizeBill(clone(rec.bill));
     qrStage = state.qrOnBill ? 3 : 1;
-    finalEditMode = false;
     payBoxKey = "";
     renderExtraItems();
     currentRecordId = rec.id;
     lastSavedSignature = JSON.stringify(billSnapshot());
     exported = true;
-    lastBillDisplay = persisted.billPrefix + persisted.billNo;
+    var latestBase = latestBillBase();
+    lastBillDisplay = latestBase.billPrefix + latestBase.billNo;
     fillSidebar();
     maxStepReached = 5;
     closeBillsFn();
     goStep(5);
-    toast("Bill khul gaya", "Bill No. " + state.billNo + " · badlaav khud save hoga", "info");
+    finalEditMode = true;
+    payBoxKey = "";
+    updateWizard();
+    scheduleSessionSave();
+    toast("Bill edit ke liye khul gaya", "Bill No. " + state.billNo + " · badlaav khud Saved Bills me save hoga", "info");
+  }
+  $("openSavedBtn").addEventListener("click", openSavedBillForEdit);
+  $("editSavedTopBtn").addEventListener("click", openSavedBillForEdit);
+  /* compact preview par tap = bada, dobara tap = compact */
+  function toggleDetailZoom(){
+    $("detailA4").classList.toggle("detail-big");
+  }
+  $("detailA4").addEventListener("click", toggleDetailZoom);
+  $("detailA4").addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      toggleDetailZoom();
+    }
   });
 
   /* ---------- help sheet ---------- */
