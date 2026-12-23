@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Bill Maker — GLAZING CENTRE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#e9eef4; --panel:#ffffff; --panel2:#f2f5f9; --ink:#12202f; --muted:#5b6b7c;
+    --line:#d5dde6; --brand:#0b4f7c; --brand-ink:#ffffff; --teal:#0a7a6d; --gold:#9a6b08;
+    --danger:#b3261e; --ok:#0a7a6d; --input:#ffffff; --chip:#e3edf6;
+    --shadow:0 12px 34px rgba(15,35,55,.13);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b131c; --panel:#15212e; --panel2:#1a2939; --ink:#eaf1f8; --muted:#9db0c3;
+      --line:#2a3c4f; --brand:#2f8fd0; --teal:#1db39e; --gold:#d9a93b; --input:#0f1b27;
+      --chip:#1d3049; --shadow:0 12px 34px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;
+    padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:44px}
+  input,textarea,select{min-height:48px;width:100%;min-width:0;max-width:100%;background:var(--input);
+    border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;outline:none}
+  input:focus,textarea:focus{border-color:var(--brand);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+  textarea{resize:vertical;line-height:1.45}
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  .wrap{max-width:1380px;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) 16px 10px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .brandline{display:flex;align-items:center;gap:11px;min-width:0}
+  .brandmark{width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff;flex:none;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:.04em}
+  .brandline .b1{font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brandline .b2{color:var(--muted);font-size:13px;font-weight:600}
+  .btn{border:0;border-radius:13px;padding:12px 18px;font-weight:800;font-size:15px;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 6px 18px rgba(11,79,124,.30)}
+  .btn-teal{background:var(--teal);color:#fff;box-shadow:0 6px 18px rgba(10,122,109,.28)}
+  .btn-ghost{background:var(--panel);border:1.5px solid var(--line);color:var(--ink)}
+  .btn-danger{background:transparent;border:1.5px solid color-mix(in srgb,var(--danger) 55%,transparent);color:var(--danger)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn svg{flex:none}
+  .topbar .btn{white-space:nowrap}
+  .lbl-short{display:none}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(400px,540px) minmax(0,1fr);gap:22px;align-items:start}
+  .layout>*{min-width:0}
+
+  /* ---------- wizard ---------- */
+  .wizard{background:var(--panel);border:1px solid var(--line);border-radius:22px;
+    padding:22px 22px 20px;box-shadow:var(--shadow)}
+  .progress{display:flex;align-items:flex-start;margin:2px 0 22px}
+  .pstep{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;background:none;border:0;padding:0;min-height:0}
+  .pstep .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);
+    color:var(--muted);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .pstep .plabel{font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1.15;max-width:74px}
+  .pstep.active .dot{background:var(--brand);border-color:var(--brand);color:#fff;transform:scale(1.12)}
+  .pstep.active .plabel{color:var(--brand)}
+  .pstep.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+  .pstep.done .plabel{color:var(--teal)}
+  .pline{flex:1;height:2px;background:var(--line);margin:17px 6px 0;border-radius:2px;min-width:10px}
+  .pline.done{background:var(--teal)}
+
+  .panel{display:none}
+  .panel.active{display:block;animation:fadein .25s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.panel.active{animation:none}html{scroll-behavior:auto}}
+  .q{font-size:clamp(24px,4.5vw,30px);font-weight:800;letter-spacing:-.025em;color:var(--ink);margin:0 0 8px;line-height:1.2}
+  .qsub{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 20px}
+  .qsub b{color:var(--ink)}
+
+  .big-input{display:flex;align-items:stretch;gap:10px}
+  .big-input input{font-size:34px;font-weight:800;text-align:center;padding:14px 10px;border-radius:16px;
+    font-variant-numeric:tabular-nums;min-height:72px}
+  .stepper{width:58px;flex:none;border-radius:16px;border:1.5px solid var(--line);background:var(--panel2);
+    font-size:26px;font-weight:800;color:var(--brand)}
+  .stepper:active{background:var(--chip)}
+  .prefix-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .prefix-chip{background:var(--chip);color:var(--brand);font-weight:800;font-size:14px;
+    padding:8px 13px;border-radius:999px;word-break:break-all}
+  .full-bill{margin-top:14px;background:var(--panel2);border:1.5px dashed var(--line);border-radius:14px;
+    padding:13px 16px;font-size:15px;color:var(--muted);font-weight:600;word-break:break-all}
+  .full-bill b{color:var(--ink);font-size:17px}
+
+  .rate-badge{display:inline-flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--gold) 14%,var(--panel));
+    color:var(--gold);border:1.5px solid color-mix(in srgb,var(--gold) 40%,transparent);
+    font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;margin-bottom:16px}
+  .amount-live{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    background:color-mix(in srgb,var(--teal) 9%,var(--panel));
+    border:1.5px solid color-mix(in srgb,var(--teal) 32%,transparent);border-radius:16px;padding:15px 18px}
+  .amount-live .al-label{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+  .amount-live .al-calc{font-size:14px;font-weight:700;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .amount-live .al-val{font-size:30px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
+  .running{margin-top:10px;text-align:right;font-size:14.5px;font-weight:700;color:var(--muted)}
+  .running b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 16px;
+    font-weight:800;font-size:14px;color:var(--muted);min-height:44px}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .grid2>*{min-width:0}
+  .field{margin-bottom:14px;min-width:0}
+  .subject-preview{background:var(--panel2);border:1.5px dashed var(--line);border-radius:14px;
+    padding:13px 16px;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.55;word-break:break-word}
+  .subject-preview b{color:var(--ink)}
+
+  .nav{display:flex;gap:10px;margin-top:24px}
+  .nav .btn{padding:15px 20px;font-size:16px}
+  .nav .grow{flex:1}
+  .err{display:none;margin-top:14px;color:var(--danger);font-weight:700;font-size:14.5px;line-height:1.5}
+  .err.show{display:block}
+
+  .summary-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .sum-chip{border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 13px;
+    font-size:13px;font-weight:700;color:var(--muted);min-height:38px}
+  .sum-chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* final step */
+  .ready-head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+  .ready-tick{width:48px;height:48px;border-radius:50%;background:var(--teal);color:#fff;flex:none;
+    display:flex;align-items:center;justify-content:center}
+  .sum-rows{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;margin:16px 0}
+  .sum-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--panel);border:0;border-bottom:1px solid var(--line);padding:13px 16px;min-height:52px}
+  .sum-row:last-child{border-bottom:0}
+  .sum-row .sr-l{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.45}
+  .sum-row .sr-l b{color:var(--ink);font-size:15px}
+  .sum-row .sr-v{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sum-row .sr-edit{color:var(--brand);font-size:13px;font-weight:800;white-space:nowrap}
+  .sum-total{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    background:color-mix(in srgb,var(--brand) 10%,var(--panel));
+    border:1.5px solid color-mix(in srgb,var(--brand) 35%,transparent);
+    border-radius:16px;padding:15px 18px;margin-bottom:6px}
+  .sum-total .st-l{font-size:13px;font-weight:800;color:var(--muted)}
+  .sum-total .st-v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+  .words{font-size:13.5px;color:var(--muted);margin:8px 2px 0;line-height:1.5}
+  .export-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .export-grid .btn{padding:15px 10px;font-size:15.5px}
+  .file-note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}
+  .file-note code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+
+  /* ---------- preview / bill sheet (exact original format) ---------- */
+  .preview-col{position:sticky;top:16px}
+  .preview-label{display:flex;justify-content:space-between;gap:10px;align-items:center;
+    margin:0 2px 10px;color:var(--muted);font-size:13.5px;font-weight:700}
+  .preview-label span:last-child{word-break:break-all;text-align:right}
+  .a4{background:#fff;color:#000;width:100%;max-width:760px;margin:0 auto;aspect-ratio:8.5/11;
+    box-shadow:0 18px 50px rgba(10,25,40,.30);container-type:inline-size;overflow:hidden}
+  .sheet{height:100%;padding:9.2cqw 11.8cqw 5cqw 11.65cqw;font-weight:700;font-size:1.634cqw;
+    font-family:"Aptos Display","Segoe UI",Calibri,Arial,sans-serif;display:flex;flex-direction:column;line-height:1.3}
+  .sheet .shop{text-align:center}
+  .sheet .shop .name{font-size:4.575cqw;line-height:1.15}
+  .sheet .shop .addr{margin-top:1.1cqw}
+  .sheet .shop .cell,.sheet .shop .pan{margin-top:.55cqw}
+  .sheet hr{border:0;border-top:.18cqw solid #000;margin:4.3cqw 0 3.7cqw}
+  .billmeta{display:flex;justify-content:space-between;gap:4cqw}
+  .to{margin-top:2.1cqw;line-height:1.55}
+  .to .to-name{margin-top:1.7cqw}
+  .subject{margin-top:2.7cqw;text-align:center}
+  table.bill{width:100%;border-collapse:collapse;margin-top:1.3cqw;table-layout:fixed}
+  table.bill td{border:.16cqw solid #000;padding:.25cqw .86cqw;vertical-align:top;word-wrap:break-word}
+  table.bill td.sno{width:8.65%}
+  table.bill td.amt{width:17.01%}
+  table.bill tr.empty td{height:2.49cqw;padding:0 .86cqw}
+  table.bill tr.item td{border-top:0;border-bottom:0;padding-bottom:2.3cqw}
+  table.bill tr.spacer td{border-top:0;border-bottom:0;height:6.2cqw;padding:0 .86cqw}
+  table.bill tr.total td{height:2.49cqw}
+  .sheet .big{font-size:1.961cqw}
+  .desc-line{line-height:1.5}
+  .amt-words{margin-top:1.6cqw}
+  .for-line{text-align:right;margin-top:.45cqw}
+  .vendor-line{margin-top:4.3cqw}
+
+  /* ---------- sidebar drawer ---------- */
+  .drawer-bg{position:fixed;inset:0;background:rgba(8,16,24,.55);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+  .drawer-bg.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(430px,94vw);background:var(--panel);
+    box-shadow:-18px 0 50px rgba(0,0,0,.30);transform:translateX(105%);transition:transform .28s ease;
+    display:flex;flex-direction:column;visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+  .drawer.open{transform:none;visibility:visible;transition:transform .28s ease}
+  @media (prefers-reduced-motion:reduce){.drawer,.drawer-bg{transition:none}}
+  .drawer-head{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+  .drawer-head h2{margin:0;font-size:20px}
+  .drawer-head p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .drawer-close{margin-left:auto;width:44px;height:44px;flex:none;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--panel2);font-size:18px;font-weight:800}
+  .drawer-body{overflow-y:auto;padding:18px 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    -webkit-overflow-scrolling:touch}
+  .drawer-body h3{font-size:15px;margin:24px 0 4px;display:flex;align-items:center;gap:9px}
+  .drawer-body h3:first-child{margin-top:0}
+  .drawer-body h3 .tag{font-size:11px;font-weight:800;color:var(--gold);
+    background:color-mix(in srgb,var(--gold) 14%,var(--panel));padding:3px 9px;border-radius:999px}
+  .drawer-body .hint{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 14px}
+  .sb-item{border:1.5px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;background:var(--panel2)}
+  .sb-item h4{margin:0 0 12px;font-size:15px}
+  .rate-input{position:relative}
+  .rate-input input{font-size:22px;font-weight:800;padding-left:44px;font-variant-numeric:tabular-nums}
+  .rate-input .rs{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--muted)}
+  .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel2);border:1.5px solid var(--line);
+    border-radius:13px;padding:5px;margin-bottom:14px}
+  .seg2 button{border:0;background:transparent;border-radius:9px;font-weight:800;font-size:14px;color:var(--muted);min-height:44px}
+  .seg2 button.active{background:var(--brand);color:#fff}
+  .saved-note{font-size:13px;color:var(--ok);font-weight:700;min-height:20px;margin:2px 0 0}
+
+  /* toast + modal */
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);
+    bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:120;background:#14202e;color:#fff;padding:13px 20px;border-radius:13px;font-weight:700;
+    font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal-bg{position:fixed;inset:0;background:rgba(8,16,24,.55);z-index:110;display:none;
+    align-items:center;justify-content:center;padding:20px}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--panel);border-radius:18px;padding:24px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:19px}
+  .modal p{color:var(--muted);line-height:1.55;margin:0 0 18px}
+  .modal .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+  @media (max-width:1023px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .preview-col{position:static;margin-top:20px}
+    body:not([data-step="5"]) .preview-col{display:none}
+    .pstep .plabel{max-width:58px;font-size:10.5px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:12px 12px 6px}
+    .wizard{padding:18px 16px 16px;border-radius:18px}
+    .brandline .b2{display:none}
+    .topbar .btn{padding:11px 14px;font-size:14px}
+    .lbl-full{display:none}
+    .lbl-short{display:inline}
+    .brandline .b1{font-size:15px}
+    .big-input input{font-size:30px;min-height:66px}
+    .stepper{width:52px}
+    .nav .btn{padding:15px 14px}
+    .export-grid{grid-template-columns:1fr 1fr}
+  }
+  @media print{
+    @page{size:letter;margin:0}
+    body{background:#fff;padding:0}
+    .topbar,.wizard,.drawer,.drawer-bg,.toast,.modal-bg,.preview-label{display:none !important}
+    .wrap{padding:0;max-width:none}
+    .layout{display:block}
+    .preview-col{display:block !important;position:static;margin:0}
+    .a4{width:8.5in;height:11in;max-width:none;aspect-ratio:auto;box-shadow:none;margin:0}
+  }
+</style>
+</head>
+<body data-step="1">
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brandline">
+      <div class="brandmark" aria-hidden="true">GC</div>
+      <div>
+        <div class="b1">GLAZING CENTRE</div>
+        <div class="b2">Monthly Bill — 4 sawaal, bill ready</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" id="openDrawer" type="button" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      <span class="lbl-full">Advance Settings</span><span class="lbl-short">Settings</span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <!-- ================= WIZARD ================= -->
+    <main class="wizard" aria-label="Bill banane ke steps">
+      <nav class="progress" id="progress" aria-label="Progress"></nav>
+
+      <!-- STEP 1 : BILL NUMBER -->
+      <section class="panel" data-panel="1">
+        <h1 class="q">Bill number kya hoga?</h1>
+        <p class="qsub" id="billHint"></p>
+        <div class="prefix-row">
+          <span class="prefix-chip" id="prefixChip"></span>
+          <span style="color:var(--muted);font-size:13.5px;font-weight:700">+ neeche wala number</span>
+        </div>
+        <div class="big-input">
+          <button class="stepper" type="button" data-bill-step="-1" aria-label="Bill number ek kam">−</button>
+          <input id="wBillNo" type="text" inputmode="numeric" autocomplete="off" aria-label="Bill number">
+          <button class="stepper" type="button" data-bill-step="1" aria-label="Bill number ek zyada">+</button>
+        </div>
+        <div class="full-bill">Bill par aisa chhapega:<br><b id="fullBillNo"></b></div>
+        <p class="err" id="err1" role="alert"></p>
+        <div class="nav">
+          <button class="btn btn-primary grow" type="button" data-next="2">Aage Badho →</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 : RIMLESS -->
+      <section class="panel" data-panel="2">
+        <h1 class="q">RIMLESS kitne hue?</h1>
+        <p class="qsub">Is mahine <b>Rimless</b> fitting kitni hui, sirf quantity daal do. Amount khud ban jayega.</p>
+        <div><span class="rate-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Rate fixed: <span id="rateBadge0"></span> / fitting</span></div>
+        <div class="big-input">
+          <button class="stepper" type="button" data-qty-step="0:-1" aria-label="Rimless quantity ek kam">−</button>
+          <input id="wQty0" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Rimless quantity">
+          <button class="stepper" type="button" data-qty-step="0:1" aria-label="Rimless quantity ek zyada">+</button>
+        </div>
+        <div class="amount-live">
+          <div>
+            <div class="al-label">RIMLESS AMOUNT</div>
+            <div class="al-calc" id="calc0"></div>
+          </div>
+          <div class="al-val" id="amt0">Rs. 0</div>
+        </div>
+        <p class="err" id="err2" role="alert"></p>
+        <div class="nav">
+          <button class="btn btn-ghost" type="button" data-back="1">← Peeche</button>
+          <button class="btn btn-primary grow" type="button" data-next="3">Aage Badho →</button>
+        </div>
+        <div class="summary-strip" data-summary></div>
+      </section>
+
+      <!-- STEP 3 : DIAMOND CUT -->
+      <section class="panel" data-panel="3">
+        <h1 class="q">DIAMOND CUT kitne hue?</h1>
+        <p class="qsub">Ab <b>Diamond Cut</b> fitting ki quantity daal do. Iska amount bhi khud ban jayega.</p>
+        <div><span class="rate-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Rate fixed: <span id="rateBadge1"></span> / fitting</span></div>
+        <div class="big-input">
+          <button class="stepper" type="button" data-qty-step="1:-1" aria-label="Diamond Cut quantity ek kam">−</button>
+          <input id="wQty1" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Diamond Cut quantity">
+          <button class="stepper" type="button" data-qty-step="1:1" aria-label="Diamond Cut quantity ek zyada">+</button>
+        </div>
+        <div class="amount-live">
+          <div>
+            <div class="al-label">DIAMOND CUT AMOUNT</div>
+            <div class="al-calc" id="calc1"></div>
+          </div>
+          <div class="al-val" id="amt1">Rs. 0</div>
+        </div>
+        <p class="running" id="runningTotal"></p>
+        <p class="err" id="err3" role="alert"></p>
+        <div class="nav">
+          <button class="btn btn-ghost" type="button" data-back="2">← Peeche</button>
+          <button class="btn btn-primary grow" type="button" data-next="4">Aage Badho →</button>
+        </div>
+        <div class="summary-strip" data-summary></div>
+      </section>
+
+      <!-- STEP 4 : DATES -->
+      <section class="panel" data-panel="4">
+        <h1 class="q">Kab se kab tak ka bill hai?</h1>
+        <p class="qsub">Mahina chuno to <b>From date (1 tareekh)</b>, <b>To date (aakhri tareekh)</b> aur <b>bill date</b> khud set ho jayegi. Teeno tareekhein neeche alag-alag badal bhi sakte ho.</p>
+        <div class="chips" id="monthChips">
+          <button class="chip" type="button" data-month-offset="-1">Pichla Mahina</button>
+          <button class="chip" type="button" data-month-offset="0">Ye Mahina</button>
+          <button class="chip" type="button" data-month-offset="1">Agla Mahina</button>
+        </div>
+        <div class="field">
+          <label for="wMonth">Mahina chuno</label>
+          <input id="wMonth" type="month" aria-label="Mahina chuno">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="wFrom">Kaam kab se (From)</label>
+            <input id="wFrom" type="date" aria-label="Kaam kab se, from date">
+          </div>
+          <div class="field">
+            <label for="wTo">Kaam kab tak (To)</label>
+            <input id="wTo" type="date" aria-label="Kaam kab tak, to date">
+          </div>
+        </div>
+        <div class="field">
+          <label for="wBillDate">Bill ki date</label>
+          <input id="wBillDate" type="date" aria-label="Bill ki date">
+        </div>
+        <div class="subject-preview">Bill par subject line:<br><b id="subjectPreview"></b></div>
+        <p class="err" id="err4" role="alert"></p>
+        <div class="nav">
+          <button class="btn btn-ghost" type="button" data-back="3">← Peeche</button>
+          <button class="btn btn-teal grow" type="button" data-next="5">Bill Banao ✓</button>
+        </div>
+        <div class="summary-strip" data-summary></div>
+      </section>
+
+      <!-- STEP 5 : READY + EXPORT -->
+      <section class="panel" data-panel="5">
+        <div class="ready-head">
+          <div class="ready-tick" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h1 class="q" style="margin:0">Bill ready hai</h1>
+        </div>
+        <p class="qsub" style="margin-bottom:0">Neeche bill ka preview hai — bilkul asli Word file wale format me. Kuch badalna ho to usi line par tap kar do.</p>
+
+        <div class="sum-rows" id="finalSummary"></div>
+        <div class="sum-total">
+          <span class="st-l">TOTAL AMOUNT</span>
+          <span class="st-v" id="finalTotal">Rs. 0</span>
+        </div>
+        <p class="words" id="finalWords"></p>
+
+        <div class="field" style="margin-top:18px">
+          <label for="wFileName">File ka naam (download isi naam se hogi)</label>
+          <div style="display:flex;gap:8px">
+            <input id="wFileName" type="text" autocomplete="off" spellcheck="false" style="flex:1" aria-label="File ka naam">
+            <button class="btn btn-ghost" id="fileAutoBtn" type="button" style="flex:none">Auto</button>
+          </div>
+          <p class="file-note">Save hogi: <code id="filePreview"></code></p>
+        </div>
+
+        <div class="export-grid">
+          <button class="btn btn-primary" id="pdfBtn" type="button">PDF Download</button>
+          <button class="btn btn-teal" id="wordBtn" type="button">Word (.docx)</button>
+          <button class="btn btn-ghost" id="pngBtn" type="button">Image (PNG)</button>
+          <button class="btn btn-ghost" id="jpgBtn" type="button">Image (JPG)</button>
+        </div>
+        <p class="file-note">Teeno format me arrangement bilkul asli Word file jaisa hi rahega. Bina login, seedha download.</p>
+
+        <div class="nav">
+          <button class="btn btn-ghost" type="button" data-back="4">← Dates Badlo</button>
+          <button class="btn btn-ghost grow" id="nextBillBtn" type="button">Agla Bill Banao →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= PREVIEW ================= -->
+    <div class="preview-col" id="previewCol">
+      <p class="preview-label"><span>Bill aisa dikhega (asli Word file jaisa)</span><span id="previewFile"></span></p>
+      <div class="a4" id="a4"><div class="sheet" id="sheet"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SIDEBAR / ADVANCE SETTINGS ================= -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawerTitle">Advance Settings</h2>
+      <p>Yahan ki cheezein <b>fixed</b> rehti hain — main screen par ye badalti nahi. Jo yahan badloge woh save ho jayega aur har agle bill me wahi rahega.</p>
+      <p class="saved-note" id="savedNote" aria-live="polite"></p>
+    </div>
+    <button class="drawer-close" id="closeDrawer" type="button" aria-label="Settings band karo">✕</button>
+  </div>
+  <div class="drawer-body">
+
+    <h3>Fixed Rates aur Item Details <span class="tag">RATE YAHIN SE BADLEGA</span></h3>
+    <p class="hint">Rate tool me fixed rehta hai — quantity daalte hi amount (Quantity × Rate) khud banta hai. Rate kabhi badle to sirf yahan se badlo.</p>
+    <div id="sbItems"></div>
+
+    <h3>Shop ki Details (Header / Footer)</h3>
+    <p class="hint">Bill ke upar aur neeche chhapne wali jaankari.</p>
+    <div class="field"><label for="sbShopName">Shop ka naam</label><input id="sbShopName" type="text" autocomplete="off" data-setting="shopName"></div>
+    <div class="field"><label for="sbShopAddress">Shop ka address</label><textarea id="sbShopAddress" rows="2" data-setting="shopAddress"></textarea></div>
+    <div class="grid2">
+      <div class="field"><label for="sbShopCell">Cell / Mobile No.</label><input id="sbShopCell" type="tel" autocomplete="off" data-setting="shopCell"></div>
+      <div class="field"><label for="sbShopPan">PAN No.</label><input id="sbShopPan" type="text" autocomplete="off" data-setting="shopPan"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="sbForName">Neeche “For …” wala naam</label><input id="sbForName" type="text" autocomplete="off" data-setting="forName"></div>
+      <div class="field"><label for="sbVendorCode">Vendor Code</label><input id="sbVendorCode" type="text" autocomplete="off" data-setting="vendorCode"></div>
+    </div>
+    <label>Vendor Code bill par dikhana hai?</label>
+    <div class="seg2" data-toggle="showVendor">
+      <button type="button" data-val="true">Dikhao</button>
+      <button type="button" data-val="false">Chhupao</button>
+    </div>
+
+    <h3>Kiske Naam Bill Hai (To)</h3>
+    <p class="hint">Company ka naam aur address. Address kabhi badle to yahin se badal do.</p>
+    <div class="field"><label for="sbPartyName">Company / Party ka naam</label><input id="sbPartyName" type="text" autocomplete="off" data-setting="partyName"></div>
+    <div class="field"><label for="sbPartyAddress">Address (har line alag)</label><textarea id="sbPartyAddress" rows="3" data-setting="partyAddress"></textarea></div>
+
+    <h3>Bill Format</h3>
+    <p class="hint">Bill number ka pehla hissa aur subject line.</p>
+    <div class="field"><label for="sbBillPrefix">Bill number — pehla hissa (prefix)</label><input id="sbBillPrefix" type="text" autocomplete="off" data-setting="billPrefix"></div>
+    <div class="field">
+      <label for="sbSubject">Subject line</label>
+      <textarea id="sbSubject" rows="2"></textarea>
+      <p class="file-note">Dates badalte hi yeh line khud ban jati hai. Haath se likhoge to wahi fixed ho jayegi —
+        <button class="btn btn-ghost" id="subjectAutoBtn" type="button" style="min-height:38px;padding:6px 12px;font-size:13px">Date se dobara banao</button></p>
+    </div>
+    <label>Amount shabdon me dikhana hai? (Rupees … Only)</label>
+    <div class="seg2" data-toggle="showWords">
+      <button type="button" data-val="true">Dikhao</button>
+      <button type="button" data-val="false">Chhupao</button>
+    </div>
+
+    <h3>Backup / Reset</h3>
+    <p class="hint">Settings isi browser me khud save hoti hain. Dusre phone par le jana ho to backup file download karke wahan load kar lo.</p>
+    <div class="grid2">
+      <button class="btn btn-ghost" id="exportBtn" type="button">Backup Download</button>
+      <button class="btn btn-ghost" id="importBtn" type="button">Backup Load Karo</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <button class="btn btn-danger" id="resetBtn" type="button" style="width:100%;margin-top:12px">Original Nov-26 Bill Par Wapas Jao (Reset)</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="acts">
+      <button class="btn btn-ghost" id="modalCancel" type="button">Nahi, rehne do</button>
+      <button class="btn btn-danger" id="modalConfirm" type="button">Haan, karo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "bill-maker-glazing-centre-v2";
+  var STEP_LABELS = ["Bill No.", "Rimless", "Diamond", "Dates", "Bill Ready"];
+
+  function defaults(){
+    return {
+      shopName:"GLAZING CENTRE",
+      shopAddress:"Shop No. 71, R. K. Ashram Marg, Panchkuian Road, New Delhi-110055",
+      shopCell:"9910116412",
+      shopPan:"AFSPF3412Q",
+      billPrefix:"GLAZING CENTRE/DEL/",
+      billNo:"023",
+      billDate:"2026-11-30",
+      fromDate:"2026-11-01",
+      toDate:"2026-11-30",
+      subject:"OPTICAL LENS FITTING CHARGES FROM 01-11-2026 TO 30-11-2026",
+      subjectAuto:true,
+      partyName:"Carl Zeiss India (Banglore) Private Limited",
+      partyAddress:"Plot No. 03, Jigani Link Road,\nBommasandra Industrial Area,\nBanglore \u2013 560 099",
+      items:[
+        {name:"Lens Fitting Charges \u2013", label:"RIMLESS", note:"As Per Agreement Up To 400 Per Fitting Charges", qty:19, rate:400, calcStyle:"spaced"},
+        {name:"Lens Fitting charges \u2014", label:"DIAMOND CUT", note:"As per agreement up to 1500 of diamond cut per fitting Charges", qty:14, rate:1500, calcStyle:"tight"}
+      ],
+      forName:"GLAZING CENTRE",
+      vendorCode:"0006816565",
+      showVendor:true,
+      showWords:false,
+      fileName:"NOV-26 Bill No. 23",
+      fileAuto:true
+    };
+  }
+
+  /* persisted = pichla final bill + fixed settings. state = abhi wala draft. */
+  var persisted = defaults();
+  try{
+    var saved = localStorage.getItem(LS_KEY);
+    if(saved){
+      var parsed = JSON.parse(saved);
+      if(parsed && typeof parsed === "object"){
+        var d = defaults();
+        for(var k in d){ if(parsed[k] !== undefined) d[k] = parsed[k]; }
+        if(!Array.isArray(d.items) || d.items.length < 2) d.items = defaults().items;
+        d.items = d.items.slice(0, 2);
+        persisted = d;
+      }
+    }
+  }catch(e){}
+
+  var state = null;          /* draft bill */
+  var lastBillDisplay = "";  /* pichla bill number (hint ke liye) */
+  var exported = false;      /* is draft ka download hua ya nahi */
+  var step = 1;
+  var maxStepReached = 1;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function num(v){ var n = parseFloat(String(v).replace(/,/g,"")); return isNaN(n) ? 0 : n; }
+  function fmt(n){
+    var r = Math.round(n * 100) / 100;
+    return r.toLocaleString("en-IN", {minimumFractionDigits: (r % 1 === 0 ? 0 : 2), maximumFractionDigits:2});
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var p = String(iso).split("-"); if(p.length !== 3) return iso;
+    return p[2] + "-" + p[1] + "-" + p[0];
+  }
+  function plain(n){
+    var r = Math.round(num(n) * 100) / 100;
+    return String(r);
+  }
+  function isoOf(d){
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function monthDates(y, m){
+    return { from: isoOf(new Date(y, m, 1)), to: isoOf(new Date(y, m + 1, 0)) };
+  }
+  function bumpedBillNo(raw){
+    var s = String(raw || "0");
+    var n = parseInt(s.replace(/\D/g,""), 10);
+    if(isNaN(n)) n = 0;
+    n += 1;
+    var width = Math.max(s.replace(/\D/g,"").length, String(n).length);
+    return String(n).padStart(width, "0");
+  }
+  function shiftedBillNo(raw, delta){
+    var s = String(raw || "0");
+    var n = parseInt(s.replace(/\D/g,""), 10);
+    if(isNaN(n)) n = 0;
+    n = Math.max(0, n + delta);
+    var width = Math.max(s.replace(/\D/g,"").length, String(n).length);
+    return String(n).padStart(width, "0");
+  }
+
+  function itemTitle(it){
+    return (it.name ? it.name + " " : "") + plain(it.rate) + " Total " + plain(it.qty) + " no\u2019s";
+  }
+  function itemCalc(it){
+    var amt = num(it.qty) * num(it.rate);
+    if(it.calcStyle === "tight")
+      return (it.label ? it.label + " " : "") + plain(it.qty) + "*" + plain(it.rate) + "=" + plain(amt);
+    return (it.label ? it.label + " " : "") + plain(it.qty) + "*" + plain(it.rate) + " = " + plain(amt);
+  }
+  function itemDescLines(it){
+    var lines = [];
+    lines.push({text:itemTitle(it), big:false, first:true});
+    if(it.note && it.calcStyle === "tight"){
+      lines.push({text:it.note + " " + itemCalc(it), big:true});
+    } else {
+      if(it.note) lines.push({text:it.note, big:false, first:true});
+      lines.push({text:itemCalc(it), big:true});
+    }
+    return lines;
+  }
+  function itemAmt(i){ return num(state.items[i].qty) * num(state.items[i].rate); }
+  function total(){ return itemAmt(0) + itemAmt(1); }
+
+  function words(n){
+    n = Math.round(n);
+    if(n === 0) return "Zero";
+    var ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve",
+      "Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+    var tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+    function two(x){ return x < 20 ? ones[x] : tens[Math.floor(x/10)] + (x % 10 ? " " + ones[x % 10] : ""); }
+    function three(x){ return (Math.floor(x/100) ? ones[Math.floor(x/100)] + " Hundred" + (x % 100 ? " " : "") : "") + (x % 100 ? two(x % 100) : ""); }
+    var out = "";
+    var crore = Math.floor(n / 10000000); n %= 10000000;
+    var lakh = Math.floor(n / 100000); n %= 100000;
+    var thou = Math.floor(n / 1000); n %= 1000;
+    if(crore) out += three(crore) + " Crore ";
+    if(lakh) out += two(lakh) + " Lakh ";
+    if(thou) out += two(thou) + " Thousand ";
+    if(n) out += three(n);
+    return out.trim();
+  }
+
+  function autoSubject(){
+    return "OPTICAL LENS FITTING CHARGES FROM " + fmtDate(state.fromDate) + " TO " + fmtDate(state.toDate);
+  }
+  function autoFileName(){
+    var d = state.billDate ? new Date(state.billDate + "T00:00:00") : new Date();
+    if(isNaN(d.getTime())) d = new Date();
+    var yy = String(d.getFullYear()).slice(-2);
+    var no = parseInt(String(state.billNo).replace(/\D/g,""), 10);
+    return MONTHS[d.getMonth()] + "-" + yy + " Bill No. " + (isNaN(no) ? state.billNo : no);
+  }
+  function baseFileName(){
+    var n = String(state.fileName || "").replace(/[\\/:*?"<>|]/g, "-").trim();
+    n = n.replace(/\.(pdf|docx|doc|png|jpe?g)$/i, "").trim();
+    return n || autoFileName();
+  }
+  function cleanFileName(ext){ return baseFileName() + "." + (ext || "pdf"); }
+
+  /* ---------- draft banana: pichle bill se +1, agla mahina, quantity khaali ---------- */
+  function makeDraft(){
+    state = clone(persisted);
+    lastBillDisplay = persisted.billPrefix + persisted.billNo;
+    state.billNo = bumpedBillNo(persisted.billNo);
+    var base = persisted.fromDate ? new Date(persisted.fromDate + "T00:00:00") : new Date();
+    if(isNaN(base.getTime())) base = new Date();
+    var md = monthDates(base.getFullYear(), base.getMonth() + 1);
+    state.fromDate = md.from;
+    state.toDate = md.to;
+    state.billDate = md.to;
+    state.items.forEach(function(it){ it.qty = ""; });
+    state.fileAuto = true;
+    exported = false;
+    refreshAuto();
+  }
+
+  /* ---------- save: sirf settings; draft tabhi final hota hai jab download ho ---------- */
+  var saveTimer = null;
+  function persistNow(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(persisted));
+      var t = new Date();
+      $("savedNote").textContent = "✓ Settings save ho gayi · " +
+        t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+    }catch(e){
+      $("savedNote").textContent = "Note: is browser me save nahi ho paya.";
+    }
+  }
+  function saveSettings(){
+    ["shopName","shopAddress","shopCell","shopPan","billPrefix","partyName","partyAddress",
+     "forName","vendorCode","showVendor","showWords","subject","subjectAuto"].forEach(function(f){
+      persisted[f] = state[f];
+    });
+    persisted.items = state.items.map(function(it, i){
+      var copy = clone(it);
+      copy.qty = persisted.items[i] ? persisted.items[i].qty : 0;
+      return copy;
+    });
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persistNow, 250);
+  }
+  function finalize(){
+    persisted = clone(state);
+    persisted.items.forEach(function(it){ it.qty = num(it.qty); });
+    exported = true;
+    persistNow();
+  }
+
+  /* ---------- preview (exact original format) ---------- */
+  function renderPreview(){
+    var rows = state.items.map(function(it, i){
+      var desc = itemDescLines(it).map(function(ln){
+        var big = (i === 0 && ln.first) ? "" : " big";
+        return "<div class='desc-line" + big + "'>" + esc(ln.text) + "</div>";
+      }).join("");
+      return "<tr class='item'><td class='sno" + (i===0?"":" big") + "'>" + (i+1) + "</td>" +
+        "<td>" + desc + "</td>" +
+        "<td class='amt big'>" + esc(plain(itemAmt(i))) + "</td></tr>";
+    }).join("");
+    var partyLines = esc(state.partyAddress).replace(/\n/g, "<br>");
+    var t = total();
+
+    $("sheet").innerHTML =
+      "<div class='shop'>" +
+        "<div class='name'>" + esc(state.shopName) + "</div>" +
+        "<div class='addr'>ADDRESS - " + esc(state.shopAddress) + "</div>" +
+        (state.shopCell ? "<div class='cell'>CELL No. " + esc(state.shopCell) + "</div>" : "") +
+        (state.shopPan ? "<div class='pan'>PAN NO. \u2013 " + esc(state.shopPan) + "</div>" : "") +
+      "</div><hr>" +
+      "<div class='billmeta'><span>" + esc(state.billPrefix + state.billNo) + "</span>" +
+      "<span>Date:- " + esc(fmtDate(state.billDate)) + "</span></div>" +
+      "<div class='to'><div>To</div>" +
+      "<div class='to-name'>" + esc(state.partyName) + "</div>" +
+      "<div>" + partyLines + "</div></div>" +
+      (state.subject ? "<div class='subject'>" + esc(state.subject) + "</div>" : "") +
+      "<table class='bill'><tbody>" +
+      "<tr class='empty'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
+      rows +
+      "<tr class='spacer'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
+      "<tr class='total'><td class='sno'></td><td>Total Amount</td><td class='amt big'>" + esc(plain(t)) + "</td></tr>" +
+      "<tr class='empty'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
+      "</tbody></table>" +
+      (state.showWords ? "<div class='amt-words'>Amount in Words: Rupees " + esc(words(t)) + " Only</div>" : "") +
+      "<div class='for-line'>For " + esc(state.forName) + "</div>" +
+      (state.showVendor && state.vendorCode ?
+        "<div class='vendor-line'>Vendor Code " + esc(state.vendorCode) + "</div>" : "");
+
+    $("previewFile").textContent = cleanFileName("pdf");
+    document.title = baseFileName() + " — Bill Maker";
+  }
+
+  /* ---------- wizard UI refresh ---------- */
+  function refreshAuto(){
+    if(state.subjectAuto) state.subject = autoSubject();
+    if(state.fileAuto) state.fileName = autoFileName();
+  }
+  function qtyText(i){
+    return state.items[i].qty === "" || state.items[i].qty == null ? "—" : plain(state.items[i].qty);
+  }
+  function updateWizard(){
+    refreshAuto();
+    /* step 1 */
+    $("billHint").innerHTML = "Pichla bill <b>" + esc(lastBillDisplay) + "</b> tha, isliye agla number khud suggest kar diya hai. Alag number chahiye to yahin badal do.";
+    $("prefixChip").textContent = state.billPrefix;
+    if(document.activeElement !== $("wBillNo")) $("wBillNo").value = state.billNo;
+    $("fullBillNo").textContent = state.billPrefix + state.billNo;
+    /* step 2 + 3 */
+    [0,1].forEach(function(i){
+      $("rateBadge" + i).textContent = "Rs. " + fmt(state.items[i].rate);
+      var inp = $("wQty" + i);
+      if(document.activeElement !== inp) inp.value = state.items[i].qty;
+      $("calc" + i).textContent = qtyText(i) + " × Rs. " + fmt(state.items[i].rate) + " (fixed rate)";
+      $("amt" + i).textContent = "Rs. " + fmt(itemAmt(i));
+    });
+    $("runningTotal").innerHTML = "Rimless + Diamond Cut mila ke abhi tak: <b>Rs. " + fmt(total()) + "</b>";
+    /* step 4 */
+    if(document.activeElement !== $("wMonth")) $("wMonth").value = String(state.fromDate || "").slice(0,7);
+    if(document.activeElement !== $("wFrom")) $("wFrom").value = state.fromDate || "";
+    if(document.activeElement !== $("wTo")) $("wTo").value = state.toDate || "";
+    if(document.activeElement !== $("wBillDate")) $("wBillDate").value = state.billDate || "";
+    $("subjectPreview").textContent = state.subject || "—";
+    var now = new Date();
+    document.querySelectorAll("#monthChips .chip").forEach(function(chip){
+      var off = parseInt(chip.getAttribute("data-month-offset"), 10);
+      var target = new Date(now.getFullYear(), now.getMonth() + off, 1);
+      var cur = state.fromDate ? new Date(state.fromDate + "T00:00:00") : null;
+      chip.classList.toggle("active", !!cur && cur.getFullYear() === target.getFullYear() && cur.getMonth() === target.getMonth());
+    });
+    /* summary chips */
+    var chipsHtml =
+      "<button type='button' class='sum-chip' data-goto='1'>Bill No. <b>" + esc(state.billNo) + "</b></button>" +
+      "<button type='button' class='sum-chip' data-goto='2'>Rimless <b>" + esc(qtyText(0)) + "</b></button>" +
+      "<button type='button' class='sum-chip' data-goto='3'>Diamond Cut <b>" + esc(qtyText(1)) + "</b></button>" +
+      "<button type='button' class='sum-chip' data-goto='4'>Dates <b>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + "</b></button>";
+    document.querySelectorAll("[data-summary]").forEach(function(el){ el.innerHTML = chipsHtml; });
+    /* step 5 */
+    var fromD = state.fromDate ? new Date(state.fromDate + "T00:00:00") : null;
+    var monthLabel = fromD && !isNaN(fromD.getTime())
+      ? MONTH_NAMES[fromD.getMonth()] + " " + fromD.getFullYear() : "";
+    $("finalSummary").innerHTML =
+      "<button type='button' class='sum-row' data-goto='1'><span class='sr-l'>Bill Number<br><b>" + esc(state.billPrefix + state.billNo) + "</b></span><span class='sr-edit'>Badlo ✎</span></button>" +
+      "<button type='button' class='sum-row' data-goto='2'><span class='sr-l'><b>RIMLESS</b> — " + esc(qtyText(0)) + " × Rs. " + fmt(state.items[0].rate) + " (fixed)</span><span class='sr-v'>Rs. " + fmt(itemAmt(0)) + "</span></button>" +
+      "<button type='button' class='sum-row' data-goto='3'><span class='sr-l'><b>DIAMOND CUT</b> — " + esc(qtyText(1)) + " × Rs. " + fmt(state.items[1].rate) + " (fixed)</span><span class='sr-v'>Rs. " + fmt(itemAmt(1)) + "</span></button>" +
+      "<button type='button' class='sum-row' data-goto='4'><span class='sr-l'>Period" + (monthLabel ? " — <b>" + esc(monthLabel) + "</b>" : "") + "<br>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + " · Bill date " + esc(fmtDate(state.billDate)) + "</span><span class='sr-edit'>Badlo ✎</span></button>";
+    $("finalTotal").textContent = "Rs. " + fmt(total());
+    $("finalWords").textContent = "Shabdon me: Rupees " + words(total()) + " Only";
+    if(document.activeElement !== $("wFileName")) $("wFileName").value = state.fileName || "";
+    $("filePreview").textContent = baseFileName() + ".pdf / .docx / .png";
+    /* sidebar subject (agar wahi type nahi ho raha) */
+    if(document.activeElement !== $("sbSubject")) $("sbSubject").value = state.subject || "";
+    renderPreview();
+  }
+
+  function renderProgress(){
+    var html = "";
+    STEP_LABELS.forEach(function(label, i){
+      var n = i + 1;
+      if(i > 0) html += "<div class='pline" + (n <= step ? " done" : "") + "'></div>";
+      var cls = n === step ? "active" : (n < step ? "done" : "");
+      var inner = n < step ? "✓" : String(n);
+      html += "<button type='button' class='pstep " + cls + "' data-goto='" + n + "'" +
+        (n > maxStepReached ? " disabled style='opacity:.55;cursor:default'" : "") +
+        " aria-label='Step " + n + ": " + label + "'><span class='dot'>" + inner + "</span>" +
+        "<span class='plabel'>" + label + "</span></button>";
+    });
+    $("progress").innerHTML = html;
+  }
+
+  function showError(n, msg){
+    var el = $("err" + n);
+    if(!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("show", !!msg);
+  }
+  function validate(n){
+    if(n === 1){
+      if(!String(state.billNo).trim()) return "Bill number daal do, khaali nahi chalega.";
+    }
+    if(n === 2 || n === 3){
+      var i = n - 2;
+      if(state.items[i].qty === "" || state.items[i].qty == null)
+        return (i === 0 ? "Rimless" : "Diamond Cut") + " ki quantity daal do. Agar is mahine ek bhi nahi hua to 0 daal do.";
+      if(num(state.items[i].qty) < 0) return "Quantity minus me nahi ho sakti.";
+    }
+    if(n === 4){
+      if(!state.fromDate || !state.toDate || !state.billDate) return "Teeno dates bhar do.";
+      if(state.fromDate > state.toDate) return "“Kab se” wali date “kab tak” se pehle honi chahiye.";
+    }
+    return "";
+  }
+
+  function goStep(n){
+    if(n > step){
+      for(var s = step; s < n; s++){
+        var msg = validate(s);
+        if(msg){ showError(s, msg); if(s !== step) goStep(s); return; }
+        showError(s, "");
+      }
+    }
+    step = n;
+    maxStepReached = Math.max(maxStepReached, n);
+    document.body.setAttribute("data-step", String(n));
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.toggle("active", parseInt(p.getAttribute("data-panel"), 10) === n);
+    });
+    renderProgress();
+    updateWizard();
+    window.scrollTo({top:0, behavior:"smooth"});
+    var focusId = {1:"wBillNo", 2:"wQty0", 3:"wQty1", 4:"wMonth"}[n];
+    if(focusId){
+      setTimeout(function(){
+        var el = $(focusId);
+        if(el){ el.focus(); if(el.select) try{ el.select(); }catch(e){} }
+      }, 60);
+    }
+  }
+
+  /* wizard events (delegation — summary chips dobara bante hain) */
+  document.addEventListener("click", function(e){
+    var next = e.target.closest("[data-next]");
+    if(next){ goStep(parseInt(next.getAttribute("data-next"), 10)); return; }
+    var back = e.target.closest("[data-back]");
+    if(back){ goStep(parseInt(back.getAttribute("data-back"), 10)); return; }
+    var gotoBtn = e.target.closest("[data-goto]");
+    if(gotoBtn && !gotoBtn.disabled){
+      var target = parseInt(gotoBtn.getAttribute("data-goto"), 10);
+      if(target <= maxStepReached) goStep(target);
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && step < 5 && !drawerOpen){
+      var tag = (e.target && e.target.tagName) || "";
+      if(tag === "INPUT" && e.target.type !== "date" && e.target.type !== "month"){
+        e.preventDefault();
+        goStep(step + 1);
+      }
+    }
+    if(e.key === "Escape"){
+      if(drawerOpen) closeDrawerFn();
+      $("modalBg").classList.remove("open");
+    }
+  });
+
+  $("wBillNo").addEventListener("input", function(){
+    state.billNo = $("wBillNo").value.trim();
+    showError(1, "");
+    updateWizard();
+  });
+  document.querySelectorAll("[data-bill-step]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.billNo = shiftedBillNo(state.billNo, parseInt(btn.getAttribute("data-bill-step"), 10));
+      showError(1, "");
+      updateWizard();
+      $("wBillNo").focus();
+    });
+  });
+  [0,1].forEach(function(i){
+    $("wQty" + i).addEventListener("input", function(){
+      var v = $("wQty" + i).value;
+      state.items[i].qty = v === "" ? "" : num(v);
+      showError(i + 2, "");
+      updateWizard();
+    });
+  });
+  document.querySelectorAll("[data-qty-step]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.getAttribute("data-qty-step").split(":");
+      var i = parseInt(parts[0], 10), delta = parseInt(parts[1], 10);
+      var cur = state.items[i].qty === "" ? 0 : num(state.items[i].qty);
+      state.items[i].qty = Math.max(0, cur + delta);
+      showError(i + 2, "");
+      updateWizard();
+      $("wQty" + i).focus();
+    });
+  });
+
+  function setMonth(y, m){
+    var md = monthDates(y, m);
+    state.fromDate = md.from;
+    state.toDate = md.to;
+    state.billDate = md.to;
+    showError(4, "");
+    updateWizard();
+  }
+  document.querySelectorAll("#monthChips .chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      var now = new Date();
+      var off = parseInt(chip.getAttribute("data-month-offset"), 10);
+      setMonth(now.getFullYear(), now.getMonth() + off);
+    });
+  });
+  $("wMonth").addEventListener("change", function(){
+    var v = $("wMonth").value;
+    if(!v) return;
+    var p = v.split("-");
+    setMonth(parseInt(p[0],10), parseInt(p[1],10) - 1);
+  });
+  $("wFrom").addEventListener("change", function(){ state.fromDate = $("wFrom").value; showError(4,""); updateWizard(); });
+  $("wTo").addEventListener("change", function(){
+    var oldTo = state.toDate;
+    state.toDate = $("wTo").value;
+    if(state.billDate === oldTo) state.billDate = state.toDate;
+    showError(4,""); updateWizard();
+  });
+  $("wBillDate").addEventListener("change", function(){ state.billDate = $("wBillDate").value; showError(4,""); updateWizard(); });
+
+  $("wFileName").addEventListener("input", function(){
+    state.fileName = $("wFileName").value;
+    state.fileAuto = (state.fileName === autoFileName());
+    updateWizard();
+  });
+  $("fileAutoBtn").addEventListener("click", function(){
+    state.fileAuto = true;
+    updateWizard();
+    toast("File ka naam auto ho gaya: " + cleanFileName("pdf"));
+  });
+
+  $("nextBillBtn").addEventListener("click", function(){
+    if(!exported){
+      openModal("Agla bill bana dein?",
+        "Is bill ka abhi download nahi hua hai. Agla bill banane par ye wala draft hat jayega aur naya bill phir " +
+        "usi number se suggest hoga jo abhi hai.",
+        "Haan, agla banao", function(){ startFresh(); });
+      return;
+    }
+    startFresh();
+  });
+  function startFresh(){
+    makeDraft();
+    fillSidebar();
+    maxStepReached = 1;
+    goStep(1);
+    toast("Naya bill shuru — Bill No. " + state.billNo + " suggest kiya hai.");
+  }
+
+  /* ---------- sidebar ---------- */
+  var drawerOpen = false;
+  function openDrawerFn(){
+    drawerOpen = true;
+    $("drawer").classList.add("open");
+    $("drawerBg").classList.add("open");
+    $("drawer").setAttribute("aria-hidden", "false");
+    $("closeDrawer").focus();
+  }
+  function closeDrawerFn(){
+    drawerOpen = false;
+    $("drawer").classList.remove("open");
+    $("drawerBg").classList.remove("open");
+    $("drawer").setAttribute("aria-hidden", "true");
+    $("openDrawer").focus();
+  }
+  $("openDrawer").addEventListener("click", openDrawerFn);
+  $("closeDrawer").addEventListener("click", closeDrawerFn);
+  $("drawerBg").addEventListener("click", closeDrawerFn);
+
+  function renderSidebarItems(){
+    var names = ["1 — RIMLESS", "2 — DIAMOND CUT"];
+    $("sbItems").innerHTML = state.items.map(function(it, i){
+      return "<div class='sb-item'><h4>" + names[i] + "</h4>" +
+        "<div class='field'><label>Fixed Rate (Rs. per fitting)</label>" +
+        "<div class='rate-input'><span class='rs'>Rs.</span>" +
+        "<input type='number' min='0' step='any' inputmode='decimal' data-sb-item='" + i + ":rate' value='" + esc(it.rate) + "'></div></div>" +
+        "<div class='field'><label>Kaam ka naam (bill par)</label>" +
+        "<input type='text' autocomplete='off' data-sb-item='" + i + ":name' value='" + esc(it.name) + "'></div>" +
+        "<div class='field'><label>Label</label>" +
+        "<input type='text' autocomplete='off' data-sb-item='" + i + ":label' value='" + esc(it.label) + "'></div>" +
+        "<div class='field' style='margin-bottom:0'><label>Note (agreement wali line)</label>" +
+        "<input type='text' autocomplete='off' data-sb-item='" + i + ":note' value='" + esc(it.note) + "'></div>" +
+        "</div>";
+    }).join("");
+    $("sbItems").querySelectorAll("[data-sb-item]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var parts = inp.getAttribute("data-sb-item").split(":");
+        var i = parseInt(parts[0], 10), f = parts[1];
+        state.items[i][f] = f === "rate" ? num(inp.value) : inp.value;
+        updateWizard();
+        saveSettings();
+      });
+    });
+  }
+  function fillSidebar(){
+    document.querySelectorAll("[data-setting]").forEach(function(inp){
+      inp.value = state[inp.getAttribute("data-setting")] || "";
+    });
+    $("sbSubject").value = state.subject || "";
+    document.querySelectorAll("[data-toggle]").forEach(function(seg){
+      var f = seg.getAttribute("data-toggle");
+      seg.querySelectorAll("button").forEach(function(b){
+        b.classList.toggle("active", (b.getAttribute("data-val") === "true") === !!state[f]);
+      });
+    });
+    renderSidebarItems();
+  }
+  document.querySelectorAll("[data-setting]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      state[inp.getAttribute("data-setting")] = inp.value;
+      updateWizard();
+      saveSettings();
+    });
+  });
+  $("sbSubject").addEventListener("input", function(){
+    state.subject = $("sbSubject").value;
+    state.subjectAuto = (state.subject === autoSubject());
+    updateWizard();
+    saveSettings();
+  });
+  $("subjectAutoBtn").addEventListener("click", function(){
+    state.subjectAuto = true;
+    updateWizard();
+    saveSettings();
+    toast("Subject line date se ban gayi.");
+  });
+  document.querySelectorAll("[data-toggle]").forEach(function(seg){
+    var f = seg.getAttribute("data-toggle");
+    seg.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        state[f] = b.getAttribute("data-val") === "true";
+        fillSidebar();
+        updateWizard();
+        saveSettings();
+      });
+    });
+  });
+
+  /* ---------- modal + toast ---------- */
+  var modalAction = null;
+  function openModal(title, text, confirmLabel, action){
+    $("modalTitle").textContent = title;
+    $("modalText").textContent = text;
+    $("modalConfirm").textContent = confirmLabel;
+    modalAction = action;
+    $("modalBg").classList.add("open");
+  }
+  $("modalCancel").addEventListener("click", function(){ $("modalBg").classList.remove("open"); });
+  $("modalBg").addEventListener("click", function(e){
+    if(e.target === $("modalBg")) $("modalBg").classList.remove("open");
+  });
+  $("modalConfirm").addEventListener("click", function(){
+    $("modalBg").classList.remove("open");
+    if(modalAction) modalAction();
+    modalAction = null;
+  });
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3400);
+  }
+
+  /* ---------- export: PDF / Word / Image, asli format exact ---------- */
+  var LX = 71, RX = 538, CX = 304.5;
+  var COL_SNO = 111.5, COL_AMT = 458;
+
+  function downloadBlob(blob, filename){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  }
+
+  function billLayout(wrapFn){
+    var ops = [], lines = [];
+    var y = 112;
+    ops.push({text:state.shopName, x:CX, y:y, size:28, align:"center"}); y += 24;
+    wrapFn("ADDRESS - " + state.shopAddress, 10, RX-LX).forEach(function(ln){
+      ops.push({text:ln, x:CX, y:y, size:10, align:"center"}); y += 16; });
+    if(state.shopCell){ ops.push({text:"CELL No. " + state.shopCell, x:CX, y:y, size:10, align:"center"}); y += 16; }
+    if(state.shopPan){ ops.push({text:"PAN NO. \u2013 " + state.shopPan, x:CX, y:y, size:10, align:"center"}); y += 16; }
+    y += 12; lines.push({x1:LX, y1:y, x2:RX, y2:y}); y += 28;
+    ops.push({text:state.billPrefix + state.billNo, x:LX, y:y, size:10, align:"left"});
+    ops.push({text:"Date:- " + fmtDate(state.billDate), x:RX, y:y, size:10, align:"right"}); y += 26;
+    ops.push({text:"To", x:LX, y:y, size:10, align:"left"}); y += 28;
+    wrapFn(state.partyName, 10, RX-LX).forEach(function(ln){
+      ops.push({text:ln, x:LX, y:y, size:10, align:"left"}); y += 16; });
+    String(state.partyAddress || "").split("\n").forEach(function(part){
+      wrapFn(part, 10, RX-LX).forEach(function(ln){
+        ops.push({text:ln, x:LX, y:y, size:10, align:"left"}); y += 16; });
+    });
+    y += 18;
+    if(state.subject){
+      wrapFn(state.subject, 10, RX-LX).forEach(function(ln){
+        ops.push({text:ln, x:CX, y:y, size:10, align:"center"}); y += 15; });
+      y += 2;
+    }
+    var tableTop = y;
+    y += 15;
+    var mainTop = y;
+    var descW = COL_AMT - COL_SNO - 10;
+    state.items.forEach(function(it, i){
+      var startY = y;
+      var dy = y + 13;
+      itemDescLines(it).forEach(function(ln){
+        var size = (i === 0 && ln.first) ? 10 : 12;
+        wrapFn(ln.text, size, descW).forEach(function(w){
+          ops.push({text:w, x:COL_SNO + 5, y:dy, size:size, align:"left"});
+          dy += (size === 10 ? 15 : 18);
+        });
+      });
+      ops.push({text:String(i+1), x:LX + 5, y:startY + 13, size:(i===0?10:12), align:"left"});
+      ops.push({text:plain(itemAmt(i)), x:COL_AMT + 5, y:startY + 13, size:12, align:"left"});
+      y = dy + 8;
+    });
+    var mainH = y - mainTop;
+    if(mainH < 172) y += (172 - mainH);
+    var totalTop = y; y += 15;
+    ops.push({text:"Total Amount", x:COL_SNO + 5, y:totalTop + 12, size:10, align:"left"});
+    ops.push({text:plain(total()), x:COL_AMT + 5, y:totalTop + 12, size:12, align:"left"});
+    y += 15;
+    var tableBottom = y;
+    lines.push({x1:LX,y1:tableTop,x2:RX,y2:tableTop});
+    lines.push({x1:LX,y1:mainTop,x2:RX,y2:mainTop});
+    lines.push({x1:LX,y1:totalTop,x2:RX,y2:totalTop});
+    lines.push({x1:LX,y1:totalTop+15,x2:RX,y2:totalTop+15});
+    lines.push({x1:LX,y1:tableBottom,x2:RX,y2:tableBottom});
+    [LX, COL_SNO, COL_AMT, RX].forEach(function(x){
+      lines.push({x1:x,y1:tableTop,x2:x,y2:tableBottom});
+    });
+    if(state.showWords){
+      y += 20;
+      wrapFn("Amount in Words: Rupees " + words(total()) + " Only", 10, RX-LX).forEach(function(ln){
+        ops.push({text:ln, x:LX, y:y, size:10, align:"left"}); y += 15; });
+      y += 4;
+    }
+    y += 14;
+    ops.push({text:"For " + state.forName, x:RX, y:y, size:10, align:"right"});
+    if(state.showVendor && state.vendorCode){
+      y += 42;
+      ops.push({text:"Vendor Code " + state.vendorCode, x:LX, y:y, size:10, align:"left"});
+    }
+    return {ops:ops, lines:lines};
+  }
+
+  function makePdf(){
+    if(!window.jspdf || !window.jspdf.jsPDF){
+      toast("PDF wala hissa load nahi hua. Internet check karke dobara try karo.");
+      return;
+    }
+    try{
+      var doc = new window.jspdf.jsPDF({unit:"pt", format:"letter", orientation:"portrait"});
+      function wrap(text, size, maxW){
+        doc.setFont("helvetica","bold"); doc.setFontSize(size);
+        return doc.splitTextToSize(String(text), maxW);
+      }
+      var lay = billLayout(wrap);
+      doc.setDrawColor(0); doc.setLineWidth(0.6);
+      lay.lines.forEach(function(l){ doc.line(l.x1, l.y1, l.x2, l.y2); });
+      lay.ops.forEach(function(o){
+        doc.setFont("helvetica","bold"); doc.setFontSize(o.size);
+        doc.text(o.text, o.x, o.y, {align:o.align});
+      });
+      doc.save(cleanFileName("pdf"));
+      finalize();
+      toast("PDF download ho gayi: " + cleanFileName("pdf") + " · Agli baar Bill No. " + bumpedBillNo(state.billNo) + " suggest hoga.");
+    }catch(err){
+      toast("PDF nahi ban payi, dobara try karo.");
+    }
+  }
+
+  function makeImage(type){
+    try{
+      var SCALE = 200/72;
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(612 * SCALE); cv.height = Math.round(792 * SCALE);
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle = "#000000"; ctx.strokeStyle = "#000000";
+      function setFont(size){ ctx.font = "bold " + (size*SCALE) + "px 'Aptos Display','Segoe UI',Calibri,Arial,sans-serif"; }
+      function wrap(text, size, maxW){
+        setFont(size);
+        var wordsArr = String(text).split(/\s+/), out = [], cur = "";
+        wordsArr.forEach(function(w){
+          var test = cur ? cur + " " + w : w;
+          if(ctx.measureText(test).width > maxW*SCALE && cur){ out.push(cur); cur = w; }
+          else cur = test;
+        });
+        if(cur || !out.length) out.push(cur);
+        return out;
+      }
+      var lay = billLayout(wrap);
+      ctx.lineWidth = 1.4;
+      lay.lines.forEach(function(l){
+        ctx.beginPath(); ctx.moveTo(l.x1*SCALE, l.y1*SCALE);
+        ctx.lineTo(l.x2*SCALE, l.y2*SCALE); ctx.stroke();
+      });
+      lay.ops.forEach(function(o){
+        setFont(o.size);
+        ctx.textAlign = o.align === "center" ? "center" : (o.align === "right" ? "right" : "left");
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(o.text, o.x*SCALE, o.y*SCALE);
+      });
+      var mime = type === "jpg" ? "image/jpeg" : "image/png";
+      cv.toBlob(function(blob){
+        if(!blob){ toast("Image nahi ban payi, dobara try karo."); return; }
+        downloadBlob(blob, cleanFileName(type));
+        finalize();
+        toast("Image download ho gayi: " + cleanFileName(type));
+      }, mime, 0.95);
+    }catch(err){
+      toast("Image nahi ban payi, dobara try karo.");
+    }
+  }
+
+  function xmlEsc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function wPara(text, opts){
+    opts = opts || {};
+    var sz = opts.sz || 20, after = (opts.after != null ? opts.after : 31);
+    var pPr = "<w:pPr>";
+    if(opts.border) pPr += "<w:pBdr><w:bottom w:val='single' w:sz='6' w:space='1' w:color='000000'/></w:pBdr>";
+    pPr += "<w:spacing w:after='" + after + "'/>";
+    if(opts.jc) pPr += "<w:jc w:val='" + opts.jc + "'/>";
+    pPr += "</w:pPr>";
+    var run = text ? "<w:r><w:rPr><w:rFonts w:ascii='Aptos Display' w:hAnsi='Aptos Display'/><w:b/><w:sz w:val='" + sz + "'/></w:rPr>" +
+      "<w:t xml:space='preserve'>" + xmlEsc(text) + "</w:t></w:r>" : "";
+    return "<w:p>" + pPr + run + "</w:p>";
+  }
+  function wCell(paras, width){
+    return "<w:tc><w:tcPr><w:tcW w:w='" + width + "' w:type='dxa'/>" +
+      "<w:tcBorders>" +
+      ["top","left","bottom","right"].map(function(b){
+        return "<w:" + b + " w:val='single' w:sz='4' w:space='0' w:color='000000'/>";
+      }).join("") + "</w:tcBorders></w:tcPr>" + paras.join("") + "</w:tc>";
+  }
+  function makeDocx(){
+    try{
+      var body = "";
+      body += wPara("", {sz:48, after:314, jc:"center"});
+      body += wPara(state.shopName, {sz:56, after:0, jc:"center"});
+      body += wPara("ADDRESS - " + state.shopAddress, {after:15, jc:"center"});
+      if(state.shopCell) body += wPara("CELL No. " + state.shopCell, {after:15, jc:"center"});
+      if(state.shopPan) body += wPara("PAN NO. \u2013 " + state.shopPan, {after:60, jc:"center"});
+      body += wPara("", {after:270, border:true});
+      body += wPara("", {after:137});
+      body += "<w:p><w:pPr><w:tabs><w:tab w:val='right' w:pos='9152'/></w:tabs>" +
+        "<w:spacing w:after='186'/></w:pPr>" +
+        "<w:r><w:rPr><w:rFonts w:ascii='Aptos Display' w:hAnsi='Aptos Display'/><w:b/><w:sz w:val='20'/></w:rPr>" +
+        "<w:t xml:space='preserve'>" + xmlEsc(state.billPrefix + state.billNo) + "</w:t></w:r>" +
+        "<w:r><w:rPr><w:rFonts w:ascii='Aptos Display' w:hAnsi='Aptos Display'/><w:b/><w:sz w:val='20'/></w:rPr><w:tab/>" +
+        "<w:t xml:space='preserve'>Date:- " + xmlEsc(fmtDate(state.billDate)) + "</w:t></w:r></w:p>";
+      body += wPara("To", {after:194});
+      body += wPara(state.partyName, {after:31});
+      String(state.partyAddress || "").split("\n").forEach(function(ln){
+        body += wPara(ln, {after:31});
+      });
+      body += wPara("", {after:37});
+      if(state.subject) body += wPara(state.subject, {after:0, jc:"center"});
+
+      var snoParas = [], descParas = [], amtParas = [];
+      state.items.forEach(function(it, i){
+        var lines = itemDescLines(it);
+        snoParas.push(wPara(String(i+1), {sz:(i===0?20:24), after:21}));
+        descParas.push(wPara(lines[0].text, {sz:(i===0?20:24), after:0}));
+        for(var k = 1; k < lines.length; k++){
+          var big = !(i === 0 && lines[k].first);
+          descParas.push(wPara(lines[k].text, {sz:(big?24:20), after:(k===lines.length-1?1:11)}));
+        }
+        amtParas.push(wPara(plain(itemAmt(i)), {sz:24, after:0}));
+        if(i < state.items.length - 1){
+          snoParas.push(wPara("",{after:0})); snoParas.push(wPara("",{after:1})); snoParas.push(wPara("",{after:0}));
+          descParas.push(wPara("",{after:0}));
+          amtParas.push(wPara("",{after:0})); amtParas.push(wPara("",{after:1})); amtParas.push(wPara("",{after:0}));
+        }
+      });
+      var tbl = "<w:tbl><w:tblPr><w:tblStyle w:val='TableGrid'/>" +
+        "<w:tblW w:w='9324' w:type='dxa'/><w:tblInd w:w='25' w:type='dxa'/>" +
+        "<w:tblCellMar><w:top w:w='12' w:type='dxa'/><w:left w:w='105' w:type='dxa'/>" +
+        "<w:right w:w='115' w:type='dxa'/></w:tblCellMar></w:tblPr>" +
+        "<w:tblGrid><w:gridCol w:w='806'/><w:gridCol w:w='6932'/><w:gridCol w:w='1586'/></w:tblGrid>" +
+        "<w:tr><w:trPr><w:trHeight w:val='305'/></w:trPr>" +
+          wCell([wPara("",{after:0})],806) + wCell([wPara("",{after:0})],6933) + wCell([wPara("",{after:0})],1586) + "</w:tr>" +
+        "<w:tr><w:trPr><w:trHeight w:val='3441' w:hRule='atLeast'/></w:trPr>" +
+          wCell(snoParas,806) + wCell(descParas,6933) + wCell(amtParas,1586) + "</w:tr>" +
+        "<w:tr><w:trPr><w:trHeight w:val='305'/></w:trPr>" +
+          wCell([wPara("",{after:0})],806) +
+          wCell([wPara("Total Amount",{after:0})],6933) +
+          wCell([wPara(plain(total()),{sz:24,after:0})],1586) + "</w:tr>" +
+        "<w:tr><w:trPr><w:trHeight w:val='310'/></w:trPr>" +
+          wCell([wPara("",{after:0})],806) + wCell([wPara("",{after:0})],6933) + wCell([wPara("",{after:0})],1586) + "</w:tr>" +
+        "</w:tbl>";
+      body += tbl;
+      if(state.showWords)
+        body += wPara("Amount in Words: Rupees " + words(total()) + " Only", {after:31});
+      body += wPara("For " + state.forName, {after:31, jc:"right"});
+      body += wPara("", {after:31});
+      if(state.showVendor && state.vendorCode)
+        body += wPara("Vendor Code " + state.vendorCode, {after:31});
+
+      var documentXml = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n" +
+        "<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:body>" +
+        body +
+        "<w:sectPr><w:pgSz w:w='12240' w:h='15840'/>" +
+        "<w:pgMar w:top='1440' w:right='1663' w:bottom='1440' w:left='1426' " +
+        "w:header='720' w:footer='720' w:gutter='0'/>" +
+        "<w:cols w:space='720'/></w:sectPr></w:body></w:document>";
+      var stylesXml = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n" +
+        "<w:styles xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>" +
+        "<w:docDefaults><w:rPrDefault><w:rPr>" +
+        "<w:rFonts w:ascii='Aptos Display' w:hAnsi='Aptos Display'/><w:sz w:val='24'/>" +
+        "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>" +
+        "<w:spacing w:after='160' w:line='278' w:lineRule='auto'/>" +
+        "</w:pPr></w:pPrDefault></w:docDefaults>" +
+        "<w:style w:type='table' w:styleId='TableGrid'><w:name w:val='Table Grid'/>" +
+        "<w:tblPr><w:tblBorders>" +
+        ["top","left","bottom","right","insideH","insideV"].map(function(b){
+          return "<w:" + b + " w:val='single' w:sz='4' w:space='0' w:color='000000'/>";
+        }).join("") +
+        "</w:tblBorders></w:tblPr></w:style></w:styles>";
+      var contentTypes = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n" +
+        "<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'>" +
+        "<Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/>" +
+        "<Default Extension='xml' ContentType='application/xml'/>" +
+        "<Override PartName='/word/document.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml'/>" +
+        "<Override PartName='/word/styles.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml'/>" +
+        "</Types>";
+      var rels = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n" +
+        "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'>" +
+        "<Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument' Target='word/document.xml'/>" +
+        "</Relationships>";
+      var docRels = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n" +
+        "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'>" +
+        "<Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles' Target='styles.xml'/>" +
+        "</Relationships>";
+      var blob = zipStore([
+        {name:"[Content_Types].xml", data:contentTypes},
+        {name:"_rels/.rels", data:rels},
+        {name:"word/document.xml", data:documentXml},
+        {name:"word/styles.xml", data:stylesXml},
+        {name:"word/_rels/document.xml.rels", data:docRels}
+      ]);
+      downloadBlob(blob, cleanFileName("docx"));
+      finalize();
+      toast("Word file download ho gayi: " + cleanFileName("docx"));
+    }catch(err){
+      toast("Word file nahi ban payi, dobara try karo.");
+    }
+  }
+
+  function zipStore(files){
+    var enc = new TextEncoder();
+    var crcTable = zipStore._t;
+    if(!crcTable){
+      crcTable = zipStore._t = [];
+      for(var n = 0; n < 256; n++){
+        var c = n;
+        for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+    }
+    function crc32(bytes){
+      var crc = 0xFFFFFFFF;
+      for(var i = 0; i < bytes.length; i++)
+        crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+    var chunks = [], central = [], offset = 0;
+    files.forEach(function(f){
+      var nameBytes = enc.encode(f.name);
+      var data = enc.encode(f.data);
+      var crc = crc32(data);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true);
+      local.setUint16(8, 0, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, data.length, true);
+      cen.setUint32(24, data.length, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset += 30 + nameBytes.length + data.length;
+    });
+    var centralSize = central.reduce(function(s,c){ return s + c.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]),
+      {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  }
+
+  $("pdfBtn").addEventListener("click", makePdf);
+  $("wordBtn").addEventListener("click", makeDocx);
+  $("pngBtn").addEventListener("click", function(){ makeImage("png"); });
+  $("jpgBtn").addEventListener("click", function(){ makeImage("jpg"); });
+
+  /* ---------- backup / reset ---------- */
+  $("exportBtn").addEventListener("click", function(){
+    saveSettings();
+    var blob = new Blob([JSON.stringify(persisted, null, 2)], {type:"application/json"});
+    downloadBlob(blob, "bill-maker-backup.json");
+    toast("Backup file download ho gayi.");
+  });
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var f = $("importFile").files[0];
+    if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(String(reader.result));
+        var d = defaults();
+        for(var k in d){ if(parsed[k] !== undefined) d[k] = parsed[k]; }
+        if(!Array.isArray(d.items) || d.items.length < 2) throw new Error("bad");
+        d.items = d.items.slice(0, 2);
+        persisted = d;
+        persistNow();
+        closeDrawerFn();
+        startFresh();
+        toast("Backup load ho gaya.");
+      }catch(e){ toast("Yeh backup file sahi nahi lagi."); }
+      $("importFile").value = "";
+    };
+    reader.readAsText(f);
+  });
+  $("resetBtn").addEventListener("click", function(){
+    openModal("Reset kar dein?",
+      "Sab kuch original Nov-26 wale bill (Bill No. 23) jaisa ho jayega — naam, address, rate sab. Phir naya bill Bill No. 24 se suggest hoga.",
+      "Haan, Reset Karo", function(){
+        persisted = defaults();
+        persistNow();
+        closeDrawerFn();
+        startFresh();
+        toast("Original Nov-26 bill wapas aa gaya.");
+      });
+  });
+
+  /* ---------- init ---------- */
+  makeDraft();
+  fillSidebar();
+  goStep(1);
+  if(!localStorage.getItem(LS_KEY)){
+    $("savedNote").textContent = "Nov-26 wala bill base hai — settings badloge to khud save ho jayengi.";
+  }
+})();
+</script>
+</body>
+</html>
