@@ -717,6 +717,60 @@
   .detail-actions .btn{padding:14px 10px;font-size:15px;border-radius:19px}
   .bills-detail .a4{max-width:560px}
 
+  /* ---------- Google Backup (Drive appDataFolder) ---------- */
+  .gbackup-card{
+    border-radius:var(--r-lg);padding:18px;margin-bottom:14px;
+    background:linear-gradient(150deg,rgba(90,190,255,.18),rgba(0,170,140,.09));
+    border:1px solid rgba(0,122,255,.3);
+    box-shadow:var(--spec), 0 12px 28px rgba(0,110,255,.16);
+  }
+  .g-status{display:flex;gap:11px;align-items:flex-start}
+  .g-dot{
+    width:13px;height:13px;border-radius:50%;flex:none;margin-top:4px;
+    background:var(--muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 3px 8px rgba(31,58,104,.3);
+  }
+  .g-dot.on{background:linear-gradient(180deg,rgba(90,235,160,.97),rgba(10,180,95,.97))}
+  .g-dot.busy{background:linear-gradient(180deg,rgba(90,190,255,.97),rgba(0,110,245,.97));animation:gPulse 1s var(--ease) infinite alternate}
+  .g-dot.warn{background:linear-gradient(180deg,rgba(255,200,90,.97),rgba(240,140,10,.97))}
+  @keyframes gPulse{from{transform:scale(.82);opacity:.65}to{transform:scale(1.12);opacity:1}}
+  .g-status-main{flex:1;min-width:0}
+  .g-status-title{font-size:15.5px;font-weight:800;letter-spacing:-.015em;line-height:1.35;word-break:break-word}
+  .g-status-sub{margin-top:3px;color:var(--ink2);font-size:13px;font-weight:600;line-height:1.55;word-break:break-word}
+  .g-last{margin-top:7px;color:var(--muted);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .google-btn{
+    width:100%;margin-top:15px;padding:14px 18px;border-radius:999px;
+    background:linear-gradient(180deg,#ffffff,#f2f5fa);color:#1f2a3d;
+    border:1px solid rgba(60,80,120,.22);
+    box-shadow:inset 0 1px 0 #fff, 0 10px 24px rgba(31,58,104,.2);
+    font-weight:750;font-size:15.5px;
+  }
+  .google-btn[hidden],.g-actions[hidden]{display:none}
+  .g-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+  .g-actions .btn{padding:13px 10px;font-size:14.5px;border-radius:18px}
+  .g-disconnect{width:100%;margin-top:9px;padding:11px 14px;font-size:13.5px}
+  .g-setup{margin-top:15px;border-top:1px solid var(--hairline);padding-top:13px}
+  .g-setup summary{
+    cursor:pointer;font-size:13.5px;font-weight:750;color:var(--blue);
+    list-style:none;min-height:32px;display:flex;align-items:center;gap:7px;
+  }
+  .g-setup summary::-webkit-details-marker{display:none}
+  .g-setup summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+  .g-setup[open] summary::after{content:"▴"}
+  .g-setup .field{margin:10px 0 0}
+  .g-setup input{font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .g-mini{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:12px 15px;margin-bottom:12px;border-radius:18px;color:var(--ink);
+    background:linear-gradient(150deg,rgba(90,190,255,.18),rgba(0,170,140,.08));
+    border:1px solid rgba(0,122,255,.28);box-shadow:var(--spec);
+    font-size:13.5px;font-weight:700;line-height:1.45;
+    transition:transform .22s var(--spring);
+  }
+  .g-mini:active{transform:scale(.985)}
+  .g-mini .g-dot{margin-top:0}
+  .g-mini span:nth-child(2){flex:1;min-width:0}
+  .g-mini .g-mini-chev{color:var(--muted);flex:none}
+
   /* ---------- responsive ---------- */
   @media (max-width:1023px){
     .layout{grid-template-columns:minmax(0,1fr)}
@@ -1155,8 +1209,39 @@
       <button type="button" data-val="false">Chhupao</button>
     </div>
 
-    <h3>Backup / Reset</h3>
-    <p class="hint">Settings aur saved bills isi device me khud save hote hain. Dusre phone par le jana ho to backup file download karke wahan load kar lo — saved bills bhi saath chale jayenge.</p>
+    <h3 id="googleBackupTitle">Google Backup <span class="tag">AUTO</span></h3>
+    <p class="hint">Google se sign in kar do — phir har naya bill aur settings <b>khud Google Drive me backup</b> ho jayenge. Backup sirf is app ke <b>hidden folder</b> me jata hai, Drive ki baaki files ko ye tool dekh hi nahi sakta. Phone badle ya browser data clear ho jaye, to wahi Google account se saare bill wapas aa jayenge.</p>
+    <div class="gbackup-card" id="googleBackupCard">
+      <div class="g-status" role="status" aria-live="polite">
+        <span class="g-dot" id="googleDot" aria-hidden="true"></span>
+        <div class="g-status-main">
+          <div class="g-status-title" id="googleStatusTitle">Google Backup setup baaki hai</div>
+          <div class="g-status-sub" id="googleStatusSub">Pehle neeche Client ID daalo. Tab tak bill isi device me save hote rahenge, koi rukawat nahi.</div>
+          <div class="g-last" id="googleLastBackup"></div>
+        </div>
+      </div>
+      <button class="btn google-btn" id="googleSignInBtn" type="button">
+        <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        <span id="googleSignInLabel">Google se sign in karo</span>
+      </button>
+      <div class="g-actions" id="googleActions" hidden>
+        <button class="btn btn-primary" id="googleBackupNowBtn" type="button">Abhi backup karo</button>
+        <button class="btn btn-ghost" id="googleRestoreBtn" type="button">Google se restore karo</button>
+      </div>
+      <button class="btn btn-ghost g-disconnect" id="googleDisconnectBtn" type="button" hidden>Google disconnect karo</button>
+      <details class="g-setup" id="googleSetup">
+        <summary>Setup — Google OAuth Client ID</summary>
+        <div class="field">
+          <label for="googleClientId">Client ID (ek baar daalna hai, isi device me save rahega)</label>
+          <input id="googleClientId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234567890-xxxx.apps.googleusercontent.com" aria-label="Google OAuth Client ID">
+          <p class="file-note">Client ID banana <b>Help → Google Backup</b> me step-by-step diya hai. Ye koi password/secret nahi hai. Dusre phone par bhi wahi Client ID daalkar usi Google account se sign in karna hoga.</p>
+          <button class="btn btn-ghost" id="googleHelpBtn" type="button" style="margin-top:8px;padding:11px 16px;font-size:14px">Help me setup dekho</button>
+        </div>
+      </details>
+    </div>
+
+    <h3>Backup File / Reset</h3>
+    <p class="hint">Google ke bina bhi backup ho sakta hai: backup file download karke dusre phone par load kar lo — settings aur saved bills saath chale jayenge.</p>
     <div class="grid2">
       <button class="btn btn-ghost" id="exportBtn" type="button">Backup Download</button>
       <button class="btn btn-ghost" id="importBtn" type="button">Backup Load Karo</button>
@@ -1179,6 +1264,11 @@
   </div>
   <div class="bills-body">
     <div class="bills-listview" id="billsListView">
+      <button class="g-mini" id="billsGoogleBar" type="button" aria-label="Google Backup settings kholo">
+        <span class="g-dot" id="billsGoogleDot" aria-hidden="true"></span>
+        <span id="billsGoogleText">Google Backup: setup baaki hai — tap karke sign in karo, phir backup khud hoga.</span>
+        <span class="g-mini-chev" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+      </button>
       <div class="bills-tools">
         <div class="bills-search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1245,7 +1335,7 @@
         <li><b>Image (PNG / JPG)</b> — WhatsApp par photo ki tarah bhejne ke liye.</li>
       </ol>
       <p><b>File ka naam</b> khud ban jata hai, jaise <b>DEC-26 Bill No. 24</b>. Apna naam rakhna ho to download se pehle wale khaane me likh do; wapas auto karna ho to <b>Auto</b> dabao.</p>
-      <div class="help-note">Bill ready hote hi woh <b>isi device me save</b> ho jata hai (upar <b>Bills</b> me milega), aur download hote hi <b>final</b> ho jata hai — agli baar tool kholne par usse agla bill number aur agla mahina khud suggest hoga. Bina login, aur <b>offline bhi</b> sab chalta hai.</div>
+      <div class="help-note">Bill ready hote hi woh <b>isi device me save</b> ho jata hai (upar <b>Bills</b> me milega), aur download hote hi <b>final</b> ho jata hai — agli baar tool kholne par usse agla bill number aur agla mahina khud suggest hoga. Bina login, aur <b>offline bhi</b> sab chalta hai. <b>Google Backup</b> on ho to bill Google Drive me bhi khud backup ho jata hai.</div>
     </section>
 
     <section class="help-sec">
@@ -1257,8 +1347,29 @@
         <li>Wahi se <b>Share PDF</b>, <b>Share Word</b> ya <b>Share JPG</b> dabakar WhatsApp waghera par bhej do. Share na chale to file download ho jayegi.</li>
         <li>Bill badalna ho to <b>Bill Kholo / Badlo</b>, hatana ho to <b>Delete Karo</b> (pehle confirm puchega).</li>
       </ol>
-      <div class="help-note">Saved bills <b>offline</b> bhi khulte aur share hote hain. Ye sirf isi phone/browser me rehte hain — dusre phone par le jane ke liye Advance Settings se <b>Backup Download</b> karke wahan <b>Backup Load</b> kar lo, saved bills bhi saath aa jayenge.</div>
+      <div class="help-note">Saved bills <b>offline</b> bhi khulte aur share hote hain. Phone badalne par bill na khoyein, iske liye <b>Google Backup</b> on kar lo (neeche diya hai) — ya Advance Settings se <b>Backup Download</b> karke dusre phone par <b>Backup Load</b> kar lo.</div>
       <button class="btn btn-ghost" id="helpOpenBills" type="button">Saved Bills kholo</button>
+    </section>
+
+    <section class="help-sec" id="helpGoogle">
+      <h3><span class="hs-ic teal" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.97A7 7 0 0 0 4.3 12 4 4 0 0 0 5 19.9"/><path d="M12 12v9M8.5 17.5 12 21l3.5-3.5"/></svg></span>Google Backup — automatic backup kaise on karein</h3>
+      <p>Ek baar setup kar do, phir <b>Google se sign in</b> hote hi aur <b>har naya bill bante hi</b> backup khud Google Drive me chala jayega — saved bills aur settings dono. Backup Drive ke sirf is app wale <b>hidden folder</b> me rehta hai; tool tumhari baaki Drive files dekh hi nahi sakta.</p>
+      <p><b>Pehle ek baar Client ID banana hai</b> (5 minute ka kaam, sirf ek baar):</p>
+      <ol class="help-steps">
+        <li>Computer ya phone ke browser me <b>console.cloud.google.com</b> kholo aur usi Google account se sign in karo jisme backup rakhna hai.</li>
+        <li>Upar <b>Select a project → New Project</b> dabao, naam <b>Glazing Centre Bill Maker</b> rakho aur <b>Create</b> karo. Phir wahi project chuno.</li>
+        <li>Menu me <b>APIs &amp; Services → Library</b> kholo, <b>Google Drive API</b> dhundho aur <b>Enable</b> dabao.</li>
+        <li><b>APIs &amp; Services → OAuth consent screen</b> kholo. <b>External</b> chuno, app ka naam <b>Glazing Centre Bill Maker</b>, apna email support aur developer contact me daalkar <b>Save</b> karte jao.</li>
+        <li>Scopes wale step par <b>Add or remove scopes</b> me <b>.../auth/drive.appdata</b> wala scope tick karke add kar do (email/profile pehle se hote hain).</li>
+        <li><b>Test users</b> me woh Gmail add kar do jinse sign in hoga — apna aur bhaiya ka. Jab tak app Testing me hai, sirf yehi account sign in kar payenge.</li>
+        <li><b>APIs &amp; Services → Credentials → Create Credentials → OAuth client ID</b> chuno. Application type <b>Web application</b> rakho.</li>
+        <li><b>Authorized JavaScript origins</b> me <b>Add URI</b> karke ye daalo: <b>https://amaa9n.github.io</b> — phir <b>Create</b> dabao. (Redirect URI khaali chhod do, uski zaroorat nahi.)</li>
+        <li>Jo <b>Client ID</b> mile (…apps.googleusercontent.com par khatam hota hai) use copy karo.</li>
+        <li>Is tool me <b>Advance Settings → Google Backup → Setup</b> kholkar woh Client ID paste kar do, phir <b>Google se sign in karo</b> dabao aur account chuno. Bas — pehla backup usi waqt khud ho jayega.</li>
+      </ol>
+      <div class="help-note"><b>Roz ka istemal:</b> sign in ke baad kuch karna nahi — naya bill bante hi backup khud hoga. <b>Last backup</b> ka time Advance Settings me dikhta hai. Chaaho to <b>Abhi backup karo</b> se turant backup, aur naye phone par <b>Google se restore karo</b> se saare bill wapas la sakte ho. Restore me bill <b>merge</b> hote hain, koi bill delete nahi hota.</div>
+      <div class="help-note"><b>Naye phone par:</b> wahi link kholo, Advance Settings me wahi <b>Client ID</b> daalo aur usi Google account se sign in kar do — bills khud aa jayenge. Backup ke liye internet chahiye; offline bill device me save rehta hai aur internet aate hi backup ho jata hai. Client ID koi password nahi hai, par apna Google password/OTP kisi ko mat do — sign in hamesha Google ki apni screen par hota hai. Ye setup GitHub wale link (<b>amaa9n.github.io</b>) ke liye hai, wahi link istemal karo.</div>
+      <button class="btn btn-ghost" id="helpOpenGoogle" type="button">Google Backup setup kholo</button>
     </section>
 
     <section class="help-sec">
@@ -1534,6 +1645,7 @@
   function persistNow(){
     try{
       localStorage.setItem(LS_KEY, JSON.stringify(persisted));
+      markLocalChanged();
       var t = new Date();
       $("savedNote").textContent = "✓ Settings save ho gayi · " +
         t.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
@@ -1569,6 +1681,7 @@
   function persistBills(){
     try{
       localStorage.setItem(LS_BILLS_KEY, JSON.stringify(savedBills));
+      markLocalChanged();
       return true;
     }catch(e){ return false; }
   }
@@ -1632,7 +1745,7 @@
     lastSavedSignature = signature;
     updateBillsCount();
     var ind = $("savedIndicatorText");
-    if(ind) ind.textContent = "✓ Isi device me save ho gaya — upar Bills me kabhi bhi milega, offline bhi.";
+    if(ind) ind.textContent = googleSavedText();
     if(billsOpen) renderBillList();
     return true;
   }
@@ -1962,6 +2075,7 @@
   var drawerOpen = false;
   function openDrawerFn(){
     drawerOpen = true;
+    renderGoogleUI();
     document.body.classList.add("sheet-open");
     $("drawer").classList.add("open");
     $("drawerBg").classList.add("open");
@@ -2569,10 +2683,605 @@
   $("pngBtn").addEventListener("click", function(){ makeImage("png"); });
   $("jpgBtn").addEventListener("click", function(){ makeImage("jpg"); });
 
+  /* ============================================================
+     Google Backup — Google Identity Services + Drive appDataFolder
+     Scope sirf drive.appdata hai: tool ko Drive ki baaki files
+     dikhti hi nahi, backup app ke hidden folder me rehta hai.
+     Bina Client ID ke ye hissa bilkul chup rehta hai — baaki tool
+     pehle ki tarah offline bhi chalta hai.
+     ============================================================ */
+  var LS_GOOGLE_ID_KEY = "bill-maker-google-client-id-v1";
+  var LS_GOOGLE_META_KEY = "bill-maker-google-backup-meta-v1";
+  var GOOGLE_SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
+  var GOOGLE_FILE_NAME = "glazing-centre-bill-maker-backup.json";
+
+  var googleMeta = {email:"", name:"", fileId:"", lastBackupAt:0, localUpdatedAt:0, pending:false, tombstones:[]};
+  try{
+    var gm = JSON.parse(localStorage.getItem(LS_GOOGLE_META_KEY) || "null");
+    if(gm && typeof gm === "object"){
+      for(var gk in googleMeta){ if(gm[gk] !== undefined) googleMeta[gk] = gm[gk]; }
+      if(!Array.isArray(googleMeta.tombstones)) googleMeta.tombstones = [];
+    }
+  }catch(e){}
+  /* purana data hai par Google kabhi on nahi hua — local ko hi naya maano,
+     taaki pehle sign-in par cloud ki purani settings use na kuchlein */
+  if(!googleMeta.localUpdatedAt && (savedBills.length || localStorage.getItem(LS_KEY)))
+    googleMeta.localUpdatedAt = Date.now();
+
+  var googleToken = "";          /* sirf memory me, kabhi save nahi hota */
+  var googleTokenExpiry = 0;
+  var googleBusy = false;        /* backup/restore chal raha hai */
+  var googleError = "";          /* aakhri error, status me dikhane ke liye */
+  var googleSuppressQueue = false;
+  var googleQueueTimer = null;
+  var googleAgainAfter = false;
+  var gisPromise = null;
+  var googleTokenClient = null;
+  var googleTokenClientFor = "";
+  var googleTokenWaiter = null;
+
+  function googleClientId(){
+    try{ return String(localStorage.getItem(LS_GOOGLE_ID_KEY) || "").trim(); }catch(e){ return ""; }
+  }
+  function googleClientIdValid(id){
+    return /^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(String(id || "").trim());
+  }
+  function saveGoogleMeta(){
+    try{ localStorage.setItem(LS_GOOGLE_META_KEY, JSON.stringify(googleMeta)); }catch(e){}
+  }
+  function googleConnected(){
+    return !!googleToken && Date.now() < googleTokenExpiry - 30000;
+  }
+  function googleWhen(ts){
+    if(!ts) return "";
+    var d = new Date(ts);
+    return d.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"}) +
+      " · " + d.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"});
+  }
+
+  function renderGoogleUI(){
+    var id = googleClientId();
+    var valid = googleClientIdValid(id);
+    var dot = $("googleDot"), title = $("googleStatusTitle"), sub = $("googleStatusSub");
+    if(!dot) return;
+    var inp = $("googleClientId");
+    if(document.activeElement !== inp) inp.value = id;
+    /* setup khula rakho jab tak ID na ho; user ke khole hue setup ko render band na kare */
+    if(!valid) $("googleSetup").open = true;
+    else if(!$("googleSetup").dataset.touched) $("googleSetup").open = false;
+    var last = googleMeta.lastBackupAt
+      ? "Last backup: " + googleWhen(googleMeta.lastBackupAt) +
+        (googleMeta.email ? " · " + googleMeta.email : "")
+      : (googleMeta.email ? "Account: " + googleMeta.email : "");
+    $("googleLastBackup").textContent = last;
+
+    var state = "", t = "", s = "", mini = "";
+    if(!id){
+      state = ""; t = "Google Backup setup baaki hai";
+      s = "Pehle neeche Client ID daalo (Help me step-by-step hai). Tab tak bill isi device me save hote rahenge, koi rukawat nahi.";
+      mini = "Google Backup: setup baaki hai — tap karke sign in karo, phir har bill khud backup hoga.";
+    } else if(!valid){
+      state = "warn"; t = "Client ID sahi nahi lag raha";
+      s = "Client ID …apps.googleusercontent.com par khatam hona chahiye. Google Cloud Console se pura copy karke dobara daalo.";
+      mini = "Google Backup: Client ID check karo — tap karke theek karo.";
+    } else if(googleBusy){
+      state = "busy"; t = "Google Backup ho raha hai…";
+      s = "Saved bills aur settings Google Drive ke hidden folder me ja rahe hain. Ek pal ruko.";
+      mini = "Google Backup ho raha hai…";
+    } else if(googleConnected()){
+      state = "on"; t = "Auto-backup ON hai" + (googleMeta.email ? " · " + googleMeta.email : "");
+      s = "Har naya bill aur settings badlaav khud Google Drive me backup ho jayega. Kuch dabana nahi hai.";
+      mini = "Google Backup ON hai" + (googleMeta.lastBackupAt ? " · Last backup " + googleWhen(googleMeta.lastBackupAt) : "") + " — tap karke dekho.";
+    } else if(googleError){
+      state = "warn"; t = "Google Backup ruk gaya";
+      s = googleError + " Bill isi device me surakshit save hai — dobara connect karte hi backup ho jayega.";
+      mini = "Google Backup pending hai — tap karke dobara connect karo. Bills device me surakshit hain.";
+    } else if(googleMeta.email){
+      state = "warn"; t = "Dobara connect karo" + (googleMeta.pending ? " — backup pending hai" : "");
+      s = googleMeta.email + " se pehle backup hua tha. Ek tap me dobara connect hoga aur auto-backup phir chal padega.";
+      mini = "Google Backup: dobara connect karo" + (googleMeta.lastBackupAt ? " · Last backup " + googleWhen(googleMeta.lastBackupAt) : "") + " — tap karo.";
+    } else {
+      state = ""; t = "Google se sign in karo";
+      s = "Sign in hote hi pehla backup khud ho jayega, phir har naya bill automatic backup hoga.";
+      mini = "Google Backup: sign in karo, phir har bill khud backup hoga — tap karo.";
+    }
+    dot.className = "g-dot" + (state ? " " + state : "");
+    title.textContent = t;
+    sub.textContent = s;
+    $("googleSignInBtn").hidden = googleConnected() || googleBusy;
+    $("googleSignInLabel").textContent = googleMeta.email && valid
+      ? "Google se dobara connect karo" : "Google se sign in karo";
+    $("googleActions").hidden = !valid;
+    $("googleBackupNowBtn").disabled = googleBusy;
+    $("googleRestoreBtn").disabled = googleBusy;
+    $("googleDisconnectBtn").hidden = !(googleConnected() || googleMeta.email);
+    var bd = $("billsGoogleDot"), bt = $("billsGoogleText");
+    if(bd) bd.className = "g-dot" + (state ? " " + state : "");
+    if(bt) bt.textContent = mini;
+  }
+
+  function googleSavedText(){
+    if(googleBusy) return "✓ Device me save ho gaya · Google backup ho raha hai…";
+    if(googleConnected())
+      return "✓ Device me save ho gaya · Google Drive me backup ho raha hai…";
+    if(googleClientIdValid(googleClientId()) && googleMeta.email)
+      return "✓ Device me save ho gaya · Google backup pending hai — Advance Settings se connect karo.";
+    return "✓ Isi device me save ho gaya — upar Bills me kabhi bhi milega, offline bhi.";
+  }
+  function setSavedIndicatorGoogle(text){
+    var ind = $("savedIndicatorText");
+    if(ind && step === 5) ind.textContent = text;
+  }
+
+  /* local data badla — time note karo aur (connected ho to) backup queue karo */
+  function markLocalChanged(){
+    if(googleSuppressQueue) return;
+    googleMeta.localUpdatedAt = Date.now();
+    if(googleClientIdValid(googleClientId()) && (googleConnected() || googleMeta.email)){
+      googleMeta.pending = true;
+      saveGoogleMeta();
+      queueGoogleBackup(3000);
+    } else {
+      saveGoogleMeta();
+    }
+  }
+  function queueGoogleBackup(delay){
+    if(!googleClientIdValid(googleClientId())) return;
+    if(!googleConnected()){
+      if(googleMeta.email){ googleMeta.pending = true; saveGoogleMeta(); renderGoogleUI(); }
+      return;
+    }
+    clearTimeout(googleQueueTimer);
+    googleQueueTimer = setTimeout(function(){ runGoogleBackup(false); }, delay || 2500);
+  }
+  function noteGoogleDeleted(rec){
+    if(!rec || !rec.bill) return;
+    var key = billKey(rec.bill);
+    googleMeta.tombstones = googleMeta.tombstones.filter(function(x){ return x.key !== key; });
+    googleMeta.tombstones.push({key:key, at:Date.now()});
+    googleMeta.tombstones = googleMeta.tombstones.slice(-80);
+    saveGoogleMeta();
+  }
+
+  /* ---------- Google Identity Services load (sirf zaroorat par) ---------- */
+  function loadGis(){
+    if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if(gisPromise) return gisPromise;
+    gisPromise = new Promise(function(resolve, reject){
+      var sc = document.createElement("script");
+      sc.src = "https://accounts.google.com/gsi/client";
+      sc.async = true;
+      var done = false;
+      var timer = setTimeout(function(){
+        if(!done){ done = true; gisPromise = null; reject(new Error("gis-timeout")); }
+      }, 15000);
+      sc.onload = function(){
+        if(done) return;
+        done = true; clearTimeout(timer);
+        if(window.google && google.accounts && google.accounts.oauth2) resolve();
+        else { gisPromise = null; reject(new Error("gis-missing")); }
+      };
+      sc.onerror = function(){
+        if(done) return;
+        done = true; clearTimeout(timer); gisPromise = null;
+        reject(new Error("gis-load"));
+      };
+      document.head.appendChild(sc);
+    });
+    return gisPromise;
+  }
+
+  function requestGoogleToken(interactive){
+    return loadGis().then(function(){
+      return new Promise(function(resolve, reject){
+        var id = googleClientId();
+        if(!googleTokenClient || googleTokenClientFor !== id){
+          googleTokenClientFor = id;
+          googleTokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: id,
+            scope: GOOGLE_SCOPE,
+            hint: googleMeta.email || undefined,
+            callback: function(resp){
+              var w = googleTokenWaiter; googleTokenWaiter = null;
+              if(!w) return;
+              if(resp && resp.access_token){
+                googleToken = resp.access_token;
+                googleTokenExpiry = Date.now() + (parseInt(resp.expires_in, 10) || 3600) * 1000;
+                googleError = "";
+                w.resolve(googleToken);
+              } else {
+                w.reject(new Error((resp && resp.error) || "token-error"));
+              }
+            },
+            error_callback: function(err){
+              var w = googleTokenWaiter; googleTokenWaiter = null;
+              if(w) w.reject(new Error((err && err.type) || "popup-error"));
+            }
+          });
+        }
+        googleTokenWaiter = {resolve:resolve, reject:reject};
+        try{
+          googleTokenClient.requestAccessToken({
+            prompt: interactive ? (googleMeta.email ? "" : "select_account") : ""
+          });
+        }catch(e){
+          googleTokenWaiter = null;
+          reject(e);
+        }
+      });
+    });
+  }
+  function ensureGoogleToken(interactive){
+    if(googleConnected()) return Promise.resolve(googleToken);
+    return requestGoogleToken(interactive);
+  }
+  function googleFriendlyError(e){
+    var m = String((e && e.message) || e || "");
+    if(m.indexOf("popup_closed") !== -1) return "Sign-in window band ho gaya.";
+    if(m.indexOf("popup_failed") !== -1) return "Sign-in window khul nahi paya — browser me popup allow karke dobara try karo.";
+    if(m.indexOf("access_denied") !== -1) return "Google permission nahi mili. Sign in karke Drive ke hidden folder wali permission Allow karo.";
+    if(m.indexOf("gis-") === 0) return "Google sign-in load nahi hua — internet check karke dobara try karo.";
+    if(m.indexOf("401") !== -1 || m.indexOf("403") !== -1)
+      return "Google ne mana kar diya — Client ID, authorized origin (https://amaa9n.github.io) aur Test users check karo (Help me diya hai).";
+    if(!navigator.onLine) return "Internet nahi hai — internet aate hi backup ho jayega.";
+    return "Google se baat nahi ho payi — internet check karke dobara try karo.";
+  }
+
+  function googleFetch(url, opts){
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    opts.headers["Authorization"] = "Bearer " + googleToken;
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = null;
+    if(ctrl){
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, 25000);
+    }
+    return fetch(url, opts).then(function(res){
+      if(timer) clearTimeout(timer);
+      if(res.status === 401){
+        googleToken = ""; googleTokenExpiry = 0;
+        throw new Error("401");
+      }
+      if(!res.ok) throw new Error("drive-" + res.status);
+      return res;
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function fetchGoogleUser(){
+    return googleFetch("https://www.googleapis.com/oauth2/v3/userinfo")
+      .then(function(r){ return r.json(); })
+      .then(function(u){
+        if(u && u.email){
+          googleMeta.email = u.email;
+          googleMeta.name = u.name || "";
+          saveGoogleMeta();
+        }
+      })
+      .catch(function(){ /* naam na mile to bhi backup chale */ });
+  }
+
+  /* ---------- Drive appDataFolder: dhundho / banao / update / download ---------- */
+  function findGoogleFile(){
+    var q = encodeURIComponent("name='" + GOOGLE_FILE_NAME + "' and 'appDataFolder' in parents and trashed=false");
+    var url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q +
+      "&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime desc&pageSize=5";
+    return googleFetch(url).then(function(r){ return r.json(); }).then(function(data){
+      var files = (data && data.files) || [];
+      if(files.length){
+        googleMeta.fileId = files[0].id;
+        saveGoogleMeta();
+        return files[0];
+      }
+      googleMeta.fileId = "";
+      saveGoogleMeta();
+      return null;
+    });
+  }
+  function googleBackupPayload(){
+    return {
+      app: "glazing-centre-bill-maker",
+      version: 1,
+      backedUpAt: new Date().toISOString(),
+      settings: persisted,
+      savedBills: savedBills,
+      tombstones: googleMeta.tombstones
+    };
+  }
+  function uploadGoogleBackup(){
+    var body = JSON.stringify(googleBackupPayload());
+    function create(){
+      var boundary = "gc-bill-backup-" + Date.now().toString(36);
+      var meta = JSON.stringify({name:GOOGLE_FILE_NAME, parents:["appDataFolder"], mimeType:"application/json"});
+      var payload =
+        "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta +
+        "\r\n--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" + body +
+        "\r\n--" + boundary + "--";
+      return googleFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime", {
+        method:"POST",
+        headers:{"Content-Type":"multipart/related; boundary=" + boundary},
+        body:payload
+      }).then(function(r){ return r.json(); });
+    }
+    function update(id){
+      return googleFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(id) +
+        "?uploadType=media&fields=id,modifiedTime", {
+        method:"PATCH",
+        headers:{"Content-Type":"application/json"},
+        body:body
+      }).then(function(r){ return r.json(); });
+    }
+    var start = googleMeta.fileId
+      ? update(googleMeta.fileId).catch(function(e){
+          if(String(e.message).indexOf("404") !== -1){ googleMeta.fileId = ""; return create(); }
+          throw e;
+        })
+      : findGoogleFile().then(function(f){ return f ? update(f.id) : create(); });
+    return start.then(function(file){
+      if(file && file.id) googleMeta.fileId = file.id;
+      googleMeta.lastBackupAt = Date.now();
+      googleMeta.pending = false;
+      googleError = "";
+      saveGoogleMeta();
+      return file;
+    });
+  }
+  function downloadGoogleBackup(){
+    return findGoogleFile().then(function(f){
+      if(!f) return null;
+      return googleFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(f.id) + "?alt=media")
+        .then(function(r){ return r.json(); })
+        .then(function(data){ return {file:f, data:data}; });
+    });
+  }
+
+  /* cloud + local merge: bills dono taraf ke, naya wala jeete; delete hue wapas na aayein */
+  function mergeGoogleData(data, takeCloudSettings){
+    if(!data || typeof data !== "object") throw new Error("bad-backup");
+    var cloudBills = Array.isArray(data.savedBills) ? data.savedBills : [];
+    var cloudTombs = Array.isArray(data.tombstones) ? data.tombstones : [];
+    var tombs = {};
+    googleMeta.tombstones.concat(cloudTombs).forEach(function(x){
+      if(x && x.key && (!tombs[x.key] || x.at > tombs[x.key])) tombs[x.key] = x.at;
+    });
+    var byKey = {};
+    function consider(rec){
+      if(!rec || !rec.bill || !Array.isArray(rec.bill.items) || rec.bill.items.length < 2) return;
+      var key = billKey(rec.bill);
+      var at = rec.updatedAt || rec.savedAt || 0;
+      if(tombs[key] && tombs[key] >= at) return;
+      if(!byKey[key] || at > (byKey[key].updatedAt || byKey[key].savedAt || 0)) byKey[key] = rec;
+    }
+    savedBills.forEach(consider);
+    var before = Object.keys(byKey).length;
+    cloudBills.forEach(consider);
+    var merged = Object.keys(byKey).map(function(k){ return byKey[k]; });
+    merged.sort(function(a, b){ return (b.updatedAt || b.savedAt || 0) - (a.updatedAt || a.savedAt || 0); });
+    var added = Math.max(0, merged.length - before);
+
+    googleMeta.tombstones = Object.keys(tombs).map(function(k){ return {key:k, at:tombs[k]}; })
+      .sort(function(a, b){ return a.at - b.at; }).slice(-80);
+
+    var settingsChanged = false;
+    if(takeCloudSettings && data.settings && typeof data.settings === "object"){
+      var d = defaults();
+      for(var k in d){ if(data.settings[k] !== undefined) d[k] = data.settings[k]; }
+      if(Array.isArray(d.items) && d.items.length >= 2){
+        d.items = d.items.slice(0, 2);
+        settingsChanged = JSON.stringify(d) !== JSON.stringify(persisted);
+        persisted = d;
+      }
+    }
+    var billsChanged = JSON.stringify(merged) !== JSON.stringify(savedBills);
+    savedBills = merged;
+    googleSuppressQueue = true;
+    try{
+      if(settingsChanged) localStorage.setItem(LS_KEY, JSON.stringify(persisted));
+      localStorage.setItem(LS_BILLS_KEY, JSON.stringify(savedBills));
+    }catch(e){}
+    googleSuppressQueue = false;
+    saveGoogleMeta();
+    updateBillsCount();
+    if(billsOpen) renderBillList();
+    return {added:added, billsChanged:billsChanged, settingsChanged:settingsChanged, total:merged.length};
+  }
+  function refreshAfterGoogleMerge(result){
+    if(!result.settingsChanged) return; /* sirf bills merge hue — abhi wala draft mat chhedo */
+    /* cloud settings aa gayi, par aadha bana bill (number/quantity/dates) bacha lo */
+    var keep = state ? {
+      billNo:state.billNo, fromDate:state.fromDate, toDate:state.toDate, billDate:state.billDate,
+      qty:[state.items[0].qty, state.items[1].qty],
+      fileName:state.fileName, fileAuto:state.fileAuto
+    } : null;
+    var keepStep = step;
+    makeDraft();
+    if(keep && (keep.qty[0] !== "" || keep.qty[1] !== "" || keepStep > 1)){
+      state.billNo = keep.billNo;
+      state.fromDate = keep.fromDate;
+      state.toDate = keep.toDate;
+      state.billDate = keep.billDate;
+      state.items[0].qty = keep.qty[0];
+      state.items[1].qty = keep.qty[1];
+      state.fileName = keep.fileName;
+      state.fileAuto = keep.fileAuto;
+      refreshAuto();
+    }
+    fillSidebar();
+    updateWizard();
+  }
+
+  /* sign-in ke baad: pehle cloud se merge (taaki kuch khoye nahi), phir backup */
+  function syncGoogleNow(manualRestore){
+    if(googleBusy){ googleAgainAfter = true; return Promise.resolve(); }
+    googleBusy = true;
+    renderGoogleUI();
+    return ensureGoogleToken(false)
+      .then(fetchGoogleUser)
+      .then(downloadGoogleBackup)
+      .then(function(found){
+        var result = {added:0, billsChanged:false, settingsChanged:false, total:savedBills.length};
+        if(found && found.data){
+          var cloudAt = Date.parse(found.data.backedUpAt || "") ||
+            Date.parse(found.file.modifiedTime || "") || 0;
+          if(cloudAt && !googleMeta.lastBackupAt) googleMeta.lastBackupAt = cloudAt;
+          var takeSettings = manualRestore || cloudAt > (googleMeta.localUpdatedAt || 0) || !savedBills.length;
+          result = mergeGoogleData(found.data, takeSettings);
+          if(cloudAt) googleMeta.localUpdatedAt = Math.max(googleMeta.localUpdatedAt || 0, cloudAt);
+        }
+        return uploadGoogleBackup().then(function(){ return {found:!!found, result:result}; });
+      })
+      .then(function(out){
+        googleBusy = false;
+        renderGoogleUI();
+        refreshAfterGoogleMerge(out.result);
+        setSavedIndicatorGoogle("✓ Device + Google Drive me backup ho gaya · " + googleWhen(googleMeta.lastBackupAt));
+        if(out.result.added > 0)
+          toast("Google se " + out.result.added + " bill wapas aa gaye — kul " + out.result.total + " bill save hain, backup bhi ho gaya.");
+        else if(manualRestore)
+          toast(out.found ? "Google se restore ho gaya — kul " + out.result.total + " bill hain." : "Google par abhi koi backup nahi mila — pehla backup abhi bana diya hai.");
+        if(googleAgainAfter){ googleAgainAfter = false; queueGoogleBackup(1200); }
+        return out;
+      })
+      .catch(function(e){
+        googleBusy = false;
+        googleError = googleFriendlyError(e);
+        googleMeta.pending = true;
+        saveGoogleMeta();
+        renderGoogleUI();
+        setSavedIndicatorGoogle("✓ Device me save hai · Google backup pending hai — Advance Settings se connect karo.");
+        throw e;
+      });
+  }
+  function runGoogleBackup(manual){
+    if(!googleConnected()){
+      if(googleMeta.email){ googleMeta.pending = true; saveGoogleMeta(); renderGoogleUI(); }
+      return Promise.resolve();
+    }
+    if(googleBusy){ googleAgainAfter = true; return Promise.resolve(); }
+    googleBusy = true;
+    renderGoogleUI();
+    return uploadGoogleBackup()
+      .then(function(){
+        googleBusy = false;
+        renderGoogleUI();
+        setSavedIndicatorGoogle("✓ Device + Google Drive me backup ho gaya · " + googleWhen(googleMeta.lastBackupAt));
+        if(manual) toast("Google Drive me backup ho gaya — " + savedBills.length + " bill surakshit hain.");
+        if(googleAgainAfter){ googleAgainAfter = false; queueGoogleBackup(1200); }
+      })
+      .catch(function(e){
+        googleBusy = false;
+        googleError = googleFriendlyError(e);
+        googleMeta.pending = true;
+        saveGoogleMeta();
+        renderGoogleUI();
+        setSavedIndicatorGoogle("✓ Device me save hai · Google backup pending hai — Advance Settings se connect karo.");
+        if(manual) toast(googleError);
+      });
+  }
+  function connectGoogle(){
+    if(!googleClientIdValid(googleClientId())){
+      $("googleSetup").open = true;
+      renderGoogleUI();
+      toast("Pehle Client ID daalo — Help me step-by-step diya hai.");
+      $("googleClientId").focus();
+      return;
+    }
+    googleError = "";
+    googleBusy = true;
+    renderGoogleUI();
+    ensureGoogleToken(true)
+      .then(function(){
+        googleBusy = false;
+        renderGoogleUI();
+        toast("Google connect ho gaya — backup ho raha hai…");
+        return syncGoogleNow(false);
+      })
+      .catch(function(e){
+        googleBusy = false;
+        googleError = googleFriendlyError(e);
+        renderGoogleUI();
+        toast(googleError);
+      });
+  }
+  function setGoogleClientId(id){
+    var clean = String(id || "").trim();
+    var old = googleClientId();
+    try{
+      if(clean) localStorage.setItem(LS_GOOGLE_ID_KEY, clean);
+      else localStorage.removeItem(LS_GOOGLE_ID_KEY);
+    }catch(e){}
+    if(clean !== old){
+      googleToken = ""; googleTokenExpiry = 0;
+      googleTokenClient = null; googleTokenClientFor = "";
+      googleError = "";
+    }
+    renderGoogleUI();
+  }
+
+  $("googleSetup").addEventListener("toggle", function(){
+    $("googleSetup").dataset.touched = "1";
+  });
+  $("googleClientId").addEventListener("input", function(){
+    setGoogleClientId($("googleClientId").value);
+  });
+  $("googleSignInBtn").addEventListener("click", connectGoogle);
+  $("googleBackupNowBtn").addEventListener("click", function(){
+    if(!googleConnected()){ connectGoogle(); return; }
+    runGoogleBackup(true);
+  });
+  $("googleRestoreBtn").addEventListener("click", function(){
+    if(!googleConnected()){ connectGoogle(); return; }
+    openModal("Google se restore kar dein?",
+      "Google Drive wale backup ke bill is device ke bills ke saath merge ho jayenge — koi bill delete nahi hoga. Settings Google wali ho jayengi, abhi wala bill waisa hi rahega.",
+      "Haan, Restore Karo", function(){
+        syncGoogleNow(true).catch(function(e){ toast(googleFriendlyError(e)); });
+      });
+  });
+  $("googleDisconnectBtn").addEventListener("click", function(){
+    var token = googleToken;
+    googleToken = ""; googleTokenExpiry = 0;
+    googleMeta.email = ""; googleMeta.name = "";
+    googleMeta.pending = false;
+    googleError = "";
+    saveGoogleMeta();
+    renderGoogleUI();
+    if(token && window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke){
+      try{ google.accounts.oauth2.revoke(token, function(){}); }catch(e){}
+    }
+    toast("Google disconnect ho gaya. Bills device me aur purana backup Drive me surakshit hai.");
+  });
+  function openGoogleSettings(){
+    if(helpOpen) closeHelpFn();
+    if(billsOpen) closeBillsFn();
+    openDrawerFn();
+    setTimeout(function(){
+      var el = $("googleBackupTitle");
+      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
+    }, 80);
+  }
+  $("googleHelpBtn").addEventListener("click", function(){
+    closeDrawerFn();
+    openHelpFn(false);
+    setTimeout(function(){
+      var sec = $("helpGoogle");
+      if(sec) sec.scrollIntoView({block:"start", behavior:"auto"});
+    }, 80);
+  });
+  $("billsGoogleBar").addEventListener("click", openGoogleSettings);
+  var helpGoogleBtn = $("helpOpenGoogle");
+  if(helpGoogleBtn) helpGoogleBtn.addEventListener("click", openGoogleSettings);
+  window.addEventListener("online", function(){
+    if(googleMeta.pending && googleConnected()) queueGoogleBackup(800);
+    else if(googleMeta.pending) renderGoogleUI();
+  });
+  renderGoogleUI();
+
   /* ---------- backup / reset ---------- */
   $("exportBtn").addEventListener("click", function(){
     saveSettings();
-    var backup = {settings: persisted, savedBills: savedBills};
+    var backup = {settings: persisted, savedBills: savedBills, googleClientId: googleClientId()};
     var blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
     downloadBlob(blob, "bill-maker-backup.json");
     toast("Backup download ho gaya — settings aur " + savedBills.length + " saved bill saath hain.");
@@ -2592,6 +3301,7 @@
         d.items = d.items.slice(0, 2);
         persisted = d;
         persistNow();
+        if(parsed && parsed.googleClientId) setGoogleClientId(String(parsed.googleClientId));
         if(parsed && Array.isArray(parsed.savedBills)){
           var seen = {};
           savedBills.forEach(function(r){ seen[billKey(r.bill)] = true; });
@@ -2691,6 +3401,7 @@
   }
   function openBillsFn(){
     billsOpen = true;
+    renderGoogleUI();
     showBillList();
     $("billsSheet").classList.add("open");
     $("billsBg").classList.add("open");
@@ -2723,8 +3434,9 @@
     if(!rec) return;
     openModal("Ye bill delete kar dein?",
       "Bill No. " + rec.bill.billNo + (monthLabelOf(rec.bill) ? " (" + monthLabelOf(rec.bill) + ")" : "") +
-      " — Rs. " + fmt(total(rec.bill)) + " wala saved bill is device se hat jayega. Ye wapas nahi aayega.",
+      " — Rs. " + fmt(total(rec.bill)) + " wala saved bill is device se hat jayega. Google Backup on ho to wahan se bhi hat jayega. Ye wapas nahi aayega.",
       "Haan, Delete Karo", function(){
+        noteGoogleDeleted(rec);
         savedBills = savedBills.filter(function(r){ return r.id !== rec.id; });
         if(currentRecordId === rec.id){ currentRecordId = null; lastSavedSignature = ""; }
         persistBills();
