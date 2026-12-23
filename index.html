@@ -1967,27 +1967,40 @@
   function qtyText(i){
     return state.items[i].qty === "" || state.items[i].qty == null ? "—" : plain(state.items[i].qty);
   }
+  /* Box focused ho tab bhi bahar se badli value (plus/minus button, month
+     chip, auto button) box me dikhni chahiye. iPhone par button tap karne
+     se input ka focus nahi hatta, isliye sirf activeElement dekhne se
+     quantity wala box purana reh jata tha aur sirf amount badhta dikhta
+     tha. Isliye niyam: box ki value state se alag ho tabhi likho — type
+     karte waqt dono barabar hote hain, typing kabhi disturb nahi hoti. */
+  function syncInput(el, value){
+    var v = value == null ? "" : String(value);
+    if(el.value !== v) el.value = v;
+  }
+  function syncQtyInput(el, qty){
+    if(qty === "" || qty == null){ if(el.value !== "") el.value = ""; return; }
+    if(el.value === "" || num(el.value) !== num(qty)) el.value = qty;
+  }
   function updateWizard(){
     refreshAuto();
     /* step 1 */
     $("billHint").innerHTML = "Pichla bill <b>" + esc(lastBillDisplay) + "</b> tha — agla number suggest kar diya hai. Alag chahiye to badal do.";
     $("prefixChip").textContent = state.billPrefix;
-    if(document.activeElement !== $("wBillNo")) $("wBillNo").value = state.billNo;
+    syncInput($("wBillNo"), state.billNo);
     $("fullBillNo").textContent = state.billPrefix + state.billNo;
     /* step 2 + 3 */
     [0,1].forEach(function(i){
       $("rateBadge" + i).textContent = "Rs. " + fmt(state.items[i].rate);
-      var inp = $("wQty" + i);
-      if(document.activeElement !== inp) inp.value = state.items[i].qty;
+      syncQtyInput($("wQty" + i), state.items[i].qty);
       $("calc" + i).textContent = qtyText(i) + " × Rs. " + fmt(state.items[i].rate) + " (fixed rate)";
       $("amt" + i).textContent = "Rs. " + fmt(itemAmt(i));
     });
     $("runningTotal").innerHTML = "Rimless + Diamond Cut mila ke abhi tak: <b>Rs. " + fmt(total()) + "</b>";
     /* step 4 */
-    if(document.activeElement !== $("wMonth")) $("wMonth").value = String(state.fromDate || "").slice(0,7);
-    if(document.activeElement !== $("wFrom")) $("wFrom").value = state.fromDate || "";
-    if(document.activeElement !== $("wTo")) $("wTo").value = state.toDate || "";
-    if(document.activeElement !== $("wBillDate")) $("wBillDate").value = state.billDate || "";
+    syncInput($("wMonth"), String(state.fromDate || "").slice(0,7));
+    syncInput($("wFrom"), state.fromDate || "");
+    syncInput($("wTo"), state.toDate || "");
+    syncInput($("wBillDate"), state.billDate || "");
     $("subjectPreview").textContent = state.subject || "—";
     var now = new Date();
     monthChipEls.forEach(function(chip){
@@ -2023,13 +2036,13 @@
     }
     $("finalTotal").textContent = "Rs. " + fmt(total());
     $("finalWords").textContent = "Shabdon me: Rupees " + words(total()) + " Only";
-    if(document.activeElement !== $("wFileName")) $("wFileName").value = state.fileName || "";
+    syncInput($("wFileName"), state.fileName || "");
     $("filePreview").textContent = baseFileName() + ".pdf / .docx / .png";
     /* bill ready = device me auto-save (wahi bill update hota hai, duplicate nahi) */
     saveCurrentBill(false);
     }
     /* sidebar subject (agar wahi type nahi ho raha) */
-    if(document.activeElement !== $("sbSubject")) $("sbSubject").value = state.subject || "";
+    syncInput($("sbSubject"), state.subject || "");
     /* phone par preview step 5 se pehle dikhta hi nahi — use banana hi band */
     if(window.innerWidth > 1023 || step === 5) renderPreview();
     else { $("previewFile").textContent = cleanFileName("pdf"); document.title = baseFileName() + " — Glazing Centre"; }
@@ -2146,6 +2159,9 @@
   document.querySelectorAll("[data-bill-step]").forEach(function(btn){
     btn.addEventListener("click", function(){
       state.billNo = shiftedBillNo(state.billNo, parseInt(btn.getAttribute("data-bill-step"), 10));
+      /* box me turant dikhao — input focused ho tab bhi (iPhone par button
+         tap se focus nahi hatta, warna number purana dikhta rehta hai) */
+      $("wBillNo").value = state.billNo;
       showError(1, "");
       scheduleUpdate();
     });
@@ -2164,6 +2180,9 @@
       var i = parseInt(parts[0], 10), delta = parseInt(parts[1], 10);
       var cur = state.items[i].qty === "" ? 0 : num(state.items[i].qty);
       state.items[i].qty = Math.max(0, cur + delta);
+      /* quantity box me turant dikhao — input focused ho tab bhi, warna
+         sirf amount badhta dikhta hai aur quantity wahi purani lagti hai */
+      $("wQty" + i).value = state.items[i].qty;
       showError(i + 2, "");
       scheduleUpdate();
     });
