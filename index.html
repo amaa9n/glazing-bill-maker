@@ -2048,6 +2048,16 @@
   .pay-qr-caption .cap-head{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.015em}
   .pay-qr-caption .cap-amt{display:block;font-size:15px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
   .pay-qr-caption .cap-upi{display:block;font-size:13px;font-weight:650;color:var(--muted)}
+  /* QR ke neeche wala text edit karne ka box — caption preview ke bilkul neeche */
+  .qr-caption-edit{margin-top:14px;text-align:left;border-radius:18px;padding:14px;
+    background:var(--glass-soft);border:1px solid var(--edge);box-shadow:var(--spec)}
+  .qr-caption-edit label{margin-bottom:9px}
+  .caption-row{display:flex;gap:8px;align-items:stretch}
+  .caption-row input{flex:1 1 auto;min-width:0}
+  .caption-row .btn{flex:none;padding:0 14px;border-radius:16px;font-size:13.5px;white-space:nowrap}
+  .caption-row .btn[hidden]{display:none}
+  .qr-caption-hint{margin:10px 2px 0;font-size:12.5px;font-weight:600;line-height:1.55;color:var(--muted)}
+  .qr-caption-hint b{color:var(--ink2)}
   .pay-download{width:100%;height:50px;min-height:50px;margin-top:14px;border-radius:16px;font-size:15px}
   .pay-download[disabled]{opacity:.45;box-shadow:none}
   .pay-link-label{display:block;margin:18px 2px 8px;font-size:12px;font-weight:800;
@@ -3146,7 +3156,7 @@
 
         <div class="qr-ask" id="qrAsk">
           <p class="extra-q">Payment QR + link lagana hai?</p>
-          <p class="qr-ask-sub">Haan karo to pehle <b>UPI ID</b>, phir <b>amount</b> (bill total <b id="qrFixedAmt">Rs. 0</b> automatic — badal bhi sakte ho, ya <b>unfixed</b> rakho), phir <b>QR + payment link</b> banega. Aakhir me <b>“Bill par QR lagana”</b> dabane par hi QR bill par lagega.</p>
+          <p class="qr-ask-sub">Haan karo to pehle <b>UPI ID</b>, phir <b>amount</b> (bill total <b id="qrFixedAmt">Rs. 0</b> automatic — badal bhi sakte ho, ya <b>unfixed</b> rakho), phir <b>QR + payment link</b> banega — wahi QR ke neeche likha text (<b>“Scan karke payment karein”</b>) edit bhi kar sakte ho. Aakhir me <b>“Bill par QR lagana”</b> dabane par hi QR bill par lagega.</p>
           <div class="seg2 made-toggle" role="group" aria-label="Bill me QR lagana hai ya nahi" style="margin-bottom:0">
             <button type="button" data-qr-choice="yes">Haan, lagao</button>
             <button type="button" data-qr-choice="no">Nahi</button>
@@ -3220,6 +3230,14 @@
               <div class="pay-qr-wrap">
                 <div class="pay-qr pay-qr-big" id="payQrPreview" aria-label="Payment QR preview"></div>
                 <div class="pay-qr-caption" id="payQrCaption"></div>
+              </div>
+              <div class="qr-caption-edit">
+                <label for="wQrCaption">✎ Bill par QR ke neeche likha text — edit karo</label>
+                <div class="caption-row">
+                  <input id="wQrCaption" type="text" autocomplete="off" maxlength="60" placeholder="Jaise: Scan karke payment karein" aria-label="Bill par QR ke neeche likha text">
+                  <button class="btn btn-ghost" id="wQrCaptionReset" type="button" hidden aria-label="Wapas default text Scan karke payment karein kar do">Default</button>
+                </div>
+                <p class="qr-caption-hint">Jo yahan likhoge wahi bill par QR ke neeche aayega — upar preview me turant dikhega, aur <b>“Bill Par QR Lagana”</b> dabane par bill par lag jayega. Khaali chhodoge to ye line nahi aayegi, Amount/UPI wali line rahegi. Text save ho jayega, agli baar yaad rahega.</p>
               </div>
               <button class="btn btn-ghost pay-download" id="downloadQrBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>QR Download Karo (optional)</button>
               <span class="pay-link-label">PAYMENT FULL LINK</span>
@@ -3380,7 +3398,7 @@
     </div>
 
     <h3 id="qrSettingsTitle">Payment QR</h3>
-    <p class="hint">Bill ke <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Pehle <b>UPI ID</b> daalkar Proceed, phir amount bill total se automatic aayega (badal bhi sakte ho ya <b>unfixed</b>), phir QR + payment full link banega — QR download aur link copy wahi se hoga. <b>“Bill par QR lagana”</b> dabane par hi QR bill par lagega. Details yahan save rehti hain, Google Backup me bhi jaati hain.</p>
+    <p class="hint">Bill ke <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Pehle <b>UPI ID</b> daalkar Proceed, phir amount bill total se automatic aayega (badal bhi sakte ho ya <b>unfixed</b>), phir QR + payment full link banega — QR download aur link copy wahi se hoga. QR ke neeche likha text (<b>“Scan karke payment karein”</b>) wahi ya yahan neeche se edit kar sakte ho. <b>“Bill par QR lagana”</b> dabane par hi QR bill par lagega. Details yahan save rehti hain, Google Backup me bhi jaati hain.</p>
     <label>Har bill me QR option pehle se on rahe?</label>
     <div class="seg2" id="qrDefaultSeg" role="group" aria-label="Har bill me QR pehle se laga rahe ya nahi">
       <button type="button" data-qr-default="yes">Haan, laga rahe</button>
@@ -3390,6 +3408,14 @@
     <div class="grid2">
       <div class="field"><label for="sbQrPayee">Payment kis naam par</label><input id="sbQrPayee" type="text" autocomplete="off" placeholder="GLAZING CENTRE"></div>
       <div class="field"><label for="sbQrNote">Note (chaaho to)</label><input id="sbQrNote" type="text" autocomplete="off" placeholder="Bill payment"></div>
+    </div>
+    <div class="field">
+      <label for="sbQrCaption">Bill par QR ke neeche likha text</label>
+      <div class="caption-row">
+        <input id="sbQrCaption" type="text" autocomplete="off" maxlength="60" placeholder="Jaise: Scan karke payment karein">
+        <button class="btn btn-ghost" id="sbQrCaptionReset" type="button" hidden aria-label="Wapas default text Scan karke payment karein kar do">Default</button>
+      </div>
+      <p class="file-note">Default hai <b>“Scan karke payment karein”</b> — apna text likh do, wahi har bill par QR ke neeche aayega. Khaali chhodoge to ye line nahi aayegi. QR wale step par bhi yahi text edit hota hai.</p>
     </div>
     <label>Ya apna QR image upload karo</label>
     <div class="qr-upload-row">
@@ -3519,7 +3545,7 @@
         <li><b>Dates</b> — mahina chuno (Pichla / Ye / Agla Mahina), <b>From</b>, <b>To</b> aur <b>bill date</b> khud set ho jayegi. Chaaho to teeno tareekhein alag-alag badal bhi sakte ho.</li>
       </ol>
       <p>Phir <b>Bill Banao</b> dabao — bill ka preview bilkul asli Word file wale format me khul jayega. Kuch galat lage to summary wali line par tap karke wapas jaakar badal do.</p>
-      <p>Usi <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Haan karo to teen step honge: <b>1)</b> UPI ID daalkar <b>Proceed</b>, <b>2)</b> amount bill total se automatic dikhega — chaaho to badal do, ya <b>Unfixed QR</b> chuno (scan wala khud amount daalega), <b>3)</b> QR ban jayega, neeche payment full link aur copy box milega. QR chaaho to download bhi kar sakte ho. Aakhir me <b>“Bill par QR lagana”</b> dabao — bill QR ke saath dobara generate ho jayega, QR ke neeche <b>“Scan karke payment karein”</b> aur amount/UPI likha aayega. Phir QR preview, PDF, Word, Image aur share — sab me aayega, aur UPI ID save + backup rahegi.</p>
+      <p>Usi <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Haan karo to teen step honge: <b>1)</b> UPI ID daalkar <b>Proceed</b>, <b>2)</b> amount bill total se automatic dikhega — chaaho to badal do, ya <b>Unfixed QR</b> chuno (scan wala khud amount daalega), <b>3)</b> QR ban jayega, neeche payment full link aur copy box milega. QR chaaho to download bhi kar sakte ho. Aakhir me <b>“Bill par QR lagana”</b> dabao — bill QR ke saath dobara generate ho jayega, QR ke neeche <b>“Scan karke payment karein”</b> aur amount/UPI likha aayega — woh text wahi QR ke neeche wale box se <b>edit</b> bhi kar sakte ho (khaali chhodoge to woh line nahi aayegi), aur Advance Settings ke Payment QR hisse me bhi wahi option hai. Phir QR preview, PDF, Word, Image aur share — sab me aayega, aur UPI ID save + backup rahegi.</p>
       <div class="help-note">Kisi mahine koi fitting hui hi nahi? <b>Nahi bana</b> chuno ya quantity me <b>0</b> daal do — woh item bill par bilkul nahi aayega, baaki bill normal banega.</div>
     </section>
 
@@ -3632,8 +3658,13 @@
   var LS_PARTIES_KEY = "bill-maker-parties-v1";
   var LS_QR_KEY = "bill-maker-payment-qr-v1";
   var LS_PROFILES_KEY = "bill-maker-profiles-v1";
+  var LS_SESSION_KEY = "bill-maker-session-v1";
   var DEFAULT_PARTY_ID = "party-carl-zeiss";
   var STEP_LABELS = ["Bill No.", "Rimless", "Diamond", "Dates", "Bill Ready"];
+  /* bill par QR ke neeche wali pehli line — user edit kar sakta hai,
+     khaali chhode to line aati hi nahi. undefined (purana data) = default. */
+  var DEFAULT_QR_CAPTION = "Scan karke payment karein";
+  function qrCaptionText(v){ return v == null ? DEFAULT_QR_CAPTION : String(v); }
 
   function defaults(){
     return {
@@ -3665,6 +3696,7 @@
       qrUpiId:"",
       qrPayee:"GLAZING CENTRE",
       qrNote:"",
+      qrCaption:DEFAULT_QR_CAPTION,
       qrImage:"",
       qrAmountMode:"fixed",
       qrAmount:null,
@@ -3773,7 +3805,7 @@
      UPI ID se amount-wala QR banta hai, ya upload kiya QR image lagta hai.
      Bill ke snapshot me bhi ye details jaati hain, isliye purana saved
      bill dobara share karne par wahi QR aata hai. */
-  var qrSettings = {enabledDefault:false, upiId:"", payee:"GLAZING CENTRE", note:"", image:"", amountMode:"fixed", updatedAt:0};
+  var qrSettings = {enabledDefault:false, upiId:"", payee:"GLAZING CENTRE", note:"", caption:DEFAULT_QR_CAPTION, image:"", amountMode:"fixed", updatedAt:0};
   /* QR flow ka current stage (1 UPI, 2 Amount, 3 QR+Link) — sirf screen ki haalat */
   var qrStage = 1;
   try{
@@ -3800,6 +3832,7 @@
     state.qrUpiId = qrSettings.upiId || "";
     state.qrPayee = qrSettings.payee || state.shopName || "";
     state.qrNote = qrSettings.note || "";
+    state.qrCaption = qrCaptionText(qrSettings.caption);
     state.qrImage = qrSettings.image || "";
     state.qrAmountMode = qrSettings.amountMode === "unfixed" ? "unfixed" : "fixed";
     state.qrAmount = null; /* har naye bill par amount bill total se automatic */
@@ -3813,6 +3846,7 @@
     qrSettings.upiId = state.qrUpiId || "";
     qrSettings.payee = state.qrPayee || "";
     qrSettings.note = state.qrNote || "";
+    qrSettings.caption = qrCaptionText(state.qrCaption);
     qrSettings.image = state.qrImage || "";
     qrSettings.amountMode = state.qrAmountMode === "unfixed" ? "unfixed" : "fixed";
     persistQrSettings();
@@ -3869,10 +3903,11 @@
       qrSettings: (r.qrSettings && typeof r.qrSettings === "object")
         ? {enabledDefault:!!r.qrSettings.enabledDefault, upiId:r.qrSettings.upiId || "",
            payee:r.qrSettings.payee || "", note:r.qrSettings.note || "",
+           caption:qrCaptionText(r.qrSettings.caption),
            image:r.qrSettings.image || "",
            amountMode:r.qrSettings.amountMode === "unfixed" ? "unfixed" : "fixed",
            updatedAt:r.qrSettings.updatedAt || 0}
-        : {enabledDefault:false, upiId:"", payee:d.shopName, note:"", image:"", amountMode:"fixed", updatedAt:0},
+        : {enabledDefault:false, upiId:"", payee:d.shopName, note:"", caption:DEFAULT_QR_CAPTION, image:"", amountMode:"fixed", updatedAt:0},
       billTombstones: Array.isArray(r.billTombstones)
         ? r.billTombstones.filter(function(x){ return x && x.key; }) : []
     };
@@ -4080,6 +4115,7 @@
     st.qrUpiId = st.qrUpiId || "";
     st.qrPayee = st.qrPayee || st.shopName || "";
     st.qrNote = st.qrNote || "";
+    st.qrCaption = qrCaptionText(st.qrCaption);
     st.qrImage = st.qrImage || "";
     st.qrAmountMode = st.qrAmountMode === "unfixed" ? "unfixed" : "fixed";
     st.qrAmount = (st.qrAmount == null || st.qrAmount === "" || !(num(st.qrAmount) > 0))
@@ -4088,10 +4124,126 @@
     if(st.qrOnBill === undefined) st.qrOnBill = !!st.qrEnabled;
     if(st.qrOnBill && !st.qrApplied){
       st.qrApplied = {upiId:st.qrUpiId, payee:st.qrPayee, note:st.qrNote,
+        caption:st.qrCaption,
         image:st.qrImage, amountMode:st.qrAmountMode, amount:st.qrAmount};
     }
     if(!st.qrOnBill) st.qrApplied = null;
     return st;
+  }
+
+  /* ============================================================
+     Session save/restore — app minimize karke wapas aane par, ya
+     phone/SW ki wajah se page reload ho bhi jaye to, app WAHI
+     khulta hai jahan chhoda tha: wahi step, wahi bhari hui
+     values, wahi QR stage, wahi khuli sheet, wahi scroll.
+     Starting se kabhi nahi. Draft har badlaav par (debounce) aur
+     screen chhupte hi (visibilitychange hidden / pagehide) turant
+     save hota hai; wapas aane (visible/pageshow/focus) par kuch
+     bhi reload/refresh NAHI hota — state jaisa tha waisa rehta hai.
+     24 ghante se purana session chhod diya jata hai, taaki agle
+     din app khule to naya bill suggest ho, purana aadha draft nahi.
+     ============================================================ */
+  var sessionArmed = false;   /* init ke baad hi save shuru — restore se pehle purana session na ude */
+  var sessionTimer = null;
+  var restoredSession = null; /* init me padha gaya session (sheet/scroll restore ke liye) */
+  function sheetScrollTop(sel){
+    var el = document.querySelector(sel);
+    return el ? el.scrollTop : 0;
+  }
+  function saveSessionNow(){
+    if(!sessionArmed || !state) return;
+    try{
+      localStorage.setItem(LS_SESSION_KEY, JSON.stringify({
+        at: Date.now(),
+        profileId: activeProfileId,
+        step: step,
+        maxStepReached: maxStepReached,
+        qrStage: qrStage,
+        state: state,
+        currentRecordId: currentRecordId,
+        exported: exported,
+        lastBillDisplay: lastBillDisplay,
+        scrollY: window.scrollY || 0,
+        ui: {
+          drawer: (typeof drawerOpen !== "undefined" && !!drawerOpen),
+          help: (typeof helpOpen !== "undefined" && !!helpOpen),
+          bills: (typeof billsOpen !== "undefined" && !!billsOpen),
+          detailRecordId: detailRecordId || null,
+          drawerScroll: sheetScrollTop(".drawer-body"),
+          helpScroll: sheetScrollTop(".help-body"),
+          billsScroll: sheetScrollTop(".bills-body")
+        }
+      }));
+    }catch(e){}
+  }
+  function scheduleSessionSave(){
+    if(!sessionArmed) return;
+    clearTimeout(sessionTimer);
+    sessionTimer = setTimeout(saveSessionNow, 450);
+  }
+  /* screen chhupi (minimize / app switch / lock) — sirf save karo,
+     reload/refresh bilkul nahi. Wapas dikhne par bhi kuch mat karo:
+     page jaisa chhoda tha waisa hi milega. */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden"){
+      clearTimeout(sessionTimer);
+      saveSessionNow();
+    }
+    /* visible: jaan-bujh kar khaali — koi reload, koi refresh,
+       koi SW update check nahi */
+  });
+  window.addEventListener("pagehide", function(){
+    clearTimeout(sessionTimer);
+    saveSessionNow();
+  });
+  /* bfcache se wapas (pageshow persisted) — state pehle se zinda hai,
+     use chhedo mat, reload to bilkul nahi */
+  window.addEventListener("pageshow", function(){ /* kuch nahi */ });
+  /* init par: pichla session taaza ho to wahi draft/step wapas lagao.
+     Sheet/scroll init ke aakhir me khulta hai (restoredSession se). */
+  function restoreSession(){
+    var sess = null;
+    try{ sess = JSON.parse(localStorage.getItem(LS_SESSION_KEY) || "null"); }catch(e){}
+    if(!sess || typeof sess !== "object" || !sess.state ||
+       !Array.isArray(sess.state.items) || sess.state.items.length < 2) return false;
+    if(sess.profileId && sess.profileId !== activeProfileId) return false;
+    if(!sess.at || (Date.now() - sess.at) > 24 * 60 * 60 * 1000) return false;
+    state = normalizeBill(clone(sess.state));
+    syncDraftParty();
+    qrStage = (sess.qrStage >= 1 && sess.qrStage <= 3) ? sess.qrStage : 1;
+    maxStepReached = Math.max(1, Math.min(5, sess.maxStepReached || sess.step || 1));
+    currentRecordId = sess.currentRecordId || null;
+    exported = !!sess.exported;
+    lastBillDisplay = sess.lastBillDisplay || (persisted.billPrefix + persisted.billNo);
+    lastSavedSignature = "";
+    renderExtraItems();
+    restoredSession = sess;
+    return true;
+  }
+  /* restore ke baad wahi sheet/screen dobara kholo jo chhodi thi */
+  function restoreSessionUi(){
+    var sess = restoredSession;
+    if(!sess) return;
+    var ui = sess.ui || {};
+    if(ui.bills){
+      openBillsFn();
+      if(ui.detailRecordId) showBillDetail(ui.detailRecordId);
+    }else if(ui.drawer){
+      openDrawerFn();
+    }else if(ui.help){
+      openHelpFn(false);
+    }
+    requestAnimationFrame(function(){
+      if(!ui.drawer && !ui.help && !ui.bills && sess.scrollY)
+        try{ window.scrollTo({top:sess.scrollY, left:0, behavior:"instant"}); }
+        catch(e){ window.scrollTo(0, sess.scrollY); }
+      var bodies = [[".drawer-body", ui.drawerScroll], [".help-body", ui.helpScroll],
+                    [".bills-body", ui.billsScroll]];
+      bodies.forEach(function(pair){
+        var el = document.querySelector(pair[0]);
+        if(el && pair[1]) el.scrollTop = pair[1];
+      });
+    });
   }
 
   function words(n){
@@ -4172,7 +4324,7 @@
   function saveSettings(){
     ["shopName","shopAddress","shopCell","shopPan","billPrefix","partyId","partyName","partyAddress",
      "forName","vendorCode","showVendor","showWords","subject","subjectAuto",
-     "qrEnabled","qrUpiId","qrPayee","qrNote","qrImage","qrAmountMode"].forEach(function(f){
+     "qrEnabled","qrUpiId","qrPayee","qrNote","qrCaption","qrImage","qrAmountMode"].forEach(function(f){
       persisted[f] = state[f];
     });
     persisted.items = state.items.map(function(it, i){
@@ -4538,6 +4690,7 @@
       upiId:(st.qrUpiId || "").trim(),
       payee:(st.qrPayee || st.shopName || "").trim(),
       note:(st.qrNote || "").trim(),
+      caption:qrCaptionText(st.qrCaption).trim(),
       image:st.qrImage || "",
       amountMode:st.qrAmountMode === "unfixed" ? "unfixed" : "fixed",
       amount:(st.qrAmount == null || st.qrAmount === "" || !(num(st.qrAmount) > 0))
@@ -4549,7 +4702,9 @@
     if(st.qrApplied && typeof st.qrApplied === "object"){
       var a = st.qrApplied;
       return {upiId:(a.upiId || "").trim(), payee:(a.payee || st.shopName || "").trim(),
-        note:(a.note || "").trim(), image:a.image || "",
+        note:(a.note || "").trim(),
+        caption:qrCaptionText(a.caption == null ? st.qrCaption : a.caption).trim(),
+        image:a.image || "",
         amountMode:a.amountMode === "unfixed" ? "unfixed" : "fixed",
         amount:(a.amount == null || !(num(a.amount) > 0)) ? null : num(a.amount)};
     }
@@ -4582,21 +4737,26 @@
     return JSON.stringify(qrCfgFromState(st)) === JSON.stringify(qrAppliedCfg(st));
   }
   /* QR ke neeche wala caption — bill, preview aur download teeno par ek jaisa.
-     Example: Scan karke payment karein / Amount: Rs. 28,600 / GLAZING CENTRE · UPI: ... */
+     Example: Scan karke payment karein / Amount: Rs. 28,600 / GLAZING CENTRE · UPI: ...
+     Pehli line user edit kar sakta hai; khaali ho to woh line aati hi nahi,
+     isliye har line ke saath uski kind (head/amt/who) bhi jaati hai taaki
+     styling line ke number par nahi, kind par lage. */
   function qrCaptionLines(cfg, st){
     st = st || state;
-    var lines = ["Scan karke payment karein"];
+    var lines = [];
+    var head = qrCaptionText(cfg.caption).trim();
+    if(head) lines.push({text:head, kind:"head"});
     if(cfg.image && !isValidUpiId(cfg.upiId)){
       /* sirf upload wala QR — amount ka daava nahi */
     }else if(cfg.amountMode === "unfixed"){
-      lines.push("Amount scan karke khud daalein");
+      lines.push({text:"Amount scan karke khud daalein", kind:"amt"});
     }else{
-      lines.push("Amount: Rs. " + fmt(qrAmountValue(cfg, st)));
+      lines.push({text:"Amount: Rs. " + fmt(qrAmountValue(cfg, st)), kind:"amt"});
     }
     var who = [];
     if(cfg.payee) who.push(cfg.payee);
     if(cfg.upiId) who.push("UPI: " + cfg.upiId);
-    if(who.length) lines.push(who.join(" \u00b7 "));
+    if(who.length) lines.push({text:who.join(" \u00b7 "), kind:"who"});
     return lines;
   }
   /* export sirf tab roko jab bill par laga QR kharab ho — draft stage
@@ -4653,9 +4813,9 @@
     var img = qr.kind === "image"
       ? "<img src='" + qr.image + "' alt='Payment QR'>"
       : qrSvg(qr);
-    var cap = qrCaptionLines(qrAppliedCfg(st), st).map(function(ln, i){
-      var cls = i === 0 ? "qr-head" : (i === 1 ? "qr-cap-amt" : "");
-      return "<div" + (cls ? " class='" + cls + "'" : "") + ">" + esc(ln) + "</div>";
+    var cap = qrCaptionLines(qrAppliedCfg(st), st).map(function(ln){
+      var cls = ln.kind === "head" ? "qr-head" : (ln.kind === "amt" ? "qr-cap-amt" : "");
+      return "<div" + (cls ? " class='" + cls + "'" : "") + ">" + esc(ln.text) + "</div>";
     }).join("");
     return "<div class='qr-block'><div class='qr-img'>" + img + "</div>" +
       "<div class='qr-text'>" + cap + "</div></div>";
@@ -4809,7 +4969,7 @@
     var link = upiLinkFromCfg(cfg, state);
     var amtVal = qrAmountValue(cfg, state);
     var applied = qrAppliedMatches(state);
-    var key = [qrStage, state.qrEnabled, cfg.upiId, cfg.payee, cfg.note,
+    var key = [qrStage, state.qrEnabled, cfg.upiId, cfg.payee, cfg.note, cfg.caption,
       cfg.image ? "img" : "", cfg.amountMode, cfg.amount, total(),
       state.qrOnBill, applied, link].join("|");
     if(key === payBoxKey) return;
@@ -4866,10 +5026,12 @@
       ? (qr.kind === "image" ? "<img src='" + qr.image + "' alt='Payment QR'>" : qrSvg(qr))
       : "<span class='pay-qr-empty'>UPI ID sahi daalo,<br>QR yahan banega</span>";
     var capLines = qrCaptionLines(cfg, state);
-    $("payQrCaption").innerHTML = capLines.map(function(ln, i){
-      var cls = i === 0 ? "cap-head" : (i === 1 ? "cap-amt" : "cap-upi");
-      return "<span class='" + cls + "'>" + esc(ln) + "</span>";
+    $("payQrCaption").innerHTML = capLines.map(function(ln){
+      var cls = ln.kind === "head" ? "cap-head" : (ln.kind === "amt" ? "cap-amt" : "cap-upi");
+      return "<span class='" + cls + "'>" + esc(ln.text) + "</span>";
     }).join("");
+    if($("wQrCaptionReset"))
+      $("wQrCaptionReset").hidden = qrCaptionText(state.qrCaption) === DEFAULT_QR_CAPTION;
     $("downloadQrBtn").disabled = !qr;
     var linkInput = $("upiLinkText");
     if(linkInput.value !== link) linkInput.value = link;
@@ -4930,6 +5092,7 @@
     syncInput($("wQrUpi"), state.qrUpiId || "");
     syncInput($("wQrPayee"), state.qrPayee || "");
     syncInput($("wQrNote"), state.qrNote || "");
+    syncInput($("wQrCaption"), qrCaptionText(state.qrCaption));
     var qrThumb = $("qrThumb");
     if(qrThumb){
       qrThumb.hidden = !state.qrImage;
@@ -5051,6 +5214,8 @@
     /* phone par preview step 5 se pehle dikhta hi nahi — use banana hi band */
     if(window.innerWidth > 1023 || step === 5) renderPreview();
     else { $("previewFile").textContent = cleanFileName("pdf"); document.title = baseFileName() + " — Glazing Centre"; }
+    /* jahan chhoda tha wahi mile — draft/step session me save rakho */
+    scheduleSessionSave();
   }
 
   function renderProgress(){
@@ -5480,6 +5645,7 @@
     $("drawer").classList.add("open");
     $("drawerBg").classList.add("open");
     $("drawer").setAttribute("aria-hidden", "false");
+    scheduleSessionSave();
     try{ $("closeDrawer").focus({preventScroll:true}); }catch(e){}
   }
   function closeDrawerFn(){
@@ -5488,6 +5654,7 @@
     $("drawer").classList.remove("open");
     $("drawerBg").classList.remove("open");
     $("drawer").setAttribute("aria-hidden", "true");
+    scheduleSessionSave();
     bubbleHomeSoon();
     try{ $("openDrawer").focus({preventScroll:true}); }catch(e){}
   }
@@ -5750,9 +5917,9 @@
       a4.scrollIntoView({behavior:"smooth", block:"center"});
     }, 60);
     toast("QR bill par lag gaya",
-      cfg.amountMode === "unfixed"
-        ? "Scan karke payment karein · amount unfixed · bill dobara generate ho gaya"
-        : "Scan karke payment karein · Rs. " + fmt(qrAmountValue(cfg, state)) + " fixed · bill dobara generate ho gaya",
+      (cfg.caption ? cfg.caption + " · " : "") + (cfg.amountMode === "unfixed"
+        ? "amount unfixed · bill dobara generate ho gaya"
+        : "Rs. " + fmt(qrAmountValue(cfg, state)) + " fixed · bill dobara generate ho gaya"),
       "success");
   });
   $("removeQrFromBillBtn").addEventListener("click", function(){
@@ -5773,8 +5940,8 @@
     }
     var lines = qrCaptionLines(cfg, state);
     var W = 1080, qrSize = 820, qx = (W - qrSize) / 2, qy = 64;
-    var lineH = [72, 68, 58];
-    var H = qy + qrSize + 56 + lines.reduce(function(a, _, i){ return a + (lineH[i] || 58); }, 0) + 44;
+    var lineH = {head:72, amt:68, who:58};
+    var H = qy + qrSize + 56 + lines.reduce(function(a, ln){ return a + (lineH[ln.kind] || 58); }, 0) + 44;
     var cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
@@ -5782,16 +5949,16 @@
     function drawCaptionAndSave(){
       ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
       var y = qy + qrSize + 56;
-      lines.forEach(function(ln, i){
-        var size = i === 0 ? 54 : (i === 1 ? 50 : 40);
+      lines.forEach(function(ln){
+        var size = ln.kind === "head" ? 54 : (ln.kind === "amt" ? 50 : 40);
         ctx.font = "800 " + size + "px -apple-system,'Segoe UI',Arial,sans-serif";
-        while(ctx.measureText(ln).width > W - 90 && size > 24){
+        while(ctx.measureText(ln.text).width > W - 90 && size > 24){
           size -= 2;
           ctx.font = "800 " + size + "px -apple-system,'Segoe UI',Arial,sans-serif";
         }
-        ctx.fillStyle = i === 1 ? "#009e85" : (i === 2 ? "#555555" : "#111111");
-        y += (lineH[i] || 58) - 14;
-        ctx.fillText(ln, W / 2, y);
+        ctx.fillStyle = ln.kind === "amt" ? "#009e85" : (ln.kind === "who" ? "#555555" : "#111111");
+        y += (lineH[ln.kind] || 58) - 14;
+        ctx.fillText(ln.text, W / 2, y);
         y += 14;
       });
       cv.toBlob(function(blob){
@@ -5828,6 +5995,9 @@
     syncInput($("sbQrUpi"), qrSettings.upiId || "");
     syncInput($("sbQrPayee"), qrSettings.payee || "");
     syncInput($("sbQrNote"), qrSettings.note || "");
+    syncInput($("sbQrCaption"), qrCaptionText(qrSettings.caption));
+    if($("sbQrCaptionReset"))
+      $("sbQrCaptionReset").hidden = qrCaptionText(qrSettings.caption) === DEFAULT_QR_CAPTION;
     var thumb = $("sbQrThumb");
     if(thumb){
       thumb.hidden = !qrSettings.image;
@@ -5850,7 +6020,7 @@
       /* auto-focus nahi: iPhone par keyboard khud khulne se page kudta hai */
     });
   });
-  [["wQrUpi","qrUpiId"],["wQrPayee","qrPayee"],["wQrNote","qrNote"]].forEach(function(pair){
+  [["wQrUpi","qrUpiId"],["wQrPayee","qrPayee"],["wQrNote","qrNote"],["wQrCaption","qrCaption"]].forEach(function(pair){
     $(pair[0]).addEventListener("input", function(){
       state[pair[1]] = $(pair[0]).value;
       showError(5, "");
@@ -5868,14 +6038,26 @@
             "Payment QR setting save ho gayi", "success");
     });
   });
-  [["sbQrUpi","upiId","qrUpiId"],["sbQrPayee","payee","qrPayee"],["sbQrNote","note","qrNote"]].forEach(function(t){
+  [["sbQrUpi","upiId","qrUpiId"],["sbQrPayee","payee","qrPayee"],["sbQrNote","note","qrNote"],["sbQrCaption","caption","qrCaption"]].forEach(function(t){
     $(t[0]).addEventListener("input", function(){
       qrSettings[t[1]] = $(t[0]).value;
       if(state) state[t[2]] = $(t[0]).value;
       persistQrSettings();
+      if($("sbQrCaptionReset"))
+        $("sbQrCaptionReset").hidden = qrCaptionText(qrSettings.caption) === DEFAULT_QR_CAPTION;
       scheduleUpdate();
     });
   });
+  /* caption wapas default ("Scan karke payment karein") — dono jagah se */
+  function resetQrCaption(){
+    if(state) state.qrCaption = DEFAULT_QR_CAPTION;
+    qrSettings.caption = DEFAULT_QR_CAPTION;
+    persistQrSettings();
+    renderQrSettings();
+    scheduleUpdate();
+  }
+  $("wQrCaptionReset").addEventListener("click", resetQrCaption);
+  $("sbQrCaptionReset").addEventListener("click", resetQrCaption);
   function handleQrUpload(file){
     if(!file) return;
     var url = URL.createObjectURL(file);
@@ -6214,7 +6396,7 @@
         parties: [{id:DEFAULT_PARTY_ID, name:d.partyName, address:d.partyAddress,
                    vendorCode:d.vendorCode, updatedAt:Date.now()}],
         partyTombstones: [],
-        qrSettings: {enabledDefault:false, upiId:"", payee:name.toUpperCase(), note:"", image:"", updatedAt:Date.now()},
+        qrSettings: {enabledDefault:false, upiId:"", payee:name.toUpperCase(), note:"", caption:DEFAULT_QR_CAPTION, image:"", amountMode:"fixed", updatedAt:Date.now()},
         billTombstones: []
       });
       stashActiveProfile(true);
@@ -6506,9 +6688,9 @@
       y += 10;
       qrBox = {x:LX, y:y, size:86, qr:qr};
       var ty = y + 86 + 17;
-      qrCaptionLines(qrAppliedCfg(state), state).forEach(function(ln, i){
-        var size = i === 0 ? 12 : (i === 1 ? 12 : 10);
-        wrapFn(ln, size, RX - LX).forEach(function(w){
+      qrCaptionLines(qrAppliedCfg(state), state).forEach(function(ln){
+        var size = ln.kind === "who" ? 10 : 12;
+        wrapFn(ln.text, size, RX - LX).forEach(function(w){
           ops.push({text:w, x:LX, y:ty, size:size, align:"left"});
           ty += (size === 12 ? 17 : 15);
         });
@@ -6916,8 +7098,8 @@
       var qrImg = qrImageForDocx();
       if(qrImg){
         body += wQrPara(null, 86);
-        qrCaptionLines(qrAppliedCfg(state), state).forEach(function(ln, i){
-          body += wPara(ln, {sz:(i < 2 ? 24 : 20), after:31});
+        qrCaptionLines(qrAppliedCfg(state), state).forEach(function(ln){
+          body += wPara(ln.text, {sz:(ln.kind === "who" ? 20 : 24), after:31});
         });
       }
       body += wPara("For " + state.forName, {after:31, jc:"right"});
@@ -7419,7 +7601,10 @@
     if((cloudQr.updatedAt || 0) < (qrSettings.updatedAt || 0)) return false;
     var next = {enabledDefault:!!cloudQr.enabledDefault, upiId:cloudQr.upiId || "",
                 payee:cloudQr.payee || "", note:cloudQr.note || "",
-                image:cloudQr.image || "", updatedAt:cloudQr.updatedAt || 0};
+                caption:qrCaptionText(cloudQr.caption),
+                image:cloudQr.image || "",
+                amountMode:cloudQr.amountMode === "unfixed" ? "unfixed" : "fixed",
+                updatedAt:cloudQr.updatedAt || 0};
     if(JSON.stringify(next) === JSON.stringify(qrSettings)) return false;
     qrSettings = next;
     try{ localStorage.setItem(LS_QR_KEY, JSON.stringify(qrSettings)); }catch(e){}
@@ -7427,6 +7612,7 @@
       state.qrUpiId = qrSettings.upiId;
       state.qrPayee = qrSettings.payee;
       state.qrNote = qrSettings.note;
+      state.qrCaption = qrSettings.caption;
       state.qrImage = qrSettings.image;
     }
     renderQrSettings();
@@ -7623,6 +7809,7 @@
         state.qrUpiId = qrSettings.upiId;
         state.qrPayee = qrSettings.payee;
         state.qrNote = qrSettings.note;
+        state.qrCaption = qrCaptionText(qrSettings.caption);
         state.qrImage = qrSettings.image;
       }
     }
@@ -8001,6 +8188,7 @@
     $("billsDetail").hidden = true;
     $("billsListView").hidden = false;
     renderBillList();
+    scheduleSessionSave();
   }
   function showBillDetail(id){
     var rec = findRecord(id);
@@ -8014,6 +8202,7 @@
     $("billsListView").hidden = true;
     $("billsDetail").hidden = false;
     document.querySelector(".bills-body").scrollTop = 0;
+    scheduleSessionSave();
   }
   function openBillsFn(){
     billsOpen = true;
@@ -8024,6 +8213,7 @@
     $("billsBg").classList.add("open");
     $("billsSheet").setAttribute("aria-hidden", "false");
     document.body.classList.add("sheet-open");
+    scheduleSessionSave();
     try{ $("closeBills").focus({preventScroll:true}); }catch(e){}
   }
   function closeBillsFn(){
@@ -8031,6 +8221,7 @@
     $("billsSheet").classList.remove("open");
     $("billsBg").classList.remove("open");
     $("billsSheet").setAttribute("aria-hidden", "true");
+    scheduleSessionSave();
     if(!drawerOpen && !helpOpen) document.body.classList.remove("sheet-open");
     bubbleHomeSoon();
     try{ $("openBills").focus({preventScroll:true}); }catch(e){}
@@ -8089,6 +8280,7 @@
     $("helpBg").classList.add("open");
     $("helpSheet").setAttribute("aria-hidden", "false");
     document.body.classList.add("sheet-open");
+    scheduleSessionSave();
     if(toInstall){
       setTimeout(function(){
         var sec = $("helpInstall");
@@ -8102,6 +8294,7 @@
     $("helpSheet").classList.remove("open");
     $("helpBg").classList.remove("open");
     $("helpSheet").setAttribute("aria-hidden", "true");
+    scheduleSessionSave();
     if(!drawerOpen && !billsOpen) document.body.classList.remove("sheet-open");
     bubbleHomeSoon();
     try{ $("openHelp").focus({preventScroll:true}); }catch(e){}
@@ -8131,15 +8324,27 @@
     openHelpFn(true);
   });
 
-  /* screen ka size badle to preview taaza kar do (phone <-> desktop) */
+  /* screen ki CHAUDAAI badle tabhi preview taaza karo (phone <-> desktop).
+     Sirf height badalna (iOS toolbar/keyboard, app minimize karke wapas
+     aana) refresh NAHI hai — us par kuch mat karo, state waisa hi rahe. */
   var resizeTimer = null;
+  var lastWinWidth = window.innerWidth;
   window.addEventListener("resize", function(){
+    if(window.innerWidth === lastWinWidth) return;
+    lastWinWidth = window.innerWidth;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(scheduleUpdate, 160);
   }, {passive:true});
 
-  /* ---------- offline: service worker (sw.js repo me rehta hai) ---------- */
+  /* ---------- offline: service worker (sw.js repo me rehta hai) ----------
+     SW update aaye to beech me RELOAD KABHI NAHI — naya version agle
+     natural open par lagega. Isliye: controllerchange par kuch nahi,
+     visibility/focus par registration.update() bhi nahi. Reload ho
+     bhi jaye (phone ki marzi) to session restore wahi screen laata hai. */
   if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      /* jaan-bujh kar khaali — beech me reload nahi hoga */
+    });
     window.addEventListener("load", function(){
       navigator.serviceWorker.register("sw.js").catch(function(){ /* offline setup na ho to bhi tool chalta rahe */ });
     });
@@ -8365,12 +8570,19 @@
   });
   syncThemePicker(document.documentElement.getAttribute("data-theme") || "blue");
 
-  /* ---------- init ---------- */
+  /* ---------- init ----------
+     Pichla session taaza ho to WAHI khulta hai jahan chhoda tha —
+     wahi step, wahi values, wahi sheet. Warna naya draft. */
   updateBillsCount();
-  makeDraft();
+  var sessionRestored = restoreSession();
+  if(!sessionRestored) makeDraft();
   fillSidebar();
-  goStep(1);
+  goStep(sessionRestored && restoredSession.step >= 1 && restoredSession.step <= 5
+    ? restoredSession.step : 1);
   booted = true;
+  if(sessionRestored) restoreSessionUi();
+  sessionArmed = true;
+  saveSessionNow();
   if(!localStorage.getItem(LS_KEY)){
     $("savedNote").textContent = "Nov-26 wala bill base hai — settings badloge to khud save ho jayengi.";
   }
