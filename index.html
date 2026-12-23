@@ -2933,6 +2933,67 @@
     .pline-fill::after,.pstep.active .dot{animation:none}
     .pstep .pcheck path{transition:none}
   }
+
+  /* ============================================================
+     QR bill par lag jane ke baad FINAL screen — ekdm compact.
+     Sirf: bill preview, share/download buttons ek hi line me,
+     payment link wide + kam height wala box aur side me Copy,
+     uske neeche Naya Bill + Bill Edit Karo. Baaki sab (summary
+     Badlo list, QR caption edit, QR download, lambi explanation,
+     file-name wala khaana) gayab — Bill Edit Karo dabane par
+     editing wapas khulti hai. body.qr-final JS lagata hai jab
+     QR applied ho aur edit mode band ho.
+     ============================================================ */
+  .ba-short{display:none}
+  .final-pay-row,.final-nav-row{display:none}
+  /* share button grid ke andar hai: aam haalat me puri chaudaai wali row,
+     compact me baaki chaaro ke saath ek hi line ka paanchva button */
+  .bill-actions .export-grid .share-main{grid-column:1/-1;margin-top:0}
+  body.qr-final .wizard{display:none !important}
+  body.qr-final .preview-label{display:none !important}
+  body.qr-final .layout{grid-template-columns:minmax(0,1fr);align-items:stretch}
+  @media (min-width:1024px){
+    body.qr-final .layout{width:100%;max-width:720px;margin:0 auto}
+  }
+  body.qr-final .preview-col{position:static;order:0;margin-top:0}
+  body.qr-final .bill-actions{padding:12px;border-radius:24px;margin:12px 0 0;width:100%}
+  body.qr-final .bill-actions .field,
+  body.qr-final .bill-actions .file-note{display:none}
+  body.qr-final .export-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  body.qr-final .export-grid .btn{
+    height:46px;min-height:46px;padding:0 2px;gap:4px;
+    font-size:13px;border-radius:14px;white-space:nowrap;
+  }
+  body.qr-final .export-grid .btn svg{width:15px;height:15px}
+  body.qr-final .export-grid .share-main{grid-column:auto}
+  body.qr-final .ba-long{display:none}
+  body.qr-final .ba-short{display:inline}
+  /* payment link: wide box, height kam, side me compact Copy */
+  body.qr-final .final-pay-row{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+  .final-pay-row[hidden]{display:none !important}
+  .final-pay-link{
+    flex:1 1 auto;min-width:0;height:42px;min-height:42px;
+    padding:0 12px;border-radius:13px;font-size:12.5px;font-weight:600;
+    color:var(--muted);white-space:nowrap;text-overflow:ellipsis;
+  }
+  .final-copy-btn{
+    flex:none;height:42px;min-height:42px;padding:0 14px;gap:6px;
+    font-size:13.5px;border-radius:13px;white-space:nowrap;
+  }
+  .final-copy-btn.copied{background:linear-gradient(180deg,rgba(90,235,160,.97),rgba(10,180,95,.97))}
+  /* uske neeche: Naya Bill + Bill Edit Karo, ek row me barabar */
+  body.qr-final .final-nav-row{display:flex;gap:8px;margin-top:10px}
+  .final-nav-row .btn{
+    flex:1 1 0;min-width:0;height:50px;min-height:50px;padding:0 8px;
+    font-size:15px;border-radius:16px;white-space:nowrap;
+  }
+  .wizard{scroll-margin-top:120px}
+  @media (max-width:480px){
+    /* chhote phone par paanch button ek line me: icon hatao, naam saaf rahe */
+    body.qr-final .export-grid .btn svg{display:none}
+    body.qr-final .export-grid .btn{font-size:13px}
+    body.qr-final .bill-actions{padding:10px;border-radius:22px}
+  }
 </style>
 </head>
 <body data-step="1">
@@ -3298,12 +3359,23 @@
       <!-- bill ke bilkul neeche: download + share (sirf bill ready hone par) -->
       <div class="bill-actions" id="billActions" aria-label="Bill download aur share karo">
         <div class="export-grid">
-          <button class="btn btn-ghost" id="pdfBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>PDF Download</button>
-          <button class="btn btn-teal" id="wordBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>Word (.docx)</button>
-          <button class="btn btn-ghost" id="pngBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>Image (PNG)</button>
-          <button class="btn btn-ghost" id="jpgBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>Image (JPG)</button>
+          <button class="btn btn-ghost" id="pdfBtn" type="button" aria-label="PDF Download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg><span class="ba-long">PDF Download</span><span class="ba-short">PDF</span></button>
+          <button class="btn btn-teal" id="wordBtn" type="button" aria-label="Word (.docx) Download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg><span class="ba-long">Word (.docx)</span><span class="ba-short">Word</span></button>
+          <button class="btn btn-ghost" id="pngBtn" type="button" aria-label="Image (PNG) Download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg><span class="ba-long">Image (PNG)</span><span class="ba-short">PNG</span></button>
+          <button class="btn btn-ghost" id="jpgBtn" type="button" aria-label="Image (JPG) Download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg><span class="ba-long">Image (JPG)</span><span class="ba-short">JPG</span></button>
+          <button class="btn btn-primary share-main" id="shareMainBtn" type="button" aria-label="Share Karo (PDF) — WhatsApp waghera"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.4 8.2 12 3.6l4.6 4.6"/><path d="M5 13.2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.8"/></svg><span class="ba-long">Share Karo (PDF) — WhatsApp waghera</span><span class="ba-short">Share</span></button>
         </div>
-        <button class="btn btn-primary share-main" id="shareMainBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.4 8.2 12 3.6l4.6 4.6"/><path d="M5 13.2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.8"/></svg>Share Karo (PDF) — WhatsApp waghera</button>
+        <!-- QR lagne ke baad wali compact final screen: payment link wide
+             compact box + side me Copy, uske neeche Naya Bill / Bill Edit.
+             Ye dono row sirf body.qr-final me dikhti hain. -->
+        <div class="final-pay-row" id="finalPayRow" hidden>
+          <input class="final-pay-link" id="finalPayLink" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Payment link">
+          <button class="btn btn-primary final-copy-btn" id="finalCopyBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="finalCopyLabel">Copy</span></button>
+        </div>
+        <div class="final-nav-row" id="finalNavRow">
+          <button class="btn btn-primary" id="finalNewBillBtn" type="button">Naya Bill →</button>
+          <button class="btn btn-ghost" id="finalEditBillBtn" type="button">✎ Bill Edit Karo</button>
+        </div>
         <div class="field">
           <label for="wFileName">File ka naam (download isi naam se hogi)</label>
           <div style="display:flex;gap:8px">
@@ -3571,7 +3643,7 @@
         <li><b>Dates</b> — mahina chuno (Pichla / Ye / Agla Mahina), <b>From</b>, <b>To</b> aur <b>bill date</b> khud set ho jayegi. Chaaho to teeno tareekhein alag-alag badal bhi sakte ho.</li>
       </ol>
       <p>Phir <b>Bill Banao</b> dabao — bill ka preview bilkul asli Word file wale format me khul jayega. Kuch galat lage to summary wali line par tap karke wapas jaakar badal do.</p>
-      <p>Usi <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Haan karo to teen step honge: <b>1)</b> UPI ID daalkar <b>Proceed</b>, <b>2)</b> amount bill total se automatic dikhega — chaaho to badal do, ya <b>Unfixed QR</b> chuno (scan wala khud amount daalega), <b>3)</b> QR ban jayega, neeche payment full link aur copy box milega. QR chaaho to download bhi kar sakte ho. Aakhir me <b>“Bill par QR lagana”</b> dabao — bill QR ke saath dobara generate ho jayega, QR ke neeche <b>“Scan karke payment karein”</b> aur amount/UPI likha aayega — woh text wahi QR ke neeche wale box se <b>edit</b> bhi kar sakte ho (khaali chhodoge to woh line nahi aayegi), aur Advance Settings ke Payment QR hisse me bhi wahi option hai. Phir QR preview, PDF, Word, Image aur share — sab me aayega, aur UPI ID save + backup rahegi.</p>
+      <p>Usi <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Haan karo to teen step honge: <b>1)</b> UPI ID daalkar <b>Proceed</b>, <b>2)</b> amount bill total se automatic dikhega — chaaho to badal do, ya <b>Unfixed QR</b> chuno (scan wala khud amount daalega), <b>3)</b> QR ban jayega, neeche payment full link aur copy box milega. QR chaaho to download bhi kar sakte ho. Aakhir me <b>“Bill par QR lagana”</b> dabao — bill QR ke saath dobara generate ho jayega, QR ke neeche <b>“Scan karke payment karein”</b> aur amount/UPI likha aayega — woh text wahi QR ke neeche wale box se <b>edit</b> bhi kar sakte ho (khaali chhodoge to woh line nahi aayegi), aur Advance Settings ke Payment QR hisse me bhi wahi option hai. Phir QR preview, PDF, Word, Image aur share — sab me aayega, aur UPI ID save + backup rahegi. QR lagte hi screen <b>compact</b> ho jayegi — sirf bill preview, ek hi line me saare share/download buttons, payment link wala chhota box + <b>Copy</b> button, aur neeche <b>Naya Bill</b> / <b>Bill Edit Karo</b> button dikhenge; kuch badalna ho to <b>Bill Edit Karo</b> dabao, puri editing wapas khul jayegi.</p>
       <div class="help-note">Kisi mahine koi fitting hui hi nahi? <b>Nahi bana</b> chuno ya quantity me <b>0</b> daal do — woh item bill par bilkul nahi aayega, baaki bill normal banega.</div>
     </section>
 
@@ -3834,6 +3906,9 @@
   var qrSettings = {enabledDefault:false, upiId:"", payee:"GLAZING CENTRE", note:"", caption:DEFAULT_QR_CAPTION, image:"", amountMode:"fixed", updatedAt:0};
   /* QR flow ka current stage (1 UPI, 2 Amount, 3 QR+Link) — sirf screen ki haalat */
   var qrStage = 1;
+  /* QR bill par lagne ke baad compact final screen; Bill Edit Karo dabane
+     par ye true hota hai aur puri editing (summary/QR options) khul jati hai */
+  var finalEditMode = false;
   try{
     var savedQr = JSON.parse(localStorage.getItem(LS_QR_KEY) || "null");
     if(savedQr && typeof savedQr === "object"){
@@ -4185,6 +4260,7 @@
         step: step,
         maxStepReached: maxStepReached,
         qrStage: qrStage,
+        finalEditMode: !!finalEditMode,
         state: state,
         currentRecordId: currentRecordId,
         exported: exported,
@@ -4237,6 +4313,7 @@
     state = normalizeBill(clone(sess.state));
     syncDraftParty();
     qrStage = (sess.qrStage >= 1 && sess.qrStage <= 3) ? sess.qrStage : 1;
+    finalEditMode = !!sess.finalEditMode;
     maxStepReached = Math.max(1, Math.min(5, sess.maxStepReached || sess.step || 1));
     currentRecordId = sess.currentRecordId || null;
     exported = !!sess.exported;
@@ -4987,6 +5064,19 @@
     el.textContent = msg || "";
     el.classList.toggle("show", !!msg);
   }
+  /* compact final screen on/off: QR applied + edit mode band + step 5 */
+  function syncFinalMode(){
+    var on = !!(state && step === 5 && !finalEditMode && state.qrEnabled &&
+      state.qrOnBill && qrAppliedMatches(state));
+    document.body.classList.toggle("qr-final", on);
+    var row = $("finalPayRow"), inp = $("finalPayLink");
+    if(row && inp){
+      var link = on ? upiLinkFromCfg(qrAppliedCfg(state), state) : "";
+      if(inp.value !== link) inp.value = link;
+      row.hidden = !link;
+    }
+    return on;
+  }
   function renderPaymentBox(){
     var amtText = "Rs. " + fmt(total());
     if($("qrFixedAmt")) $("qrFixedAmt").textContent = amtText;
@@ -4995,7 +5085,7 @@
     var link = upiLinkFromCfg(cfg, state);
     var amtVal = qrAmountValue(cfg, state);
     var applied = qrAppliedMatches(state);
-    var key = [qrStage, state.qrEnabled, cfg.upiId, cfg.payee, cfg.note, cfg.caption,
+    var key = [qrStage, finalEditMode, state.qrEnabled, cfg.upiId, cfg.payee, cfg.note, cfg.caption,
       cfg.image ? "img" : "", cfg.amountMode, cfg.amount, total(),
       state.qrOnBill, applied, link].join("|");
     if(key === payBoxKey) return;
@@ -5096,14 +5186,16 @@
     }
     var applyBtn = $("applyQrBtn");
     if(applyBtn){
-      /* QR lag chuka ho (ya bana hi na ho) to lagane wala button gayab —
-         sirf Hatao / Amount Badlo rahenge. Caption/amount badalte hi
-         applied match tootega aur button khud wapas aa jayega. */
-      applyBtn.hidden = !qr || applied;
+      /* QR lag chuka ho to compact final screen aa jati hai; edit mode me
+         yahi button "Final Screen" ban jata hai taaki wapas ja sakte ho.
+         Caption/amount badalte hi applied match tootega aur button dobara
+         lagane wala ban jayega. */
+      applyBtn.hidden = !qr || (applied && !finalEditMode);
       applyBtn.disabled = false;
       applyBtn.classList.toggle("applied", applied);
-      applyBtn.textContent = state.qrOnBill
-        ? "Bill Par QR Dobara Lagana" : "Bill Par QR Lagana";
+      applyBtn.textContent = applied
+        ? "✓ Ho Gaya — Final Screen"
+        : (state.qrOnBill ? "Bill Par QR Dobara Lagana" : "Bill Par QR Lagana");
     }
     var removeBtn = $("removeQrFromBillBtn");
     if(removeBtn) removeBtn.hidden = !state.qrOnBill;
@@ -5209,6 +5301,7 @@
       ? "Upload wala QR image lagega. Payment link ke liye UPI ID bhi daal do — amount agle step par fixed ya unfixed chun sakte ho."
       : "UPI ID save ho jayegi aur backup me bhi jayegi — agli baar yaad rahegi. Proceed dabane par amount dikhega, wahi se fixed/unfixed chunoge.";
     renderPaymentBox();
+    syncFinalMode();
     /* step 2 + 3 */
     [0,1].forEach(function(i){
       var off = state.items[i].included === false;
@@ -5399,6 +5492,7 @@
       }
     }
     var prevStep = step;
+    if(n === 5 && prevStep !== 5) finalEditMode = false;
     document.body.setAttribute("data-dir", n >= step ? "next" : "back");
     step = n;
     maxStepReached = Math.max(maxStepReached, n);
@@ -5722,7 +5816,7 @@
     toast("File name auto", cleanFileName("pdf"), "success");
   });
 
-  $("nextBillBtn").addEventListener("click", function(){
+  function requestNextBill(){
     if(!exported && !currentRecordId){
       openModal("Agla bill bana dein?",
         "Is bill ka abhi download nahi hua hai. Agla bill banane par ye wala draft hat jayega aur naya bill phir " +
@@ -5733,8 +5827,21 @@
     /* saved bill hi agle bill ka base bane — number/mahina aage badhe, purana overwrite na ho */
     if(currentRecordId && !exported) finalize();
     startFresh();
+  }
+  $("nextBillBtn").addEventListener("click", requestNextBill);
+  $("finalNewBillBtn").addEventListener("click", requestNextBill);
+  /* compact final screen se wapas puri editing: summary + QR options */
+  $("finalEditBillBtn").addEventListener("click", function(){
+    finalEditMode = true;
+    qrStage = 3;
+    payBoxKey = "";
+    updateWizard();
+    var wiz = document.querySelector(".wizard");
+    if(wiz) wiz.scrollIntoView({behavior:"smooth", block:"start"});
+    scheduleSessionSave();
   });
   function startFresh(){
+    finalEditMode = false;
     makeDraft();
     fillSidebar();
     maxStepReached = 1;
@@ -6021,6 +6128,15 @@
   });
   /* Bill par QR lagana: applied config freeze, bill dobara QR ke saath generate */
   $("applyQrBtn").addEventListener("click", function(){
+    /* edit mode me QR pehle se laga hai — ye button final screen par le jata hai */
+    if(finalEditMode && qrAppliedMatches(state)){
+      finalEditMode = false;
+      payBoxKey = "";
+      updateWizard();
+      try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }
+      catch(e){ window.scrollTo(0, 0); }
+      return;
+    }
     var cfg = qrCfgFromState(state);
     if(!draftQr(state)){
       toast("QR abhi nahi bana", "Pehle sahi UPI ID daal do ya QR image upload karo", "error");
@@ -6033,13 +6149,15 @@
     }
     state.qrApplied = cfg;
     state.qrOnBill = true;
+    finalEditMode = false; /* lagte hi compact final screen */
     payBoxKey = "";
     saveSettings();
     updateWizard(); /* preview + saved bill QR ke saath dobara banta hai */
     revealBill();
-    var a4 = $("a4");
-    if(a4) setTimeout(function(){
-      a4.scrollIntoView({behavior:"smooth", block:"center"});
+    /* final screen upar se: bill preview, phir ek line buttons, link+copy */
+    setTimeout(function(){
+      try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }
+      catch(e){ window.scrollTo(0, 0); }
     }, 60);
     toast("QR bill par lag gaya",
       (cfg.caption ? cfg.caption + " · " : "") + (cfg.amountMode === "unfixed"
@@ -6160,6 +6278,7 @@
   document.querySelectorAll("[data-qr-choice]").forEach(function(b){
     b.addEventListener("click", function(){
       state.qrEnabled = b.getAttribute("data-qr-choice") === "yes";
+      finalEditMode = true; /* Haan/Nahi badalte waqt editing khuli rahe */
       showError(5, "");
       saveSettings();
       updateWizard();
@@ -6264,20 +6383,19 @@
   });
   /* payment link copy — clipboard, na chale to select karke fallback */
   var copyResetTimer = null;
-  $("copyUpiLinkBtn").addEventListener("click", function(){
+  function copyPaymentLink(btn, labelEl, resetText, inputEl){
     var link = upiPaymentLink(state);
     if(!link){
       toast("Link abhi nahi bana", "Pehle sahi UPI ID daal do", "error");
       return;
     }
     function copied(){
-      var btn = $("copyUpiLinkBtn");
       btn.classList.add("copied");
-      $("copyUpiLinkLabel").textContent = "Copy Ho Gaya ✓";
+      labelEl.textContent = "Copy Ho Gaya ✓";
       clearTimeout(copyResetTimer);
       copyResetTimer = setTimeout(function(){
         btn.classList.remove("copied");
-        $("copyUpiLinkLabel").textContent = "Link Copy Karo";
+        labelEl.textContent = resetText;
       }, 2200);
       var cfg = qrCfgFromState(state);
       toast("Payment link copy ho gaya",
@@ -6287,7 +6405,7 @@
             "success");
     }
     function fallback(){
-      var input = $("upiLinkText");
+      var input = inputEl;
       input.focus();
       input.select();
       input.setSelectionRange(0, input.value.length);
@@ -6299,6 +6417,17 @@
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(link).then(copied, fallback);
     }else fallback();
+  }
+  $("copyUpiLinkBtn").addEventListener("click", function(){
+    copyPaymentLink($("copyUpiLinkBtn"), $("copyUpiLinkLabel"),
+      "Link Copy Karo", $("upiLinkText"));
+  });
+  $("finalCopyBtn").addEventListener("click", function(){
+    copyPaymentLink($("finalCopyBtn"), $("finalCopyLabel"),
+      "Copy", $("finalPayLink"));
+  });
+  $("finalPayLink").addEventListener("click", function(){
+    if($("finalPayLink").value) $("finalPayLink").select();
   });
   $("upiLinkText").addEventListener("click", function(){
     if($("upiLinkText").value) $("upiLinkText").select();
@@ -8446,6 +8575,7 @@
     if(!rec) return;
     state = normalizeBill(clone(rec.bill));
     qrStage = state.qrOnBill ? 3 : 1;
+    finalEditMode = false;
     payBoxKey = "";
     renderExtraItems();
     currentRecordId = rec.id;
