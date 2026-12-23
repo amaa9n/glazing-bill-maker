@@ -1916,15 +1916,86 @@
   .qr-fields[hidden]{display:none}
   .qr-upload-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
   .qr-upload-row .btn{padding:11px 15px;font-size:14px;border-radius:15px}
+  .qr-upload-row .btn[hidden]{display:none}
   .qr-thumb{
     width:58px;height:58px;border-radius:14px;object-fit:contain;background:#fff;flex:none;
     border:1px solid var(--hairline);box-shadow:0 6px 16px rgba(var(--tint-rgb),.16);
   }
   .qr-thumb[hidden]{display:none}
   .qr-note{font-size:13px;font-weight:600;line-height:1.55;color:var(--muted);margin:10px 2px 0}
+  .qr-ask-sub{color:var(--ink2);font-size:13.5px;font-weight:600;line-height:1.55;margin:-6px 0 13px}
+  .qr-ask-sub b{color:var(--ink)}
+  /* ---------- UPI payment link box: QR + fixed amount + copy ---------- */
+  .pay-box{
+    margin-top:16px;border-radius:24px;padding:16px;overflow:hidden;position:relative;
+    background:
+      radial-gradient(120% 90% at 0% 0%,rgba(var(--accent-light-rgb),.28),transparent 55%),
+      linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 44%),var(--glass);
+    border:1px solid var(--edge);
+    box-shadow:var(--spec-clear),0 16px 34px rgba(var(--tint-rgb),.16);
+    animation:panelIn .42s cubic-bezier(.34,1.25,.64,1);
+  }
+  .pay-box[hidden]{display:none}
+  .pay-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .pay-icon{
+    width:42px;height:42px;border-radius:50%;flex:none;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(var(--accent-light-rgb),.97),rgba(var(--accent-deep-rgb),.97));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 9px 20px rgba(var(--accent-shadow-rgb),.38);
+  }
+  .pay-title{flex:1;min-width:0}
+  .pay-title b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .pay-title span{display:block;font-size:12.5px;font-weight:650;color:var(--muted);line-height:1.4;margin-top:1px}
+  .pay-fixed{
+    flex:none;display:inline-flex;align-items:center;gap:5px;
+    font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--teal);
+    background:rgba(0,180,150,.13);border:1px solid rgba(0,180,150,.34);
+    padding:7px 10px;border-radius:999px;white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .pay-main{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+  .pay-qr{
+    width:104px;height:104px;flex:none;border-radius:18px;background:#fff;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),0 10px 24px rgba(var(--tint-rgb),.18);
+  }
+  .pay-qr svg,.pay-qr img{width:100%;height:100%;display:block;object-fit:contain}
+  .pay-qr-empty{
+    padding:12px;text-align:center;font-size:12px;font-weight:700;line-height:1.5;color:#8e8e93;
+  }
+  .pay-detail{min-width:0;flex:1}
+  .pay-amt-label{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--muted)}
+  .pay-amt{font-size:29px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+  .pay-upi{font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.5;overflow-wrap:anywhere;margin-top:3px}
+  .pay-status{font-size:12.5px;font-weight:650;color:var(--muted);line-height:1.5;margin-top:5px}
+  .pay-status.ready{color:var(--teal)}
+  .pay-status.bad{color:var(--danger)}
+  .pay-link{
+    display:flex;align-items:center;gap:9px;border-radius:16px;padding:12px 14px;
+    background:var(--glass-inset);border:1px solid var(--hairline);
+    box-shadow:inset 0 1px 4px rgba(var(--tint-rgb),.12),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .pay-link svg{flex:none;color:var(--accent)}
+  .pay-link input{
+    flex:1;min-width:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;
+    font-size:12.5px;font-weight:650;color:var(--ink2);letter-spacing:-.01em;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    text-overflow:ellipsis;
+  }
+  .pay-link input:focus{border:0;background:transparent;box-shadow:none}
+  .pay-actions{display:flex;gap:9px;margin-top:11px}
+  .pay-actions .btn{flex:1;padding:14px 12px;font-size:15px;border-radius:17px;white-space:nowrap}
+  .pay-actions .btn[disabled],.pay-actions .btn.is-disabled{opacity:.45;pointer-events:none;box-shadow:none}
+  .pay-copy.copied{background:linear-gradient(180deg,rgba(90,235,160,.97),rgba(10,180,95,.97))}
   @media (max-width:560px){
     .qr-ask{margin-top:14px;padding:14px;border-radius:21px}
+    .pay-box{padding:14px;border-radius:21px}
+    .pay-qr{width:88px;height:88px;border-radius:15px}
+    .pay-amt{font-size:25px}
+    .pay-fixed{padding:6px 8px;font-size:11px}
+    .pay-actions .btn{font-size:14.5px;padding:13px 8px}
   }
+  @media (prefers-reduced-motion:reduce){.pay-box{animation:none}}
   @media (prefers-reduced-motion:reduce){.qr-fields{animation:none}}
 
   /* ---------- profiles: alag dukaan/business, sab alag-alag ---------- */
@@ -2308,37 +2379,6 @@
           <input id="wBillDate" type="date" aria-label="Bill ki date">
         </div>
         <div class="subject-preview">Bill par subject line:<br><b id="subjectPreview"></b></div>
-        <div class="qr-ask">
-          <p class="extra-q">Aap QR lagana chahte hain bill me?</p>
-          <div class="seg2 made-toggle" role="group" aria-label="Bill me QR lagana hai ya nahi" style="margin-bottom:0">
-            <button type="button" data-qr-choice="yes">Haan, QR lagao</button>
-            <button type="button" data-qr-choice="no">Nahi</button>
-          </div>
-          <div class="qr-fields" id="qrFields" hidden>
-            <div class="field">
-              <label for="wQrUpi">UPI ID (amount ke saath QR khud banega)</label>
-              <input id="wQrUpi" type="text" autocomplete="off" spellcheck="false" placeholder="Jaise: 9910116412@paytm">
-            </div>
-            <div class="grid2">
-              <div class="field">
-                <label for="wQrPayee">Payment kis naam par</label>
-                <input id="wQrPayee" type="text" autocomplete="off" placeholder="GLAZING CENTRE">
-              </div>
-              <div class="field">
-                <label for="wQrNote">Note (chaaho to)</label>
-                <input id="wQrNote" type="text" autocomplete="off" placeholder="Bill payment">
-              </div>
-            </div>
-            <label>Ya apna QR image upload karo</label>
-            <div class="qr-upload-row">
-              <img class="qr-thumb" id="qrThumb" alt="Upload kiya hua QR" hidden>
-              <button class="btn btn-ghost" id="qrUploadBtn" type="button">QR Image Upload Karo</button>
-              <button class="btn btn-danger" id="qrRemoveBtn" type="button" hidden>QR Image Hatao</button>
-              <input type="file" id="qrUploadFile" accept="image/*" hidden>
-            </div>
-            <p class="qr-note" id="qrModeNote">UPI ID doge to bill ke total amount ke saath QR banega. QR image upload karoge to wahi image bill par lagegi. Details save ho jayengi — agli baar yaad rahengi.</p>
-          </div>
-        </div>
         <p class="err" id="err4" role="alert"></p>
         <div class="nav">
           <button class="btn btn-ghost" type="button" data-back="3">← Peeche</button>
@@ -2367,6 +2407,64 @@
           <span class="st-v" id="finalTotal">Rs. 0</span>
         </div>
         <p class="words" id="finalWords"></p>
+
+        <div class="qr-ask" id="qrAsk">
+          <p class="extra-q">Payment QR + link lagana hai?</p>
+          <p class="qr-ask-sub">Haan karo to UPI ID se <b>QR aur payment link dono khud ban jayenge</b> — amount bill total <b id="qrFixedAmt">Rs. 0</b> par <b>fixed lock</b> rahega, scan ya link khulne par badla nahi jayega.</p>
+          <div class="seg2 made-toggle" role="group" aria-label="Bill me QR lagana hai ya nahi" style="margin-bottom:0">
+            <button type="button" data-qr-choice="yes">Haan, lagao</button>
+            <button type="button" data-qr-choice="no">Nahi</button>
+          </div>
+          <div class="qr-fields" id="qrFields" hidden>
+            <div class="field">
+              <label for="wQrUpi">UPI ID daalo — QR + link khud banega</label>
+              <input id="wQrUpi" type="text" autocomplete="off" spellcheck="false" placeholder="Jaise: 9910116412@paytm" inputmode="email">
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="wQrPayee">Payment kis naam par</label>
+                <input id="wQrPayee" type="text" autocomplete="off" placeholder="GLAZING CENTRE">
+              </div>
+              <div class="field">
+                <label for="wQrNote">Note (chaaho to)</label>
+                <input id="wQrNote" type="text" autocomplete="off" placeholder="Bill payment">
+              </div>
+            </div>
+            <div class="pay-box" id="payBox">
+              <div class="pay-head">
+                <span class="pay-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg></span>
+                <span class="pay-title"><b>Payment Link + QR</b><span>Link bhejo ya QR scan karwao</span></span>
+                <span class="pay-fixed"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Amount Fixed</span>
+              </div>
+              <div class="pay-main">
+                <div class="pay-qr" id="payQrPreview" aria-label="Payment QR preview"></div>
+                <div class="pay-detail">
+                  <div class="pay-amt-label">FIXED AMOUNT</div>
+                  <div class="pay-amt" id="payAmt">Rs. 0</div>
+                  <div class="pay-upi" id="payUpiText"></div>
+                  <div class="pay-status" id="payStatus" role="status"></div>
+                </div>
+              </div>
+              <div class="pay-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>
+                <input id="upiLinkText" type="text" readonly autocomplete="off" spellcheck="false" aria-label="UPI payment link" placeholder="UPI ID daalte hi payment link yahan banega">
+              </div>
+              <div class="pay-actions">
+                <button class="btn btn-primary pay-copy" id="copyUpiLinkBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyUpiLinkLabel">Link Copy Karo</span></button>
+                <a class="btn btn-ghost" id="openUpiLinkBtn" href="#" aria-label="UPI app me payment link kholo">UPI App Kholo</a>
+              </div>
+            </div>
+            <label style="margin-top:16px">Ya apna QR image upload karo</label>
+            <div class="qr-upload-row">
+              <img class="qr-thumb" id="qrThumb" alt="Upload kiya hua QR" hidden>
+              <button class="btn btn-ghost" id="qrUploadBtn" type="button">QR Image Upload Karo</button>
+              <button class="btn btn-danger" id="qrRemoveBtn" type="button" hidden>QR Image Hatao</button>
+              <input type="file" id="qrUploadFile" accept="image/*" hidden>
+            </div>
+            <p class="qr-note" id="qrModeNote">UPI ID save ho jayegi aur backup me bhi jayegi — agli baar yaad rahegi. QR image upload karoge to bill par wahi image lagegi, payment link phir bhi UPI ID se fixed amount ke saath banega.</p>
+          </div>
+        </div>
+        <p class="err" id="err5" role="alert"></p>
 
         <div class="nav">
           <button class="btn btn-ghost" type="button" data-back="4">← Dates Badlo</button>
@@ -2508,7 +2606,7 @@
     </div>
 
     <h3 id="qrSettingsTitle">Payment QR</h3>
-    <p class="hint">Bill banate waqt poochha jayega — <b>Aap QR lagana chahte hain bill me?</b> UPI ID doge to total amount ke saath QR khud banega; chaaho to apna QR image bhi upload kar sakte ho. Details yahan save rehti hain, Google Backup me bhi jaati hain.</p>
+    <p class="hint">Bill ke <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> UPI ID doge to bill total ke <b>fixed amount</b> ke saath QR aur payment link dono khud banenge, link copy karke party ko bhej sakte ho. Chaaho to apna QR image bhi upload kar sakte ho. Details yahan save rehti hain, Google Backup me bhi jaati hain.</p>
     <label>Har bill me QR pehle se laga rahe?</label>
     <div class="seg2" id="qrDefaultSeg" role="group" aria-label="Har bill me QR pehle se laga rahe ya nahi">
       <button type="button" data-qr-default="yes">Haan, laga rahe</button>
@@ -2646,8 +2744,8 @@
         <li><b>DIAMOND CUT quantity</b> — waisa hi, sirf quantity daalo (ya <b>Nahi bana</b> chuno). Uske baad puchega <b>“Koi aur item add karna hai?”</b> — Haan chuno to naam, rate aur quantity daalkar jitne chaaho extra item add kar sakte ho, <b>✕</b> se hata bhi sakte ho.</li>
         <li><b>Dates</b> — mahina chuno (Pichla / Ye / Agla Mahina), <b>From</b>, <b>To</b> aur <b>bill date</b> khud set ho jayegi. Chaaho to teeno tareekhein alag-alag badal bhi sakte ho.</li>
       </ol>
-      <p>Dates wale step par poochha jayega — <b>Aap QR lagana chahte hain bill me?</b> Haan karo to <b>UPI ID</b> daal do, bill ke total amount ke saath QR khud ban jayega; ya apna <b>QR image upload</b> kar do. QR preview, PDF, Word, Image aur share — sab me aayega, aur details save rahengi.</p>
-      <p>Phir <b>Bill Banao</b> dabao — bill ka preview bilkul asli Word file wale format me dikhega. Kuch galat lage to usi line par tap karke wapas jaakar badal do.</p>
+      <p>Phir <b>Bill Banao</b> dabao — bill ka preview bilkul asli Word file wale format me khul jayega. Kuch galat lage to summary wali line par tap karke wapas jaakar badal do.</p>
+      <p>Usi <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Haan karo to <b>UPI ID</b> daal do: bill total ke <b>fixed amount</b> ke saath QR aur payment link dono khud ban jayenge (scan/link par amount badla nahi jayega), link wahi se <b>copy</b> karke party ko bhej sakte ho. Ya apna <b>QR image upload</b> kar do. QR preview, PDF, Word, Image aur share — sab me aayega, aur UPI ID save + backup rahegi.</p>
       <div class="help-note">Kisi mahine koi fitting hui hi nahi? <b>Nahi bana</b> chuno ya quantity me <b>0</b> daal do — woh item bill par bilkul nahi aayega, baaki bill normal banega.</div>
     </section>
 
@@ -3630,20 +3728,36 @@
   /* QR-END */
 
   var qrModuleCache = {};
-  function upiQrText(st){
+  function isValidUpiId(v){
+    return /^[A-Za-z0-9][A-Za-z0-9._-]{1,}@[A-Za-z][A-Za-z0-9._-]{1,}$/.test(String(v || "").trim());
+  }
+  /* UPI payment link — amount bill total par FIXED (am=...), scan/link
+     khulne par party amount badal nahi sakti. Yahi string QR me bhi jaati
+     hai, isliye QR aur link hamesha ek hi fixed amount dikhate hain. */
+  function upiPaymentLink(st){
     st = st || state;
+    if(!isValidUpiId(st.qrUpiId)) return "";
     var amt = total(st).toFixed(2);
     var note = (st.qrNote || "").trim() || ("Bill No. " + st.billNo);
     return "upi://pay?pa=" + encodeURIComponent((st.qrUpiId || "").trim()) +
       "&pn=" + encodeURIComponent((st.qrPayee || st.shopName || "").trim()) +
       "&am=" + amt + "&cu=INR&tn=" + encodeURIComponent(note);
   }
+  function upiQrText(st){ return upiPaymentLink(st); }
+  /* QR on hai par UPI galat/khaali (aur upload image bhi nahi) to export roko */
+  function qrExportError(){
+    if(!state.qrEnabled || state.qrImage) return "";
+    if(isValidUpiId(state.qrUpiId)) return "";
+    return (state.qrUpiId || "").trim()
+      ? "UPI ID sahi nahi lag rahi — jaise 9910116412@paytm aisi honi chahiye. Theek karke phir download/share karo, ya QR “Nahi” kar do."
+      : "QR lagana hai to pehle UPI ID daal do (ya QR image upload karo) — warna QR “Nahi” karke download/share karo.";
+  }
   /* bill par lagne wala QR: upload image ho to wahi, warna UPI QR */
   function billQr(st){
     st = st || state;
     if(!st || !st.qrEnabled) return null;
     if(st.qrImage) return {kind:"image", image:st.qrImage};
-    if(!(st.qrUpiId || "").trim()) return null;
+    if(!isValidUpiId(st.qrUpiId)) return null;
     var text = upiQrText(st);
     if(!qrModuleCache[text]){
       if(Object.keys(qrModuleCache).length > 24) qrModuleCache = {};
@@ -3676,7 +3790,7 @@
       : qrSvg(qr);
     return "<div class='qr-block'><div class='qr-img'>" + img + "</div>" +
       "<div class='qr-text'><div class='qr-head'>Payment ke liye QR scan karo</div>" +
-      "<div>Amount: Rs. " + esc(fmt(t)) + "</div>" +
+      "<div>Fixed Amount: Rs. " + esc(fmt(t)) + "</div>" +
       (st.qrPayee ? "<div>" + esc(st.qrPayee) + "</div>" : "") +
       (st.qrUpiId ? "<div>UPI: " + esc(st.qrUpiId) + "</div>" : "") +
       "</div></div>";
@@ -3813,6 +3927,47 @@
       [{transform:"scale(.95)"},{transform:"scale(1.025)",offset:.55},{transform:"scale(1)"}],
       {duration:440, easing:"cubic-bezier(.34,1.3,.64,1)"});
   });
+  /* Payment link box (last step): QR preview + fixed amount + link.
+     UPI ID type karte hi link aur QR dono khud taaza ho jate hain. */
+  var payBoxKey = "";
+  function renderPaymentBox(){
+    var amtText = "Rs. " + fmt(total());
+    if($("qrFixedAmt")) $("qrFixedAmt").textContent = amtText;
+    if(!$("payBox")) return;
+    var link = upiPaymentLink(state);
+    var upi = (state.qrUpiId || "").trim();
+    var key = [state.qrEnabled, state.qrImage ? "img" : "", link, upi, amtText].join("|");
+    if(key === payBoxKey) return;
+    payBoxKey = key;
+    $("payAmt").textContent = amtText;
+    $("payUpiText").textContent = upi
+      ? ("UPI: " + upi + ((state.qrPayee || "").trim() ? " · " + state.qrPayee.trim() : ""))
+      : "UPI ID abhi nahi daali";
+    var status = $("payStatus");
+    if(link){
+      status.textContent = state.qrImage
+        ? "Link ready hai — amount fixed hai. Bill par upload wala QR lagega."
+        : "QR + link dono ready hain — amount fixed hai, badla nahi jayega.";
+      status.className = "pay-status ready";
+    }else if(upi){
+      status.textContent = "UPI ID sahi nahi lag rahi — jaise 9910116412@paytm. Theek karte hi link + QR ban jayega.";
+      status.className = "pay-status bad";
+    }else{
+      status.textContent = "UPI ID daalte hi payment link aur QR khud ban jayega.";
+      status.className = "pay-status";
+    }
+    var qr = billQr(state);
+    $("payQrPreview").innerHTML = qr
+      ? (qr.kind === "image" ? "<img src='" + qr.image + "' alt='Payment QR'>" : qrSvg(qr))
+      : "<span class='pay-qr-empty'>UPI ID daalo,<br>QR yahan<br>khud banega</span>";
+    var linkInput = $("upiLinkText");
+    if(linkInput.value !== link) linkInput.value = link;
+    $("copyUpiLinkBtn").disabled = !link;
+    var openBtn = $("openUpiLinkBtn");
+    openBtn.setAttribute("href", link || "#");
+    openBtn.classList.toggle("is-disabled", !link);
+    openBtn.setAttribute("aria-disabled", link ? "false" : "true");
+  }
   function updateWizard(){
     refreshAuto();
     /* step 1 */
@@ -3829,7 +3984,7 @@
         (state.vendorCode ? ((state.partyAddress ? "\n" : "") + "Vendor Code: " + state.vendorCode) : "");
       if(partyDetail.textContent !== pd) partyDetail.textContent = pd;
     }
-    /* QR ask (step 4): Haan/Nahi + fields + upload thumb */
+    /* QR ask (last step): Haan/Nahi + fields + payment link box */
     document.querySelectorAll("[data-qr-choice]").forEach(function(b){
       b.classList.toggle("active", (b.getAttribute("data-qr-choice") === "yes") === !!state.qrEnabled);
     });
@@ -3846,8 +4001,9 @@
     }
     if($("qrRemoveBtn")) $("qrRemoveBtn").hidden = !state.qrImage;
     if($("qrModeNote")) $("qrModeNote").textContent = state.qrImage
-      ? "Upload wala QR image bill par lagega. UPI ID bhi save rahegi — image hataoge to amount-wala UPI QR banega."
-      : "UPI ID doge to bill ke total amount ke saath QR banega. QR image upload karoge to wahi image bill par lagegi. Details save ho jayengi — agli baar yaad rahengi.";
+      ? "Upload wala QR image bill par lagega. Payment link phir bhi UPI ID se fixed amount ke saath banega — image hataoge to QR bhi UPI ID se khud banega."
+      : "UPI ID save ho jayegi aur backup me bhi jayegi — agli baar yaad rahegi. QR image upload karoge to bill par wahi image lagegi, payment link phir bhi UPI ID se fixed amount ke saath banega.";
+    renderPaymentBox();
     /* step 2 + 3 */
     [0,1].forEach(function(i){
       var off = state.items[i].included === false;
@@ -3929,9 +4085,11 @@
         (state.vendorCode ? "<br>Vendor Code " + esc(state.vendorCode) : "") +
         "</span><span class='sr-edit'>Badlo ✎</span></button>" +
       fixedRow(0, "RIMLESS") + fixedRow(1, "DIAMOND CUT") + extraRows +
-      "<button type='button' class='sum-row' data-goto='4'><span class='sr-l'>Payment QR<br><b>" +
+      "<button type='button' class='sum-row' data-qr-focus='1'><span class='sr-l'>Payment QR + Link<br><b>" +
         (state.qrEnabled
-          ? (state.qrImage ? "QR image lagega" : "UPI QR · " + esc(state.qrUpiId || ""))
+          ? (state.qrImage ? "QR image lagega · Fixed Rs. " + fmt(total())
+             : (isValidUpiId(state.qrUpiId) ? "Fixed Rs. " + fmt(total()) + " · " + esc(state.qrUpiId || "")
+                : "UPI ID daalna baaki hai"))
           : "Nahi lagega") +
         "</b></span><span class='sr-edit'>Badlo ✎</span></button>" +
       "<button type='button' class='sum-row' data-goto='4'><span class='sr-l'>Period" + (monthLabel ? " — <b>" + esc(monthLabel) + "</b>" : "") + "<br>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + " · Bill date " + esc(fmtDate(state.billDate)) + "</span><span class='sr-edit'>Badlo ✎</span></button>";
@@ -4013,12 +4171,7 @@
     if(n === 4){
       if(!state.fromDate || !state.toDate || !state.billDate) return "Teeno dates bhar do.";
       if(state.fromDate > state.toDate) return "“Kab se” wali date “kab tak” se pehle honi chahiye.";
-      if(state.qrEnabled && !state.qrImage){
-        var upi = (state.qrUpiId || "").trim();
-        if(!upi) return "QR lagana hai to UPI ID daal do ya QR image upload karo — warna upar “Nahi” chuno.";
-        if(upi.indexOf("@") < 1 || upi.indexOf("@") === upi.length - 1)
-          return "UPI ID sahi nahi lag rahi — jaise 9910116412@paytm aisi honi chahiye.";
-      }
+      /* Payment QR + link last step (Bill Ready) par poochha jata hai */
     }
     return "";
   }
@@ -4605,7 +4758,7 @@
   document.querySelectorAll("[data-qr-choice]").forEach(function(b){
     b.addEventListener("click", function(){
       state.qrEnabled = b.getAttribute("data-qr-choice") === "yes";
-      showError(4, "");
+      showError(5, "");
       saveSettings();
       updateWizard();
       /* auto-focus nahi: iPhone par keyboard khud khulne se page kudta hai */
@@ -4614,7 +4767,7 @@
   [["wQrUpi","qrUpiId"],["wQrPayee","qrPayee"],["wQrNote","qrNote"]].forEach(function(pair){
     $(pair[0]).addEventListener("input", function(){
       state[pair[1]] = $(pair[0]).value;
-      showError(4, "");
+      showError(5, "");
       qrChanged();
     });
   });
@@ -4654,7 +4807,7 @@
         ctx.drawImage(img, 0, 0, cv.width, cv.height);
         state.qrImage = cv.toDataURL("image/jpeg", 0.92);
         state.qrEnabled = true;
-        showError(4, "");
+        showError(5, "");
         qrChanged();
         updateWizard();
         toast("QR image lag gaya", "Bill par yahi QR aayega · save + backup ho gaya", "success");
@@ -4687,6 +4840,57 @@
   }
   $("qrRemoveBtn").addEventListener("click", removeQrImage);
   $("sbQrRemoveBtn").addEventListener("click", removeQrImage);
+
+  /* summary wali Payment QR line -> last step ke QR box tak scroll */
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-qr-focus]") : null;
+    if(!t) return;
+    var box = $("qrAsk");
+    if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  /* payment link copy — clipboard, na chale to select karke fallback */
+  var copyResetTimer = null;
+  $("copyUpiLinkBtn").addEventListener("click", function(){
+    var link = upiPaymentLink(state);
+    if(!link){
+      toast("Link abhi nahi bana", "Pehle sahi UPI ID daal do", "error");
+      return;
+    }
+    function copied(){
+      var btn = $("copyUpiLinkBtn");
+      btn.classList.add("copied");
+      $("copyUpiLinkLabel").textContent = "Copy Ho Gaya ✓";
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(function(){
+        btn.classList.remove("copied");
+        $("copyUpiLinkLabel").textContent = "Link Copy Karo";
+      }, 2200);
+      toast("Payment link copy ho gaya",
+            "Fixed amount Rs. " + fmt(total()) + " · party ko bhej do", "success");
+    }
+    function fallback(){
+      var input = $("upiLinkText");
+      input.focus();
+      input.select();
+      input.setSelectionRange(0, input.value.length);
+      var ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      if(ok) copied();
+      else toast("Copy nahi hua", "Link select kar diya hai — long-press karke copy kar lo", "error");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(copied, fallback);
+    }else fallback();
+  });
+  $("upiLinkText").addEventListener("click", function(){
+    if($("upiLinkText").value) $("upiLinkText").select();
+  });
+  $("openUpiLinkBtn").addEventListener("click", function(e){
+    if(!upiPaymentLink(state)){
+      e.preventDefault();
+      toast("Link abhi nahi bana", "Pehle sahi UPI ID daal do", "error");
+    }
+  });
 
   /* ---------- profiles UI: switch / add / edit / delete ---------- */
   var defaultBrandmarkHtml = "";
@@ -5212,7 +5416,7 @@
       qrBox = {x:LX, y:y, size:112, qr:qr};
       var tx = LX + 128, ty = y + 18;
       ops.push({text:"Payment ke liye QR scan karo", x:tx, y:ty, size:12, align:"left"}); ty += 20;
-      ops.push({text:"Amount: Rs. " + fmt(total()), x:tx, y:ty, size:12, align:"left"}); ty += 19;
+      ops.push({text:"Fixed Amount: Rs. " + fmt(total()), x:tx, y:ty, size:12, align:"left"}); ty += 19;
       if(state.qrPayee){
         wrapFn(state.qrPayee, 10, RX - tx).forEach(function(ln){
           ops.push({text:ln, x:tx, y:ty, size:10, align:"left"}); ty += 16; });
@@ -5625,7 +5829,7 @@
       if(qrImg){
         body += wQrPara();
         body += wPara("Payment ke liye QR scan karo", {sz:24, after:31});
-        body += wPara("Amount: Rs. " + fmt(total()), {sz:24, after:31});
+        body += wPara("Fixed Amount: Rs. " + fmt(total()), {sz:24, after:31});
         if(state.qrPayee) body += wPara(state.qrPayee, {after:31});
         if(state.qrUpiId) body += wPara("UPI: " + state.qrUpiId, {after:31});
       }
@@ -5805,11 +6009,21 @@
       {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
   }
 
-  $("pdfBtn").addEventListener("click", makePdf);
-  $("wordBtn").addEventListener("click", makeDocx);
-  $("pngBtn").addEventListener("click", function(){ makeImage("png"); });
-  $("jpgBtn").addEventListener("click", function(){ makeImage("jpg"); });
+  function guardQrExport(){
+    var msg = qrExportError();
+    if(!msg) return true;
+    showError(5, msg);
+    toast("UPI ID theek kar do", "QR + link fixed amount ke saath tabhi banega", "error");
+    var box = $("qrAsk");
+    if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
+    return false;
+  }
+  $("pdfBtn").addEventListener("click", function(){ if(guardQrExport()) makePdf(); });
+  $("wordBtn").addEventListener("click", function(){ if(guardQrExport()) makeDocx(); });
+  $("pngBtn").addEventListener("click", function(){ if(guardQrExport()) makeImage("png"); });
+  $("jpgBtn").addEventListener("click", function(){ if(guardQrExport()) makeImage("jpg"); });
   $("shareMainBtn").addEventListener("click", function(){
+    if(!guardQrExport()) return;
     try{
       var blob = buildPdfBlob(), filename = cleanFileName("pdf");
       /* share menu khulne se pehle hi bill save + backup ho jata hai */
