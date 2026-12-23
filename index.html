@@ -873,20 +873,10 @@
     box-shadow:inset 0 1px 0 #fff, 0 10px 24px rgba(31,58,104,.2);
     font-weight:750;font-size:15.5px;
   }
-  .google-btn[hidden],.g-actions[hidden]{display:none}
+  .google-btn[hidden],.g-actions[hidden],.g-disconnect[hidden]{display:none}
   .g-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
   .g-actions .btn{padding:13px 10px;font-size:14.5px;border-radius:18px}
   .g-disconnect{width:100%;margin-top:9px;padding:11px 14px;font-size:13.5px}
-  .g-setup{margin-top:15px;border-top:1px solid var(--hairline);padding-top:13px}
-  .g-setup summary{
-    cursor:pointer;font-size:13.5px;font-weight:750;color:var(--blue);
-    list-style:none;min-height:32px;display:flex;align-items:center;gap:7px;
-  }
-  .g-setup summary::-webkit-details-marker{display:none}
-  .g-setup summary::after{content:"▾";margin-left:auto;color:var(--muted)}
-  .g-setup[open] summary::after{content:"▴"}
-  .g-setup .field{margin:10px 0 0}
-  .g-setup input{font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .g-mini{
     display:flex;align-items:center;gap:10px;width:100%;text-align:left;
     padding:12px 15px;margin-bottom:12px;border-radius:18px;color:var(--ink);
@@ -1348,8 +1338,8 @@
       <div class="g-status" role="status" aria-live="polite">
         <span class="g-dot" id="googleDot" aria-hidden="true"></span>
         <div class="g-status-main">
-          <div class="g-status-title" id="googleStatusTitle">Google Backup setup baaki hai</div>
-          <div class="g-status-sub" id="googleStatusSub">Pehle neeche Client ID daalo. Tab tak bill isi device me save hote rahenge, koi rukawat nahi.</div>
+          <div class="g-status-title" id="googleStatusTitle">Google se sign in karo</div>
+          <div class="g-status-sub" id="googleStatusSub">Sign in hote hi pehla backup khud ho jayega, phir har naya bill automatic backup hoga.</div>
           <div class="g-last" id="googleLastBackup"></div>
         </div>
       </div>
@@ -1362,15 +1352,6 @@
         <button class="btn btn-ghost" id="googleRestoreBtn" type="button">Google se restore karo</button>
       </div>
       <button class="btn btn-ghost g-disconnect" id="googleDisconnectBtn" type="button" hidden>Google disconnect karo</button>
-      <details class="g-setup" id="googleSetup">
-        <summary>Setup — Google OAuth Client ID</summary>
-        <div class="field">
-          <label for="googleClientId">Client ID (ek baar daalna hai, isi device me save rahega)</label>
-          <input id="googleClientId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234567890-xxxx.apps.googleusercontent.com" aria-label="Google OAuth Client ID">
-          <p class="file-note">Client ID banana <b>Help → Google Backup</b> me step-by-step diya hai. Ye koi password/secret nahi hai. Dusre phone par bhi wahi Client ID daalkar usi Google account se sign in karna hoga.</p>
-          <button class="btn btn-ghost" id="googleHelpBtn" type="button" style="margin-top:8px;padding:11px 16px;font-size:14px">Help me setup dekho</button>
-        </div>
-      </details>
     </div>
 
     <h3>Backup File / Reset</h3>
@@ -1399,7 +1380,7 @@
     <div class="bills-listview" id="billsListView">
       <button class="g-mini" id="billsGoogleBar" type="button" aria-label="Google Backup settings kholo">
         <span class="g-dot" id="billsGoogleDot" aria-hidden="true"></span>
-        <span id="billsGoogleText">Google Backup: setup baaki hai — tap karke sign in karo, phir backup khud hoga.</span>
+        <span id="billsGoogleText">Google Backup: sign in karo, phir har bill khud backup hoga — tap karo.</span>
         <span class="g-mini-chev" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
       </button>
       <div class="bills-tools">
@@ -1485,24 +1466,16 @@
     </section>
 
     <section class="help-sec" id="helpGoogle">
-      <h3><span class="hs-ic teal" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.97A7 7 0 0 0 4.3 12 4 4 0 0 0 5 19.9"/><path d="M12 12v9M8.5 17.5 12 21l3.5-3.5"/></svg></span>Google Backup — automatic backup kaise on karein</h3>
-      <p>Ek baar setup kar do, phir <b>Google se sign in</b> hote hi aur <b>har naya bill bante hi</b> backup khud Google Drive me chala jayega — saved bills aur settings dono. Backup Drive ke sirf is app wale <b>hidden folder</b> me rehta hai; tool tumhari baaki Drive files dekh hi nahi sakta.</p>
-      <p><b>Pehle ek baar Client ID banana hai</b> (5 minute ka kaam, sirf ek baar):</p>
+      <h3><span class="hs-ic teal" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.97A7 7 0 0 0 4.3 12 4 4 0 0 0 5 19.9"/><path d="M12 12v9M8.5 17.5 12 21l3.5-3.5"/></svg></span>Google Backup — sirf sign in karo</h3>
+      <p>Koi setup nahi hai. <b>Google se sign in</b> karte hi pehla backup khud ho jayega, aur phir <b>har naya bill bante hi</b> backup automatic Google Drive me chala jayega — saved bills aur settings dono. Backup Drive ke sirf is app wale <b>hidden folder</b> me rehta hai; tool tumhari baaki Drive files dekh hi nahi sakta.</p>
       <ol class="help-steps">
-        <li>Computer ya phone ke browser me <b>console.cloud.google.com</b> kholo aur usi Google account se sign in karo jisme backup rakhna hai.</li>
-        <li>Upar <b>Select a project → New Project</b> dabao, naam <b>Glazing Centre Bill Maker</b> rakho aur <b>Create</b> karo. Phir wahi project chuno.</li>
-        <li>Menu me <b>APIs &amp; Services → Library</b> kholo, <b>Google Drive API</b> dhundho aur <b>Enable</b> dabao.</li>
-        <li><b>APIs &amp; Services → OAuth consent screen</b> kholo. <b>External</b> chuno, app ka naam <b>Glazing Centre Bill Maker</b>, apna email support aur developer contact me daalkar <b>Save</b> karte jao.</li>
-        <li>Scopes wale step par <b>Add or remove scopes</b> me <b>.../auth/drive.appdata</b> wala scope tick karke add kar do (email/profile pehle se hote hain).</li>
-        <li><b>Test users</b> me woh Gmail add kar do jinse sign in hoga — apna aur bhaiya ka. Jab tak app Testing me hai, sirf yehi account sign in kar payenge.</li>
-        <li><b>APIs &amp; Services → Credentials → Create Credentials → OAuth client ID</b> chuno. Application type <b>Web application</b> rakho.</li>
-        <li><b>Authorized JavaScript origins</b> me <b>Add URI</b> karke ye daalo: <b>https://amaa9n.github.io</b> — phir <b>Create</b> dabao. (Redirect URI khaali chhod do, uski zaroorat nahi.)</li>
-        <li>Jo <b>Client ID</b> mile (…apps.googleusercontent.com par khatam hota hai) use copy karo.</li>
-        <li>Is tool me <b>Advance Settings → Google Backup → Setup</b> kholkar woh Client ID paste kar do, phir <b>Google se sign in karo</b> dabao aur account chuno. Bas — pehla backup usi waqt khud ho jayega.</li>
+        <li>Upar <b>Advance Settings</b> kholo aur <b>Google Backup</b> wale hisse par jao.</li>
+        <li><b>Google se sign in karo</b> dabao, apna Google account chuno aur permission <b>Allow</b> kar do.</li>
+        <li>Bas — pehla backup usi waqt khud ho jayega. Uske baad kuch dabana nahi, har naya bill automatic backup hoga.</li>
       </ol>
       <div class="help-note"><b>Roz ka istemal:</b> sign in ke baad kuch karna nahi — naya bill bante hi backup khud hoga. <b>Last backup</b> ka time Advance Settings me dikhta hai. Chaaho to <b>Abhi backup karo</b> se turant backup, aur naye phone par <b>Google se restore karo</b> se saare bill wapas la sakte ho. Restore me bill <b>merge</b> hote hain, koi bill delete nahi hota.</div>
-      <div class="help-note"><b>Naye phone par:</b> wahi link kholo, Advance Settings me wahi <b>Client ID</b> daalo aur usi Google account se sign in kar do — bills khud aa jayenge. Backup ke liye internet chahiye; offline bill device me save rehta hai aur internet aate hi backup ho jata hai. Client ID koi password nahi hai, par apna Google password/OTP kisi ko mat do — sign in hamesha Google ki apni screen par hota hai. Ye setup GitHub wale link (<b>amaa9n.github.io</b>) ke liye hai, wahi link istemal karo.</div>
-      <button class="btn btn-ghost" id="helpOpenGoogle" type="button">Google Backup setup kholo</button>
+      <div class="help-note"><b>Naye phone par:</b> wahi link kholo aur usi Google account se sign in kar do — bills khud aa jayenge. Backup ke liye internet chahiye; offline bill device me save rehta hai aur internet aate hi backup ho jata hai. Apna Google password/OTP kisi ko mat do — sign in hamesha Google ki apni screen par hota hai.</div>
+      <button class="btn btn-ghost" id="helpOpenGoogle" type="button">Google Backup kholo</button>
     </section>
 
     <section class="help-sec">
@@ -2935,10 +2908,10 @@
      Google Backup — Google Identity Services + Drive appDataFolder
      Scope sirf drive.appdata hai: tool ko Drive ki baaki files
      dikhti hi nahi, backup app ke hidden folder me rehta hai.
-     Bina Client ID ke ye hissa bilkul chup rehta hai — baaki tool
-     pehle ki tarah offline bhi chalta hai.
+     Google sign-in app me hi fixed hai — user ko sirf sign in
+     karna hai, koi setup nahi. Baaki tool offline bhi chalta hai.
      ============================================================ */
-  var LS_GOOGLE_ID_KEY = "bill-maker-google-client-id-v1";
+  var GOOGLE_CLIENT_ID = "439133677950-erk6p6l62vt62db98eubpgah89e99lf9.apps.googleusercontent.com";
   var LS_GOOGLE_META_KEY = "bill-maker-google-backup-meta-v1";
   var GOOGLE_SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
   var GOOGLE_FILE_NAME = "glazing-centre-bill-maker-backup.json";
@@ -2968,12 +2941,6 @@
   var googleTokenClientFor = "";
   var googleTokenWaiter = null;
 
-  function googleClientId(){
-    try{ return String(localStorage.getItem(LS_GOOGLE_ID_KEY) || "").trim(); }catch(e){ return ""; }
-  }
-  function googleClientIdValid(id){
-    return /^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(String(id || "").trim());
-  }
   function saveGoogleMeta(){
     try{ localStorage.setItem(LS_GOOGLE_META_KEY, JSON.stringify(googleMeta)); }catch(e){}
   }
@@ -2988,15 +2955,8 @@
   }
 
   function renderGoogleUI(){
-    var id = googleClientId();
-    var valid = googleClientIdValid(id);
     var dot = $("googleDot"), title = $("googleStatusTitle"), sub = $("googleStatusSub");
     if(!dot) return;
-    var inp = $("googleClientId");
-    if(document.activeElement !== inp) inp.value = id;
-    /* setup khula rakho jab tak ID na ho; user ke khole hue setup ko render band na kare */
-    if(!valid) $("googleSetup").open = true;
-    else if(!$("googleSetup").dataset.touched) $("googleSetup").open = false;
     var last = googleMeta.lastBackupAt
       ? "Last backup: " + googleWhen(googleMeta.lastBackupAt) +
         (googleMeta.email ? " · " + googleMeta.email : "")
@@ -3004,15 +2964,7 @@
     $("googleLastBackup").textContent = last;
 
     var state = "", t = "", s = "", mini = "";
-    if(!id){
-      state = ""; t = "Google Backup setup baaki hai";
-      s = "Pehle neeche Client ID daalo (Help me step-by-step hai). Tab tak bill isi device me save hote rahenge, koi rukawat nahi.";
-      mini = "Google Backup: setup baaki hai — tap karke sign in karo, phir har bill khud backup hoga.";
-    } else if(!valid){
-      state = "warn"; t = "Client ID sahi nahi lag raha";
-      s = "Client ID …apps.googleusercontent.com par khatam hona chahiye. Google Cloud Console se pura copy karke dobara daalo.";
-      mini = "Google Backup: Client ID check karo — tap karke theek karo.";
-    } else if(googleBusy){
+    if(googleBusy){
       state = "busy"; t = "Google Backup ho raha hai…";
       s = "Saved bills aur settings Google Drive ke hidden folder me ja rahe hain. Ek pal ruko.";
       mini = "Google Backup ho raha hai…";
@@ -3037,9 +2989,10 @@
     title.textContent = t;
     sub.textContent = s;
     $("googleSignInBtn").hidden = googleConnected() || googleBusy;
-    $("googleSignInLabel").textContent = googleMeta.email && valid
+    $("googleSignInLabel").textContent = googleMeta.email
       ? "Google se dobara connect karo" : "Google se sign in karo";
-    $("googleActions").hidden = !valid;
+    /* sign in se pehle sirf sign-in button; backup/restore sign in ke baad */
+    $("googleActions").hidden = !googleConnected();
     $("googleBackupNowBtn").disabled = googleBusy;
     $("googleRestoreBtn").disabled = googleBusy;
     $("googleDisconnectBtn").hidden = !(googleConnected() || googleMeta.email);
@@ -3052,7 +3005,7 @@
     if(googleBusy) return "✓ Device me save ho gaya · Google backup ho raha hai…";
     if(googleConnected())
       return "✓ Device me save ho gaya · Google Drive me backup ho raha hai…";
-    if(googleClientIdValid(googleClientId()) && googleMeta.email)
+    if(googleMeta.email)
       return "✓ Device me save ho gaya · Google backup pending hai — Advance Settings se connect karo.";
     return "✓ Isi device me save ho gaya — upar Bills me kabhi bhi milega, offline bhi.";
   }
@@ -3065,7 +3018,7 @@
   function markLocalChanged(){
     if(googleSuppressQueue) return;
     googleMeta.localUpdatedAt = Date.now();
-    if(googleClientIdValid(googleClientId()) && (googleConnected() || googleMeta.email)){
+    if(googleConnected() || googleMeta.email){
       googleMeta.pending = true;
       saveGoogleMeta();
       queueGoogleBackup(3000);
@@ -3074,7 +3027,6 @@
     }
   }
   function queueGoogleBackup(delay){
-    if(!googleClientIdValid(googleClientId())) return;
     if(!googleConnected()){
       if(googleMeta.email){ googleMeta.pending = true; saveGoogleMeta(); renderGoogleUI(); }
       return;
@@ -3122,7 +3074,7 @@
   function requestGoogleToken(interactive){
     return loadGis().then(function(){
       return new Promise(function(resolve, reject){
-        var id = googleClientId();
+        var id = GOOGLE_CLIENT_ID;
         if(!googleTokenClient || googleTokenClientFor !== id){
           googleTokenClientFor = id;
           googleTokenClient = google.accounts.oauth2.initTokenClient({
@@ -3170,7 +3122,7 @@
     if(m.indexOf("access_denied") !== -1) return "Google permission nahi mili. Sign in karke Drive ke hidden folder wali permission Allow karo.";
     if(m.indexOf("gis-") === 0) return "Google sign-in load nahi hua — internet check karke dobara try karo.";
     if(m.indexOf("401") !== -1 || m.indexOf("403") !== -1)
-      return "Google ne mana kar diya — Client ID, authorized origin (https://amaa9n.github.io) aur Test users check karo (Help me diya hai).";
+      return "Google ne mana kar diya — sahi Google account chuno aur permission Allow karke dobara try karo.";
     if(!navigator.onLine) return "Internet nahi hai — internet aate hi backup ho jayega.";
     return "Google se baat nahi ho payi — internet check karke dobara try karo.";
   }
@@ -3430,13 +3382,6 @@
       });
   }
   function connectGoogle(){
-    if(!googleClientIdValid(googleClientId())){
-      $("googleSetup").open = true;
-      renderGoogleUI();
-      toast("Pehle Client ID daalo", "Help me step-by-step diya hai", "info");
-      $("googleClientId").focus();
-      return;
-    }
     googleError = "";
     googleBusy = true;
     renderGoogleUI();
@@ -3454,27 +3399,7 @@
         toast("Google connect nahi hua", googleError, "error");
       });
   }
-  function setGoogleClientId(id){
-    var clean = String(id || "").trim();
-    var old = googleClientId();
-    try{
-      if(clean) localStorage.setItem(LS_GOOGLE_ID_KEY, clean);
-      else localStorage.removeItem(LS_GOOGLE_ID_KEY);
-    }catch(e){}
-    if(clean !== old){
-      googleToken = ""; googleTokenExpiry = 0;
-      googleTokenClient = null; googleTokenClientFor = "";
-      googleError = "";
-    }
-    renderGoogleUI();
-  }
 
-  $("googleSetup").addEventListener("toggle", function(){
-    $("googleSetup").dataset.touched = "1";
-  });
-  $("googleClientId").addEventListener("input", function(){
-    setGoogleClientId($("googleClientId").value);
-  });
   $("googleSignInBtn").addEventListener("click", connectGoogle);
   $("googleBackupNowBtn").addEventListener("click", function(){
     if(!googleConnected()){ connectGoogle(); return; }
@@ -3510,14 +3435,6 @@
       if(el) el.scrollIntoView({block:"start", behavior:"auto"});
     }, 80);
   }
-  $("googleHelpBtn").addEventListener("click", function(){
-    closeDrawerFn();
-    openHelpFn(false);
-    setTimeout(function(){
-      var sec = $("helpGoogle");
-      if(sec) sec.scrollIntoView({block:"start", behavior:"auto"});
-    }, 80);
-  });
   $("billsGoogleBar").addEventListener("click", openGoogleSettings);
   var helpGoogleBtn = $("helpOpenGoogle");
   if(helpGoogleBtn) helpGoogleBtn.addEventListener("click", openGoogleSettings);
@@ -3530,7 +3447,7 @@
   /* ---------- backup / reset ---------- */
   $("exportBtn").addEventListener("click", function(){
     saveSettings();
-    var backup = {settings: persisted, savedBills: savedBills, googleClientId: googleClientId()};
+    var backup = {settings: persisted, savedBills: savedBills};
     var blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
     downloadBlob(blob, "bill-maker-backup.json");
     toast("Backup ready", "Settings + " + savedBills.length + " saved bill download ho gaye", "download");
@@ -3550,7 +3467,6 @@
         d.items = d.items.slice(0, 2);
         persisted = d;
         persistNow();
-        if(parsed && parsed.googleClientId) setGoogleClientId(String(parsed.googleClientId));
         if(parsed && Array.isArray(parsed.savedBills)){
           var seen = {};
           savedBills.forEach(function(r){ seen[billKey(r.bill)] = true; });
