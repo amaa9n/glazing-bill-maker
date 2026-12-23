@@ -1723,16 +1723,373 @@
       -webkit-backdrop-filter:none;backdrop-filter:none;
     }
   }
+  /* ============================================================
+     Bubble slider (Home/Bills/Help/Settings) — optimized
+     Selected = clear glass gola, tint bilkul nahi, bar ki height
+     ke bilkul barabar aur dono ends se flush (top:0, height:100%).
+     Slide asli spring-physics se (JS), ungli se drag bhi hota hai.
+     ============================================================ */
+  .bubble-menu{overflow:hidden;isolation:isolate;touch-action:pan-y}
+  .bubble-menu.dragging{cursor:grabbing}
+  .bubble-indicator{
+    top:0;height:100%;width:auto;aspect-ratio:1;border-radius:50%;
+    background:linear-gradient(180deg,var(--clear-1) 0%,var(--clear-2) 58%,var(--clear-1) 145%);
+    -webkit-backdrop-filter:blur(12px) saturate(210%) brightness(1.07);
+    backdrop-filter:blur(12px) saturate(210%) brightness(1.07);
+    box-shadow:var(--spec-clear),0 12px 28px rgba(var(--tint-rgb),.22);
+    will-change:transform;
+  }
+  .bubble-indicator::before{
+    left:17%;right:17%;top:7%;height:32%;
+    background:radial-gradient(100% 100% at 50% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%);
+    filter:blur(2.5px);
+  }
+  .bubble-indicator::after{
+    left:22%;right:22%;bottom:6%;height:24%;
+    background:radial-gradient(100% 100% at 50% 60%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%);
+    filter:blur(3px);
+  }
+  .bubble-item{transition:color .3s var(--ease)}
+  .bubble-item svg{transition:transform .5s cubic-bezier(.34,1.35,.64,1)}
+  .bubble-item .blabel{transition:opacity .28s var(--ease) .05s,transform .5s cubic-bezier(.34,1.35,.64,1) .03s}
+  .bubble-item:focus-visible{background:transparent;box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb),.45)}
+  .bubble-item.active .bills-count{transform:translate3d(0,-8px,0)}
+
+  /* ============================================================
+     Steps — proper numbered stepper
+     Number wale gole ek line se jude hain, bhari hui line spring
+     se aage badhti hai, current step clear glass me bada hokar
+     highlighted, complete step par number checkmark me badalta
+     hai. Kisi bhi step par tap karke wahan ja sakte ho.
+     ============================================================ */
+  .progress{
+    position:relative;display:flex;gap:0;overflow:visible;
+    padding:2px 0 0;margin:0 0 20px;background:transparent;border:0;
+    border-radius:0;box-shadow:none;
+  }
+  .pline-track{
+    position:absolute;left:10%;right:10%;top:20px;height:3px;border-radius:999px;
+    background:rgba(var(--tint-rgb),.20);
+    box-shadow:inset 0 1px 2px rgba(var(--tint-rgb),.18);
+    pointer-events:none;
+  }
+  .pline-fill{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,rgba(var(--accent-light-rgb),.92),rgba(var(--accent-rgb),.96));
+    box-shadow:0 2px 9px rgba(var(--accent-shadow-rgb),.42);
+    transition:width .68s cubic-bezier(.34,1.22,.64,1);
+    will-change:width;
+  }
+  .pstep{
+    position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:60px;
+    padding:0 2px;gap:6px;background:transparent;border:0;border-radius:18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    box-shadow:none;cursor:pointer;
+    transition:transform .42s cubic-bezier(.34,1.3,.64,1);
+  }
+  .pstep.active{background:transparent;box-shadow:none}
+  .pstep .dot{
+    position:relative;width:38px;height:38px;flex:none;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--muted);
+    background:linear-gradient(180deg,var(--clear-1),var(--clear-2));
+    -webkit-backdrop-filter:blur(10px) saturate(195%);backdrop-filter:blur(10px) saturate(195%);
+    border:1px solid var(--edge);
+    box-shadow:var(--spec-clear),0 6px 16px rgba(var(--tint-rgb),.15);
+    opacity:.82;
+    transition:transform .52s cubic-bezier(.34,1.38,.64,1),color .3s var(--ease),
+               background-color .3s var(--ease),box-shadow .38s var(--ease),opacity .3s var(--ease);
+    will-change:transform;
+  }
+  .pstep .pnum,.pstep .pcheck{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    transition:opacity .26s var(--ease),transform .48s cubic-bezier(.34,1.4,.64,1);
+  }
+  .pstep .pcheck{opacity:0;transform:scale(.35) rotate(-35deg);color:var(--accent)}
+  .pstep.done .dot{opacity:1;color:var(--accent)}
+  .pstep.done .pnum{opacity:0;transform:scale(.35) rotate(35deg)}
+  .pstep.done .pcheck{opacity:1;transform:scale(1) rotate(0deg)}
+  .pstep.active .dot{
+    opacity:1;transform:scale(1.17);color:var(--accent);
+    background:linear-gradient(180deg,var(--thumb),var(--clear-1));
+    box-shadow:var(--spec-clear),0 13px 28px rgba(var(--tint-rgb),.26),
+               inset 0 0 0 1px rgba(255,255,255,.55);
+  }
+  .pstep .plabel{
+    font-size:10.5px;font-weight:600;line-height:1.15;text-align:center;color:var(--muted);
+    transition:color .3s var(--ease),transform .45s cubic-bezier(.34,1.3,.64,1);
+  }
+  .pstep.done .plabel{color:var(--ink2);font-weight:650}
+  .pstep.active .plabel{color:var(--ink);font-weight:750;transform:scale(1.06)}
+  .pstep:active{transform:scale(.94)}
+  .pstep:focus-visible{outline:none}
+  .pstep:focus-visible .dot{box-shadow:var(--spec-clear),0 0 0 3px rgba(var(--accent-rgb),.4),0 10px 22px rgba(var(--tint-rgb),.22)}
+  @media (max-width:560px){
+    .progress{margin-bottom:14px}
+    .pline-track{top:18px}
+    .pstep{min-height:56px;gap:5px}
+    .pstep .dot{width:34px;height:34px;font-size:14px}
+    .pstep .plabel{font-size:10px}
+  }
+  @media (max-width:380px){
+    .pstep .plabel{display:block;font-size:9.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .pline-fill,.pstep,.pstep .dot,.pstep .pnum,.pstep .pcheck,.pstep .plabel,
+    .bubble-item,.bubble-item svg,.bubble-item .blabel{transition:none}
+  }
+
+  /* ---------- parties: bill banate waqt choose + Settings me manage ---------- */
+  .party-picker{margin-top:16px}
+  .party-row{display:flex;gap:8px;align-items:stretch}
+  .party-row select{flex:1 1 auto;min-width:0;font-weight:700;border-radius:16px}
+  .party-row .btn{flex:none;padding:10px 15px;font-size:14px;border-radius:16px;white-space:nowrap}
+  .party-detail{margin:8px 2px 0;font-size:13px;font-weight:600;line-height:1.5;color:var(--muted);white-space:pre-line}
+  .party-detail b{color:var(--ink2)}
+  .party-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .party-card{
+    border-radius:22px;padding:15px 16px;
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 46%),var(--glass-soft);
+    border:1px solid var(--edge);box-shadow:var(--spec-clear),0 10px 24px rgba(var(--tint-rgb),.12);
+    transition:transform .42s cubic-bezier(.34,1.3,.64,1),background-color .3s var(--ease),box-shadow .35s var(--ease);
+    animation:panelIn .42s cubic-bezier(.34,1.25,.64,1);
+  }
+  .party-card.selected{
+    background:linear-gradient(180deg,var(--thumb),var(--clear-1));
+    box-shadow:var(--spec-clear),0 14px 30px rgba(var(--tint-rgb),.2);
+  }
+  .party-card .pc-head{display:flex;align-items:flex-start;gap:10px}
+  .party-card .pc-name{flex:1;min-width:0;font-size:15.5px;font-weight:800;letter-spacing:-.015em;line-height:1.35;overflow-wrap:anywhere}
+  .party-card .pc-check{
+    width:24px;height:24px;border-radius:50%;flex:none;color:#fff;
+    display:flex;align-items:center;justify-content:center;background:var(--accent);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 12px rgba(var(--accent-shadow-rgb),.4);
+    opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .45s cubic-bezier(.34,1.4,.64,1);
+  }
+  .party-card.selected .pc-check{opacity:1;transform:scale(1)}
+  .party-card .pc-addr{margin-top:5px;font-size:13px;font-weight:600;line-height:1.55;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}
+  .party-card .pc-vendor{margin-top:6px;font-size:12.5px;font-weight:750;color:var(--muted);font-variant-numeric:tabular-nums}
+  .party-card .pc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .party-card .pc-actions .btn{flex:1 1 0;min-height:42px;padding:9px 10px;font-size:13.5px;border-radius:14px;white-space:nowrap}
+  .party-card .pc-actions .btn:first-child{flex:1 1 100%}
+  .party-form{
+    border-radius:24px;padding:17px;margin-bottom:6px;
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 40%),var(--glass);
+    border:1px solid var(--edge);box-shadow:var(--spec-clear),0 12px 28px rgba(var(--tint-rgb),.14);
+  }
+  .party-form h4{margin:0 0 13px;font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .party-form .pf-actions{display:flex;gap:8px;margin-top:4px}
+  .party-form .pf-actions .btn{flex:1;padding:13px 12px;font-size:14.5px;border-radius:16px}
+  .party-form .pf-actions .btn[hidden]{display:none}
+  @media (max-width:560px){
+    .party-picker{margin-top:11px}
+    .party-row select{min-height:46px;padding:9px 12px;font-size:14.5px}
+    .party-row .btn{padding:9px 12px;font-size:13.5px;min-height:46px}
+    /* phone par details chhupi — pura address Settings/summary me hai,
+       taaki chooser neeche wale action bar ke peeche na chhupe */
+    .party-detail{display:none}
+    body[data-step="1"] .progress{margin-bottom:10px}
+    body[data-step="1"] .q{font-size:27px;margin-bottom:4px}
+    body[data-step="1"] .qsub{margin-bottom:10px}
+    body[data-step="1"] .full-bill{margin-top:11px;padding:10px 13px}
+    body[data-step="1"] .big-input input{height:62px;min-height:62px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .party-card{animation:none;transition:none}
+    .party-card .pc-check{transition:none}
+  }
+
+  /* ---------- Payment QR: bill par + generation ke time poochho ---------- */
+  .sheet .qr-block{display:flex;gap:3.2cqw;align-items:center;margin-top:2.6cqw}
+  .sheet .qr-img{width:18.3cqw;height:18.3cqw;flex:none;background:#fff}
+  .sheet .qr-img svg,.sheet .qr-img img{width:100%;height:100%;display:block;object-fit:contain}
+  .sheet .qr-text{line-height:1.55;min-width:0;overflow-wrap:anywhere}
+  .sheet .qr-text .qr-head{font-size:1.961cqw}
+  .qr-ask{
+    scroll-margin-bottom:130px;
+    margin-top:18px;border-radius:24px;padding:17px;
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 42%),var(--glass-soft);
+    border:1px solid var(--edge);box-shadow:var(--spec-clear),0 12px 28px rgba(var(--tint-rgb),.13);
+  }
+  .qr-ask .extra-q{margin-bottom:12px}
+  .qr-fields{margin-top:14px;animation:panelIn .42s cubic-bezier(.34,1.25,.64,1)}
+  .qr-fields[hidden]{display:none}
+  .qr-upload-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .qr-upload-row .btn{padding:11px 15px;font-size:14px;border-radius:15px}
+  .qr-thumb{
+    width:58px;height:58px;border-radius:14px;object-fit:contain;background:#fff;flex:none;
+    border:1px solid var(--hairline);box-shadow:0 6px 16px rgba(var(--tint-rgb),.16);
+  }
+  .qr-thumb[hidden]{display:none}
+  .qr-note{font-size:13px;font-weight:600;line-height:1.55;color:var(--muted);margin:10px 2px 0}
+  @media (max-width:560px){
+    .qr-ask{margin-top:14px;padding:14px;border-radius:21px}
+  }
+  @media (prefers-reduced-motion:reduce){.qr-fields{animation:none}}
+
+  /* ---------- profiles: alag dukaan/business, sab alag-alag ---------- */
+  .profile-switch{display:flex;align-items:center;gap:8px;flex:none}
+  .profile-switch select{
+    width:auto;max-width:210px;min-height:46px;padding:9px 34px 9px 15px;
+    border-radius:999px;font-weight:750;font-size:14px;
+    background:linear-gradient(180deg,var(--clear-1),var(--clear-2));
+    -webkit-backdrop-filter:blur(14px) saturate(200%);backdrop-filter:blur(14px) saturate(200%);
+    border:1px solid var(--edge);box-shadow:var(--spec-clear),0 8px 20px rgba(var(--tint-rgb),.16);
+  }
+  .profile-switch .btn{min-height:46px;padding:9px 14px;font-size:13.5px;white-space:nowrap}
+  .brandmark img{width:100%;height:100%;object-fit:cover;display:block}
+  .sheet .shop-logo{width:13cqw;height:13cqw;object-fit:contain;display:block;margin:0 auto 1.2cqw}
+  .profile-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .profile-card{
+    border-radius:22px;padding:15px 16px;
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 46%),var(--glass-soft);
+    border:1px solid var(--edge);box-shadow:var(--spec-clear),0 10px 24px rgba(var(--tint-rgb),.12);
+    animation:panelIn .42s cubic-bezier(.34,1.25,.64,1);
+  }
+  .profile-card.selected{background:linear-gradient(180deg,var(--thumb),var(--clear-1))}
+  .profile-card .pc-head{display:flex;align-items:center;gap:11px}
+  .profile-card .pf-logo{
+    width:44px;height:44px;border-radius:14px;flex:none;object-fit:cover;background:#fff;
+    border:1px solid var(--hairline);box-shadow:0 6px 16px rgba(var(--tint-rgb),.16);
+  }
+  .profile-card .pf-main{flex:1;min-width:0}
+  .profile-card .pf-name{font-size:15.5px;font-weight:800;letter-spacing:-.015em;overflow-wrap:anywhere}
+  .profile-card .pf-sub{margin-top:2px;font-size:12.5px;font-weight:650;color:var(--muted);line-height:1.45}
+  .profile-card .pc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .profile-card .pc-actions .btn{flex:1 1 0;min-height:42px;padding:9px 10px;font-size:13.5px;border-radius:14px;white-space:nowrap}
+  .profile-card .pc-actions .btn:first-child{flex:1 1 100%}
+  @media (max-width:760px){
+    .topbar{flex-wrap:wrap}
+    .profile-switch{order:2;width:100%}
+    .profile-switch select{flex:1;max-width:none}
+    .bubble-menu{order:3}
+  }
+  @media (prefers-reduced-motion:reduce){.profile-card{animation:none}}
+
+  /* ============================================================
+     Bill Banao -> generated bill khud khulta hai
+     Button se morph hota hua ghost, bill spring se scale hokar
+     khulta hai, corners pill (72px) se fluid hote hue 28px par
+     settle hote hain. Download/Share buttons bill ke bilkul
+     neeche hain aur ek-ek karke spring se aate hain.
+     ============================================================ */
+  .a4{border-radius:28px}
+  .bills-detail .a4{border-radius:22px}
+  .bill-actions{display:none}
+  body[data-step="5"] .bill-actions{
+    display:block;max-width:720px;margin:14px auto 0;padding:16px;border-radius:30px;
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 46%),var(--glass);
+    -webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);
+    border:1px solid var(--edge);box-shadow:var(--spec),var(--shadow-sm);
+  }
+  .bill-actions .field{margin:14px 0 0}
+  .bill-actions .export-grid{margin-top:0}
+  .bill-actions .share-main{width:100%;margin-top:10px;padding:15px;font-size:15.5px;border-radius:22px}
+  .bill-actions .file-note{margin-bottom:0}
+  @media (max-width:1023px){
+    /* phone/tablet: Bill Banao dabate hi bill sabse upar khulta hai,
+       uske neeche download/share, summary uske bhi neeche */
+    body[data-step="5"] .preview-col{order:-1;margin-top:0}
+    body[data-step="5"] .wizard{margin-top:14px}
+  }
+  @media (min-width:1024px){
+    /* desktop: bill + uske neeche ke buttons ek screen me aa jayein */
+    body[data-step="5"] .preview-col .a4{width:min(720px,calc((100dvh - 400px)*.7727));min-width:340px}
+    body[data-step="5"] .bill-actions{width:min(720px,calc((100dvh - 400px)*.7727));min-width:340px}
+  }
+  @media (max-width:560px){
+    body[data-step="5"] .bill-actions{padding:14px;border-radius:26px;margin-top:12px}
+  }
+  .preview-col.revealing .a4{
+    animation:billOpen .82s cubic-bezier(.32,1.16,.36,1) both;
+    transform-origin:var(--bill-origin,50% 0%);
+    will-change:transform,opacity,border-radius;
+  }
+  @keyframes billOpen{
+    0%{opacity:0;transform:translate3d(0,38px,0) scale(.88);border-radius:76px}
+    52%{opacity:1}
+    76%{transform:translate3d(0,-3px,0) scale(1.012);border-radius:31px}
+    100%{opacity:1;transform:translate3d(0,0,0) scale(1);border-radius:28px}
+  }
+  .preview-col.revealing .preview-label{animation:billFadeDown .6s cubic-bezier(.32,1.16,.36,1) both}
+  @keyframes billFadeDown{
+    from{opacity:0;transform:translate3d(0,-12px,0) scale(.96)}
+    to{opacity:1;transform:none}
+  }
+  .preview-col.revealing .bill-actions{animation:billActionsUp .68s cubic-bezier(.32,1.16,.36,1) .16s both}
+  @keyframes billActionsUp{
+    from{opacity:0;transform:translate3d(0,26px,0) scale(.97);border-radius:44px}
+    to{opacity:1;transform:none;border-radius:30px}
+  }
+  .preview-col.revealing .bill-actions .btn{animation:billBtnSpring .62s cubic-bezier(.34,1.3,.64,1) both}
+  .preview-col.revealing .bill-actions .export-grid .btn:nth-child(1){animation-delay:.30s}
+  .preview-col.revealing .bill-actions .export-grid .btn:nth-child(2){animation-delay:.37s}
+  .preview-col.revealing .bill-actions .export-grid .btn:nth-child(3){animation-delay:.44s}
+  .preview-col.revealing .bill-actions .export-grid .btn:nth-child(4){animation-delay:.51s}
+  .preview-col.revealing .bill-actions .share-main{animation-delay:.58s}
+  @keyframes billBtnSpring{
+    0%{opacity:0;transform:translate3d(0,18px,0) scale(.93)}
+    70%{opacity:1;transform:translate3d(0,-2px,0) scale(1.015)}
+    100%{opacity:1;transform:none}
+  }
+  /* button se bill tak morph hone wala ghost pill */
+  .bill-morph-ghost{
+    position:fixed;z-index:180;pointer-events:none;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:750;font-size:16px;letter-spacing:-.01em;white-space:nowrap;
+    border-radius:999px;border:1px solid rgba(255,255,255,.4);
+    background:linear-gradient(180deg,rgba(var(--accent-light-rgb),.95),rgba(var(--accent-rgb),.95) 55%,rgba(var(--accent-deep-rgb),.97));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -12px 20px rgba(var(--accent-dark-rgb),.28),
+               0 22px 48px rgba(var(--accent-shadow-rgb),.42);
+    will-change:left,top,width,height,border-radius,opacity;
+  }
+  @media (prefers-reduced-motion:reduce){
+    .preview-col.revealing .a4,.preview-col.revealing .preview-label,
+    .preview-col.revealing .bill-actions,.preview-col.revealing .bill-actions .btn{animation:none}
+    .bill-morph-ghost{display:none}
+  }
   @media print{
     @page{size:letter;margin:0}
     body{background:#fff;padding:0}
     body::before{display:none}
-    .topbar,.wizard,.drawer,.drawer-bg,.toast,.modal-bg,.preview-label,.install-banner,.help-sheet,.help-bg,.bills-sheet,.bills-bg,.edge-blur,.status-strip{display:none !important}
+    .topbar,.wizard,.drawer,.drawer-bg,.toast,.modal-bg,.preview-label,.bill-actions,.bill-morph-ghost,.install-banner,.help-sheet,.help-bg,.bills-sheet,.bills-bg,.edge-blur,.status-strip{display:none !important}
     .wrap{padding:0;max-width:none}
     .layout{display:block}
     .preview-col{display:block !important;position:static;margin:0}
     .a4{width:8.5in;height:11in;max-width:none;aspect-ratio:auto;box-shadow:none;margin:0;border-radius:0}
   }
+  /* ===== iOS scroll indicator: smooth, flicker bilkul nahi =====
+     Native indicator backdrop repaint se flicker karta tha; use
+     chhupa kar apna naram pill indicator — scroll par aaye,
+     rukne par dheere fade out, bilkul iOS jaisa. */
+  html, body, .drawer-body, .bills-body, .help-body{
+    scrollbar-width:none;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar,
+  .drawer-body::-webkit-scrollbar, .bills-body::-webkit-scrollbar,
+  .help-body::-webkit-scrollbar{
+    width:0; height:0; display:none;
+  }
+  .scroll-thumb{
+    position:fixed; top:0; right:3px; width:4px; height:60px;
+    border-radius:999px; z-index:400; pointer-events:none;
+    background:rgba(60,60,67,.38);
+    opacity:0;
+    transform:translate3d(0,0,0);
+    will-change:transform, opacity;
+    transition:opacity .55s cubic-bezier(.32,.72,0,1);
+  }
+  .scroll-thumb.show{
+    opacity:1;
+    transition:opacity .18s cubic-bezier(.32,.72,0,1);
+  }
+  @media (prefers-color-scheme:dark){
+    .scroll-thumb{ background:rgba(235,235,245,.42); }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .scroll-thumb{ transition:opacity .2s linear; }
+  }
+
 </style>
 </head>
 <body data-step="1">
@@ -1758,10 +2115,10 @@
 
   <header class="topbar">
     <div class="brandline">
-      <div class="brandmark"><svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glazing Centre logo"><defs><linearGradient id="gclg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3da9ff"/><stop offset=".52" stop-color="#5856d6"/><stop offset="1" stop-color="#00aa9e"/></linearGradient><linearGradient id="gcsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".18"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect x="2" y="2" width="92" height="92" rx="27" fill="url(#gclg)"/><rect x="2" y="2" width="92" height="92" rx="27" fill="url(#gcsh)"/><rect x="3" y="3" width="90" height="90" rx="26" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><circle cx="39" cy="45" r="16.5" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".95" stroke-width="5.5"/><circle cx="58" cy="45" r="16.5" fill="#ffffff" fill-opacity=".04" stroke="#ffffff" stroke-opacity=".82" stroke-width="5.5"/><path d="M31 37l7-7M50 37l7-7" stroke="#ffffff" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/><path d="M74 17l2.2 5.8L82 25l-5.8 2.2L74 33l-2.2-5.8L66 25l5.8-2.2z" fill="#ffffff"/><text x="48" y="84" text-anchor="middle" font-family="-apple-system,'Segoe UI',Arial,sans-serif" font-size="17" font-weight="800" fill="#ffffff" letter-spacing="1">GC</text></svg></div>
+      <div class="brandmark" id="brandmark"><svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glazing Centre logo"><defs><linearGradient id="gclg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3da9ff"/><stop offset=".52" stop-color="#5856d6"/><stop offset="1" stop-color="#00aa9e"/></linearGradient><linearGradient id="gcsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".18"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect x="2" y="2" width="92" height="92" rx="27" fill="url(#gclg)"/><rect x="2" y="2" width="92" height="92" rx="27" fill="url(#gcsh)"/><rect x="3" y="3" width="90" height="90" rx="26" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><circle cx="39" cy="45" r="16.5" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".95" stroke-width="5.5"/><circle cx="58" cy="45" r="16.5" fill="#ffffff" fill-opacity=".04" stroke="#ffffff" stroke-opacity=".82" stroke-width="5.5"/><path d="M31 37l7-7M50 37l7-7" stroke="#ffffff" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/><path d="M74 17l2.2 5.8L82 25l-5.8 2.2L74 33l-2.2-5.8L66 25l5.8-2.2z" fill="#ffffff"/><text x="48" y="84" text-anchor="middle" font-family="-apple-system,'Segoe UI',Arial,sans-serif" font-size="17" font-weight="800" fill="#ffffff" letter-spacing="1">GC</text></svg></div>
       <div>
         <div class="eyebrow">Monthly Bill Maker</div>
-        <div class="b1">Glazing Centre</div>
+        <div class="b1" id="brandName">Glazing Centre</div>
       </div>
     </div>
     <nav class="bubble-menu" aria-label="Main menu">
@@ -1784,6 +2141,10 @@
         <span class="blabel">Settings</span>
       </button>
     </nav>
+    <div class="profile-switch">
+      <select id="profileSwitch" aria-label="Profile chuno"></select>
+      <button class="btn btn-ghost" id="addProfileBtn" type="button">+ Nayi Profile</button>
+    </div>
   </header>
 
   <!-- pehli baar: app ki tarah add karne ka glass banner -->
@@ -1828,6 +2189,14 @@
           <button class="stepper" type="button" data-bill-step="1" aria-label="Bill number ek zyada">+</button>
         </div>
         <div class="full-bill">Bill par aisa chhapega:<br><b id="fullBillNo"></b></div>
+        <div class="party-picker">
+          <label for="wParty">Kiske naam bill hai? (Party chuno)</label>
+          <div class="party-row">
+            <select id="wParty" aria-label="Party chuno"></select>
+            <button class="btn btn-ghost" id="addPartyBtn" type="button">+ Nayi Party</button>
+          </div>
+          <p class="party-detail" id="partyDetail"></p>
+        </div>
         <p class="err" id="err1" role="alert"></p>
         <div class="nav">
           <button class="btn btn-primary grow" type="button" data-next="2">Aage Badho →</button>
@@ -1939,10 +2308,41 @@
           <input id="wBillDate" type="date" aria-label="Bill ki date">
         </div>
         <div class="subject-preview">Bill par subject line:<br><b id="subjectPreview"></b></div>
+        <div class="qr-ask">
+          <p class="extra-q">Aap QR lagana chahte hain bill me?</p>
+          <div class="seg2 made-toggle" role="group" aria-label="Bill me QR lagana hai ya nahi" style="margin-bottom:0">
+            <button type="button" data-qr-choice="yes">Haan, QR lagao</button>
+            <button type="button" data-qr-choice="no">Nahi</button>
+          </div>
+          <div class="qr-fields" id="qrFields" hidden>
+            <div class="field">
+              <label for="wQrUpi">UPI ID (amount ke saath QR khud banega)</label>
+              <input id="wQrUpi" type="text" autocomplete="off" spellcheck="false" placeholder="Jaise: 9910116412@paytm">
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="wQrPayee">Payment kis naam par</label>
+                <input id="wQrPayee" type="text" autocomplete="off" placeholder="GLAZING CENTRE">
+              </div>
+              <div class="field">
+                <label for="wQrNote">Note (chaaho to)</label>
+                <input id="wQrNote" type="text" autocomplete="off" placeholder="Bill payment">
+              </div>
+            </div>
+            <label>Ya apna QR image upload karo</label>
+            <div class="qr-upload-row">
+              <img class="qr-thumb" id="qrThumb" alt="Upload kiya hua QR" hidden>
+              <button class="btn btn-ghost" id="qrUploadBtn" type="button">QR Image Upload Karo</button>
+              <button class="btn btn-danger" id="qrRemoveBtn" type="button" hidden>QR Image Hatao</button>
+              <input type="file" id="qrUploadFile" accept="image/*" hidden>
+            </div>
+            <p class="qr-note" id="qrModeNote">UPI ID doge to bill ke total amount ke saath QR banega. QR image upload karoge to wahi image bill par lagegi. Details save ho jayengi — agli baar yaad rahengi.</p>
+          </div>
+        </div>
         <p class="err" id="err4" role="alert"></p>
         <div class="nav">
           <button class="btn btn-ghost" type="button" data-back="3">← Peeche</button>
-          <button class="btn btn-primary grow" type="button" data-next="5">Bill Banao ✓</button>
+          <button class="btn btn-primary grow" id="billBanaoBtn" type="button" data-next="5">Bill Banao ✓</button>
         </div>
         <div class="summary-strip" data-summary></div>
       </section>
@@ -1955,7 +2355,7 @@
           </div>
           <h1 class="q" style="margin:0">Bill ready hai</h1>
         </div>
-        <p class="qsub" style="margin-bottom:0">Neeche bill ka preview hai — bilkul asli Word file wale format me. Kuch badalna ho to usi line par tap kar do.</p>
+        <p class="qsub" style="margin-bottom:0">Bill khul gaya hai — bilkul asli Word file wale format me. Bill ke neeche se download ya share kar do; kuch badalna ho to summary wali line par tap kar do.</p>
         <div class="saved-indicator" id="savedIndicator" role="status">
           <span class="si-dot" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
           <span id="savedIndicatorText">Bill isi device me save ho raha hai…</span>
@@ -1968,24 +2368,6 @@
         </div>
         <p class="words" id="finalWords"></p>
 
-        <div class="field" style="margin-top:18px">
-          <label for="wFileName">File ka naam (download isi naam se hogi)</label>
-          <div style="display:flex;gap:8px">
-            <input id="wFileName" type="text" autocomplete="off" spellcheck="false" style="flex:1" aria-label="File ka naam">
-            <button class="btn btn-ghost" id="fileAutoBtn" type="button" style="flex:none">Auto</button>
-          </div>
-          <p class="file-note">Save hogi: <code id="filePreview"></code></p>
-        </div>
-
-        <div class="export-grid">
-          <button class="btn btn-ghost" id="pdfBtn" type="button">PDF Download</button>
-          <button class="btn btn-teal" id="wordBtn" type="button">Word (.docx)</button>
-          <button class="btn btn-ghost" id="pngBtn" type="button">Image (PNG)</button>
-          <button class="btn btn-ghost" id="jpgBtn" type="button">Image (JPG)</button>
-        </div>
-        <button class="btn btn-ghost" id="shareMainBtn" type="button" style="width:100%;margin-top:10px;padding:15px;font-size:15.5px;border-radius:20px">Share Karo (PDF) — WhatsApp waghera</button>
-        <p class="file-note">Teeno format me arrangement bilkul asli Word file jaisa hi rahega. Bina login, seedha download — offline bhi chalega.</p>
-
         <div class="nav">
           <button class="btn btn-ghost" type="button" data-back="4">← Dates Badlo</button>
           <button class="btn btn-ghost grow" id="nextBillBtn" type="button">Agla Bill Banao →</button>
@@ -1997,6 +2379,25 @@
     <div class="preview-col" id="previewCol">
       <p class="preview-label"><span>Bill aisa dikhega (asli Word file jaisa)</span><span id="previewFile"></span></p>
       <div class="a4" id="a4"><div class="sheet" id="sheet"></div></div>
+      <!-- bill ke bilkul neeche: download + share (sirf bill ready hone par) -->
+      <div class="bill-actions" id="billActions" aria-label="Bill download aur share karo">
+        <div class="export-grid">
+          <button class="btn btn-ghost" id="pdfBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>PDF Download</button>
+          <button class="btn btn-teal" id="wordBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>Word (.docx)</button>
+          <button class="btn btn-ghost" id="pngBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>Image (PNG)</button>
+          <button class="btn btn-ghost" id="jpgBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M6.6 10.2 12 15.6l5.4-5.4"/><path d="M4.5 20h15"/></svg>Image (JPG)</button>
+        </div>
+        <button class="btn btn-primary share-main" id="shareMainBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.4 8.2 12 3.6l4.6 4.6"/><path d="M5 13.2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.8"/></svg>Share Karo (PDF) — WhatsApp waghera</button>
+        <div class="field">
+          <label for="wFileName">File ka naam (download isi naam se hogi)</label>
+          <div style="display:flex;gap:8px">
+            <input id="wFileName" type="text" autocomplete="off" spellcheck="false" style="flex:1" aria-label="File ka naam">
+            <button class="btn btn-ghost" id="fileAutoBtn" type="button" style="flex:none">Auto</button>
+          </div>
+          <p class="file-note">Save hogi: <code id="filePreview"></code></p>
+        </div>
+        <p class="file-note">Download ya share karte hi bill <b>save + backup</b> ho jayega. Teeno format me arrangement bilkul asli Word file jaisa hi rahega — bina login, offline bhi chalega.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -2013,6 +2414,30 @@
     <button class="drawer-close" id="closeDrawer" type="button" aria-label="Settings band karo">✕</button>
   </div>
   <div class="drawer-body">
+
+    <h3 id="profilesTitle">Profiles (Alag Dukaan / Business)</h3>
+    <p class="hint">Har profile ke <b>bills, parties, rates, QR details aur settings alag-alag</b> rehte hain. Upar se ya yahan se profile badlo — sab profiles isi device me save hote hain aur Google Backup me bhi jaate hain, restore par merge hote hain, kuch udta nahi.</p>
+    <div class="profile-list" id="profileList"></div>
+    <div class="party-form" id="profileForm">
+      <h4 id="profileFormTitle">Nayi Profile Banao</h4>
+      <div class="field"><label for="profileFormName">Dukaan / Business ka naam</label><input id="profileFormName" type="text" autocomplete="off" placeholder="Jaise: Sharma Opticals"></div>
+      <div class="field"><label for="profileFormAddress">Address</label><textarea id="profileFormAddress" rows="2" placeholder="Shop No., Gali, Sheher – PIN"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label for="profileFormCell">Phone / Cell No.</label><input id="profileFormCell" type="tel" autocomplete="off"></div>
+        <div class="field"><label for="profileFormPan">PAN No.</label><input id="profileFormPan" type="text" autocomplete="off"></div>
+      </div>
+      <label>Logo (chaaho to)</label>
+      <div class="qr-upload-row">
+        <img class="qr-thumb" id="profileLogoThumb" alt="Profile logo" hidden>
+        <button class="btn btn-ghost" id="profileLogoBtn" type="button">Logo Upload Karo</button>
+        <button class="btn btn-danger" id="profileLogoRemoveBtn" type="button" hidden>Logo Hatao</button>
+        <input type="file" id="profileLogoFile" accept="image/*" hidden>
+      </div>
+      <div class="pf-actions" style="margin-top:14px">
+        <button class="btn btn-primary" id="profileSaveBtn" type="button">Profile Save Karo</button>
+        <button class="btn btn-ghost" id="profileCancelBtn" type="button" hidden>Cancel</button>
+      </div>
+    </div>
 
     <h3>Theme</h3>
     <p class="hint">App ka rang chuno — tap karte hi theme badal jayegi aur choice save rahegi. Bill ka preview aur download hamesha <b>safed paper</b> jaisa hi rahega.</p>
@@ -2061,20 +2486,46 @@
       <div class="field"><label for="sbShopCell">Cell / Mobile No.</label><input id="sbShopCell" type="tel" autocomplete="off" data-setting="shopCell"></div>
       <div class="field"><label for="sbShopPan">PAN No.</label><input id="sbShopPan" type="text" autocomplete="off" data-setting="shopPan"></div>
     </div>
-    <div class="grid2">
-      <div class="field"><label for="sbForName">Neeche “For …” wala naam</label><input id="sbForName" type="text" autocomplete="off" data-setting="forName"></div>
-      <div class="field"><label for="sbVendorCode">Vendor Code</label><input id="sbVendorCode" type="text" autocomplete="off" data-setting="vendorCode"></div>
-    </div>
+    <div class="field"><label for="sbForName">Neeche “For …” wala naam</label><input id="sbForName" type="text" autocomplete="off" data-setting="forName"></div>
     <label>Vendor Code bill par dikhana hai?</label>
     <div class="seg2" data-toggle="showVendor">
       <button type="button" data-val="true">Dikhao</button>
       <button type="button" data-val="false">Chhupao</button>
     </div>
 
-    <h3>Kiske Naam Bill Hai (To)</h3>
-    <p class="hint">Company ka naam aur address. Address kabhi badle to yahin se badal do.</p>
-    <div class="field"><label for="sbPartyName">Company / Party ka naam</label><input id="sbPartyName" type="text" autocomplete="off" data-setting="partyName"></div>
-    <div class="field"><label for="sbPartyAddress">Address (har line alag)</label><textarea id="sbPartyAddress" rows="3" data-setting="partyAddress"></textarea></div>
+    <h3 id="partiesTitle">Parties (Kiske Naam Bill Hai)</h3>
+    <p class="hint">Har party ka naam, address aur vendor code yahan save rehta hai. Bill banate waqt pehle step par party chuno — bill par usi party ki details aayengi. Parties isi device me save hoti hain aur Google Backup me bhi jaati hain.</p>
+    <div class="party-list" id="partyList"></div>
+    <div class="party-form" id="partyForm">
+      <h4 id="partyFormTitle">Nayi Party Add Karo</h4>
+      <div class="field"><label for="partyFormName">Party / Company ka naam</label><input id="partyFormName" type="text" autocomplete="off" placeholder="Jaise: ABC India Private Limited"></div>
+      <div class="field"><label for="partyFormAddress">Address (har line alag)</label><textarea id="partyFormAddress" rows="3" placeholder="Plot / Gali, Area, Sheher – PIN"></textarea></div>
+      <div class="field"><label for="partyFormVendor">Vendor Code</label><input id="partyFormVendor" type="text" autocomplete="off" placeholder="Jaise: 0006816565"></div>
+      <div class="pf-actions">
+        <button class="btn btn-primary" id="partySaveBtn" type="button">Party Save Karo</button>
+        <button class="btn btn-ghost" id="partyCancelBtn" type="button" hidden>Cancel</button>
+      </div>
+    </div>
+
+    <h3 id="qrSettingsTitle">Payment QR</h3>
+    <p class="hint">Bill banate waqt poochha jayega — <b>Aap QR lagana chahte hain bill me?</b> UPI ID doge to total amount ke saath QR khud banega; chaaho to apna QR image bhi upload kar sakte ho. Details yahan save rehti hain, Google Backup me bhi jaati hain.</p>
+    <label>Har bill me QR pehle se laga rahe?</label>
+    <div class="seg2" id="qrDefaultSeg" role="group" aria-label="Har bill me QR pehle se laga rahe ya nahi">
+      <button type="button" data-qr-default="yes">Haan, laga rahe</button>
+      <button type="button" data-qr-default="no">Har baar poochho</button>
+    </div>
+    <div class="field"><label for="sbQrUpi">UPI ID</label><input id="sbQrUpi" type="text" autocomplete="off" spellcheck="false" placeholder="Jaise: 9910116412@paytm"></div>
+    <div class="grid2">
+      <div class="field"><label for="sbQrPayee">Payment kis naam par</label><input id="sbQrPayee" type="text" autocomplete="off" placeholder="GLAZING CENTRE"></div>
+      <div class="field"><label for="sbQrNote">Note (chaaho to)</label><input id="sbQrNote" type="text" autocomplete="off" placeholder="Bill payment"></div>
+    </div>
+    <label>Ya apna QR image upload karo</label>
+    <div class="qr-upload-row">
+      <img class="qr-thumb" id="sbQrThumb" alt="Upload kiya hua QR" hidden>
+      <button class="btn btn-ghost" id="sbQrUploadBtn" type="button">QR Image Upload Karo</button>
+      <button class="btn btn-danger" id="sbQrRemoveBtn" type="button" hidden>QR Image Hatao</button>
+      <input type="file" id="sbQrUploadFile" accept="image/*" hidden>
+    </div>
 
     <h3>Bill Format</h3>
     <p class="hint">Bill number ka pehla hissa aur subject line.</p>
@@ -2190,11 +2641,12 @@
     <section class="help-sec">
       <h3><span class="hs-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>Bill kaise banayein</h3>
       <ol class="help-steps">
-        <li><b>Bill number</b> — pichle bill se ek zyada number khud suggest hota hai. Sahi ho to bas <b>Aage Badho</b> dabao, alag chahiye to number badal do ya <b>+ / −</b> dabao.</li>
+        <li><b>Bill number</b> — pichle bill se ek zyada number khud suggest hota hai. Sahi ho to bas <b>Aage Badho</b> dabao, alag chahiye to number badal do ya <b>+ / −</b> dabao. Wahi neeche <b>Party</b> bhi chun sakte ho — nayi party <b>+ Nayi Party</b> se add hoti hai, aur Advance Settings me party edit/delete bhi hoti hai. Bill par chuni hui party ka naam, address aur vendor code aayega.</li>
         <li><b>RIMLESS quantity</b> — is mahine Rimless fitting kitni hui, sirf woh number daalo. Rate fixed hai, amount (quantity × rate) khud ban jayega. Rimless bana hi nahi to upar <b>Nahi bana</b> chuno — woh bill me aayega hi nahi.</li>
         <li><b>DIAMOND CUT quantity</b> — waisa hi, sirf quantity daalo (ya <b>Nahi bana</b> chuno). Uske baad puchega <b>“Koi aur item add karna hai?”</b> — Haan chuno to naam, rate aur quantity daalkar jitne chaaho extra item add kar sakte ho, <b>✕</b> se hata bhi sakte ho.</li>
         <li><b>Dates</b> — mahina chuno (Pichla / Ye / Agla Mahina), <b>From</b>, <b>To</b> aur <b>bill date</b> khud set ho jayegi. Chaaho to teeno tareekhein alag-alag badal bhi sakte ho.</li>
       </ol>
+      <p>Dates wale step par poochha jayega — <b>Aap QR lagana chahte hain bill me?</b> Haan karo to <b>UPI ID</b> daal do, bill ke total amount ke saath QR khud ban jayega; ya apna <b>QR image upload</b> kar do. QR preview, PDF, Word, Image aur share — sab me aayega, aur details save rahengi.</p>
       <p>Phir <b>Bill Banao</b> dabao — bill ka preview bilkul asli Word file wale format me dikhega. Kuch galat lage to usi line par tap karke wapas jaakar badal do.</p>
       <div class="help-note">Kisi mahine koi fitting hui hi nahi? <b>Nahi bana</b> chuno ya quantity me <b>0</b> daal do — woh item bill par bilkul nahi aayega, baaki bill normal banega.</div>
     </section>
@@ -2282,6 +2734,7 @@
   </div>
 </aside>
 
+<div class="scroll-thumb" id="scrollThumb" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
   <span class="island-icon" id="toastIcon" aria-hidden="true"></span>
   <span class="island-text"><span class="island-title" id="toastTitle"></span><span class="island-sub" id="toastSub"></span></span>
@@ -2304,11 +2757,16 @@
   "use strict";
   var LS_KEY = "bill-maker-glazing-centre-v2";
   var LS_BILLS_KEY = "bill-maker-saved-bills-v1";
+  var LS_PARTIES_KEY = "bill-maker-parties-v1";
+  var LS_QR_KEY = "bill-maker-payment-qr-v1";
+  var LS_PROFILES_KEY = "bill-maker-profiles-v1";
+  var DEFAULT_PARTY_ID = "party-carl-zeiss";
   var STEP_LABELS = ["Bill No.", "Rimless", "Diamond", "Dates", "Bill Ready"];
 
   function defaults(){
     return {
       shopName:"GLAZING CENTRE",
+      logo:"",
       shopAddress:"Shop No. 71, R. K. Ashram Marg, Panchkuian Road, New Delhi-110055",
       shopCell:"9910116412",
       shopPan:"AFSPF3412Q",
@@ -2319,6 +2777,7 @@
       toDate:"2026-11-30",
       subject:"OPTICAL LENS FITTING CHARGES FROM 01-11-2026 TO 30-11-2026",
       subjectAuto:true,
+      partyId:DEFAULT_PARTY_ID,
       partyName:"Carl Zeiss India (Banglore) Private Limited",
       partyAddress:"Plot No. 03, Jigani Link Road,\nBommasandra Industrial Area,\nBanglore \u2013 560 099",
       items:[
@@ -2330,6 +2789,11 @@
       vendorCode:"0006816565",
       showVendor:true,
       showWords:false,
+      qrEnabled:false,
+      qrUpiId:"",
+      qrPayee:"GLAZING CENTRE",
+      qrNote:"",
+      qrImage:"",
       fileName:"NOV-26 Bill No. 23",
       fileAuto:true
     };
@@ -2363,6 +2827,240 @@
     }
   }catch(e){ savedBills = []; }
 
+  /* ---------- parties: naam + address + vendor code ----------
+     Saved bills ki tarah isi device me save, Google backup/restore
+     me bhi shamil (merge id + updatedAt se, delete tombstone se).
+     Pehli baar default Carl Zeiss party khud ban jati hai — agar
+     pehle settings me party badli thi to wahi details seed hoti hain. */
+  var parties = [];
+  var partyTombstones = [];
+  var editingPartyId = null;
+  function cleanParty(p){
+    if(!p || typeof p !== "object" || !String(p.name || "").trim()) return null;
+    return {
+      id: String(p.id || ("party-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8))),
+      name: String(p.name).trim(),
+      address: String(p.address || ""),
+      vendorCode: String(p.vendorCode || ""),
+      updatedAt: p.updatedAt || 0
+    };
+  }
+  try{
+    var partyData = JSON.parse(localStorage.getItem(LS_PARTIES_KEY) || "null");
+    if(partyData && typeof partyData === "object"){
+      if(Array.isArray(partyData.parties))
+        parties = partyData.parties.map(cleanParty).filter(Boolean);
+      if(Array.isArray(partyData.tombstones))
+        partyTombstones = partyData.tombstones.filter(function(x){ return x && x.id; });
+    }
+  }catch(e){ parties = []; partyTombstones = []; }
+  if(!parties.length){
+    parties = [{
+      id: persisted.partyId || DEFAULT_PARTY_ID,
+      name: persisted.partyName || defaults().partyName,
+      address: persisted.partyAddress || defaults().partyAddress,
+      vendorCode: persisted.vendorCode || defaults().vendorCode,
+      updatedAt: Date.now()
+    }];
+    try{
+      localStorage.setItem(LS_PARTIES_KEY, JSON.stringify({parties:parties, tombstones:partyTombstones}));
+    }catch(e){}
+  }
+  function findParty(id){
+    for(var i = 0; i < parties.length; i++)
+      if(parties[i].id === id) return parties[i];
+    return null;
+  }
+  function persistParties(){
+    try{
+      localStorage.setItem(LS_PARTIES_KEY, JSON.stringify({parties:parties, tombstones:partyTombstones}));
+    }catch(e){}
+    if(typeof scheduleProfileSync === "function") scheduleProfileSync();
+    if(typeof markLocalChanged === "function") markLocalChanged();
+  }
+  /* chuni hui party ki details abhi wale bill par lagao */
+  function applyParty(p){
+    if(!p || !state) return;
+    state.partyId = p.id;
+    state.partyName = p.name;
+    state.partyAddress = p.address;
+    state.vendorCode = p.vendorCode;
+  }
+  /* draft ki party gayab ho (delete/restore) to pehli party lag jaye */
+  function syncDraftParty(){
+    if(!state || !parties.length) return;
+    var p = findParty(state.partyId);
+    if(!p) applyParty(parties[0]);
+  }
+
+  /* ---------- payment QR details: save + backup, agli baar yaad ----------
+     UPI ID se amount-wala QR banta hai, ya upload kiya QR image lagta hai.
+     Bill ke snapshot me bhi ye details jaati hain, isliye purana saved
+     bill dobara share karne par wahi QR aata hai. */
+  var qrSettings = {enabledDefault:false, upiId:"", payee:"GLAZING CENTRE", note:"", image:"", updatedAt:0};
+  try{
+    var savedQr = JSON.parse(localStorage.getItem(LS_QR_KEY) || "null");
+    if(savedQr && typeof savedQr === "object"){
+      for(var qk in qrSettings){ if(savedQr[qk] !== undefined) qrSettings[qk] = savedQr[qk]; }
+    }
+  }catch(e){}
+  var qrPersistTimer = null;
+  function persistQrSettings(){
+    qrSettings.updatedAt = Date.now();
+    /* typing par har akshar par bada save nahi — debounce, app tez rahe */
+    clearTimeout(qrPersistTimer);
+    qrPersistTimer = setTimeout(function(){
+      try{ localStorage.setItem(LS_QR_KEY, JSON.stringify(qrSettings)); }catch(e){}
+    }, 300);
+    if(typeof scheduleProfileSync === "function") scheduleProfileSync();
+    if(typeof markLocalChanged === "function") markLocalChanged();
+  }
+  /* draft par saved QR details lagao (naya bill banate waqt) */
+  function applyQrSettingsToDraft(){
+    if(!state) return;
+    state.qrEnabled = !!qrSettings.enabledDefault;
+    state.qrUpiId = qrSettings.upiId || "";
+    state.qrPayee = qrSettings.payee || state.shopName || "";
+    state.qrNote = qrSettings.note || "";
+    state.qrImage = qrSettings.image || "";
+  }
+  /* bill par QR badla to saved details bhi taaza — agli baar yaad rahe */
+  function saveQrFromDraft(){
+    if(!state) return;
+    qrSettings.upiId = state.qrUpiId || "";
+    qrSettings.payee = state.qrPayee || "";
+    qrSettings.note = state.qrNote || "";
+    qrSettings.image = state.qrImage || "";
+    persistQrSettings();
+  }
+
+  /* ============================================================
+     Profiles — har dukaan/business ka sab kuch alag
+     Active profile ka data globals (persisted/savedBills/parties/
+     qrSettings) me rehta hai; baaki profiles records me. Switch
+     par current stash hokar dusra load hota hai. Backup/restore
+     me saare profiles merge hote hain — bills/parties id se,
+     settings/QR naye wale se, delete tombstone se. Kuch udta nahi.
+     ============================================================ */
+  var profiles = [];
+  var activeProfileId = "";
+  var profileTombstones = [];
+  var editingProfileId = null;
+  var profileFormLogo = "";
+  var profileSyncTimer = null;
+  function profileRecordFromGlobals(id){
+    return {
+      id: id,
+      name: persisted.shopName || "Profile",
+      logo: persisted.logo || "",
+      updatedAt: Date.now(),
+      persisted: clone(persisted),
+      savedBills: clone(savedBills),
+      parties: clone(parties),
+      partyTombstones: clone(partyTombstones),
+      qrSettings: clone(qrSettings),
+      billTombstones: (typeof googleMeta !== "undefined" && googleMeta && googleMeta.tombstones)
+        ? clone(googleMeta.tombstones) : []
+    };
+  }
+  function cleanProfileRecord(r){
+    if(!r || typeof r !== "object" || !r.id) return null;
+    var d = defaults();
+    var p = (r.persisted && typeof r.persisted === "object") ? r.persisted : {};
+    for(var k in d){ if(p[k] !== undefined) d[k] = p[k]; }
+    if(!Array.isArray(d.items) || d.items.length < 2) d.items = defaults().items;
+    d.items = d.items.slice(0, 2);
+    if(!Array.isArray(d.extraItems)) d.extraItems = [];
+    return {
+      id: String(r.id),
+      name: String(r.name || d.shopName || "Profile"),
+      logo: String(r.logo || d.logo || ""),
+      updatedAt: r.updatedAt || 0,
+      persisted: d,
+      savedBills: Array.isArray(r.savedBills)
+        ? r.savedBills.filter(function(x){ return x && x.bill && Array.isArray(x.bill.items); }) : [],
+      parties: Array.isArray(r.parties) ? r.parties.map(cleanParty).filter(Boolean) : [],
+      partyTombstones: Array.isArray(r.partyTombstones)
+        ? r.partyTombstones.filter(function(x){ return x && x.id; }) : [],
+      qrSettings: (r.qrSettings && typeof r.qrSettings === "object")
+        ? {enabledDefault:!!r.qrSettings.enabledDefault, upiId:r.qrSettings.upiId || "",
+           payee:r.qrSettings.payee || "", note:r.qrSettings.note || "",
+           image:r.qrSettings.image || "", updatedAt:r.qrSettings.updatedAt || 0}
+        : {enabledDefault:false, upiId:"", payee:d.shopName, note:"", image:"", updatedAt:0},
+      billTombstones: Array.isArray(r.billTombstones)
+        ? r.billTombstones.filter(function(x){ return x && x.key; }) : []
+    };
+  }
+  function findProfile(id){
+    for(var i = 0; i < profiles.length; i++)
+      if(profiles[i].id === id) return profiles[i];
+    return null;
+  }
+  function stashActiveProfile(bump){
+    var rec = findProfile(activeProfileId);
+    if(!rec) return;
+    var fresh = profileRecordFromGlobals(activeProfileId);
+    fresh.updatedAt = bump ? Date.now() : (rec.updatedAt || fresh.updatedAt);
+    profiles[profiles.indexOf(rec)] = fresh;
+  }
+  function persistProfiles(){
+    try{
+      localStorage.setItem(LS_PROFILES_KEY, JSON.stringify({
+        activeId: activeProfileId, profiles: profiles, tombstones: profileTombstones
+      }));
+    }catch(e){}
+  }
+  /* har chhote badlaav par turant bada save nahi — debounce, app tez rahe */
+  function scheduleProfileSync(){
+    clearTimeout(profileSyncTimer);
+    profileSyncTimer = setTimeout(function(){
+      stashActiveProfile(true);
+      persistProfiles();
+    }, 350);
+  }
+  function writeLegacyKeys(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(persisted));
+      localStorage.setItem(LS_BILLS_KEY, JSON.stringify(savedBills));
+      localStorage.setItem(LS_PARTIES_KEY, JSON.stringify({parties:parties, tombstones:partyTombstones}));
+      localStorage.setItem(LS_QR_KEY, JSON.stringify(qrSettings));
+    }catch(e){}
+  }
+  function loadProfileIntoGlobals(rec){
+    persisted = clone(rec.persisted);
+    savedBills = clone(rec.savedBills);
+    parties = clone(rec.parties);
+    partyTombstones = clone(rec.partyTombstones);
+    qrSettings = clone(rec.qrSettings);
+    if(typeof googleMeta !== "undefined" && googleMeta)
+      googleMeta.tombstones = clone(rec.billTombstones || []);
+    if(!parties.length){
+      var d = defaults();
+      parties = [{id:DEFAULT_PARTY_ID, name:d.partyName, address:d.partyAddress,
+                  vendorCode:d.vendorCode, updatedAt:Date.now()}];
+    }
+    writeLegacyKeys();
+  }
+  /* pehli baar: current data hi pehli profile ban jata hai */
+  try{
+    var profileData = JSON.parse(localStorage.getItem(LS_PROFILES_KEY) || "null");
+    if(profileData && typeof profileData === "object"){
+      if(Array.isArray(profileData.profiles))
+        profiles = profileData.profiles.map(cleanProfileRecord).filter(Boolean);
+      if(Array.isArray(profileData.tombstones))
+        profileTombstones = profileData.tombstones.filter(function(x){ return x && x.id; });
+      activeProfileId = profileData.activeId || "";
+    }
+  }catch(e){ profiles = []; profileTombstones = []; }
+  if(!profiles.length){
+    activeProfileId = "profile-glazing-centre";
+    profiles = [profileRecordFromGlobals(activeProfileId)];
+    persistProfiles();
+  } else {
+    if(!findProfile(activeProfileId)) activeProfileId = profiles[0].id;
+    loadProfileIntoGlobals(findProfile(activeProfileId));
+  }
+
   var state = null;          /* draft bill */
   var lastBillDisplay = "";  /* pichla bill number (hint ke liye) */
   var exported = false;      /* is draft ka download hua ya nahi */
@@ -2372,6 +3070,8 @@
   var detailRecordId = null;
   var step = 1;
   var maxStepReached = 1;
+  var billSourceRect = null;  /* Bill Banao button ki jagah — bill wahi se morph hokar khulta hai */
+  var billRevealTimer = null;
   var userTapped = false;
   var booted = false;
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches);
@@ -2490,6 +3190,11 @@
     if(!Array.isArray(st.extraItems)) st.extraItems = [];
     st.extraItems = st.extraItems.filter(function(ex){ return ex && typeof ex === "object"; })
       .map(function(ex){ return {name:String(ex.name || ""), rate:ex.rate, qty:ex.qty}; });
+    if(st.qrEnabled === undefined) st.qrEnabled = false;
+    st.qrUpiId = st.qrUpiId || "";
+    st.qrPayee = st.qrPayee || st.shopName || "";
+    st.qrNote = st.qrNote || "";
+    st.qrImage = st.qrImage || "";
     return st;
   }
 
@@ -2534,6 +3239,8 @@
   /* ---------- draft banana: pichle bill se +1, agla mahina, quantity khaali ---------- */
   function makeDraft(){
     state = clone(persisted);
+    syncDraftParty();
+    applyQrSettingsToDraft();
     lastBillDisplay = persisted.billPrefix + persisted.billNo;
     state.billNo = bumpedBillNo(persisted.billNo);
     var base = persisted.fromDate ? new Date(persisted.fromDate + "T00:00:00") : new Date();
@@ -2557,6 +3264,7 @@
   function persistNow(){
     try{
       localStorage.setItem(LS_KEY, JSON.stringify(persisted));
+      scheduleProfileSync();
       markLocalChanged();
       var t = new Date();
       $("savedNote").textContent = "✓ Settings save ho gayi · " +
@@ -2566,8 +3274,9 @@
     }
   }
   function saveSettings(){
-    ["shopName","shopAddress","shopCell","shopPan","billPrefix","partyName","partyAddress",
-     "forName","vendorCode","showVendor","showWords","subject","subjectAuto"].forEach(function(f){
+    ["shopName","shopAddress","shopCell","shopPan","billPrefix","partyId","partyName","partyAddress",
+     "forName","vendorCode","showVendor","showWords","subject","subjectAuto",
+     "qrEnabled","qrUpiId","qrPayee","qrNote","qrImage"].forEach(function(f){
       persisted[f] = state[f];
     });
     persisted.items = state.items.map(function(it, i){
@@ -2588,6 +3297,40 @@
     saveCurrentBill(true);
   }
 
+  /* ---------- download/share = save + backup pakka ----------
+     Share sheet khulne / download shuru hone se PEHLE bill device me
+     save hota hai aur Google connected ho to backup turant queue
+     (3 second wala intezaar nahi) — share cancel ho jaye tab bhi
+     bill surakshit rehta hai. Toast me yahi confirm hota hai. */
+  function backupStatusText(){
+    if(typeof googleConnected === "function" && googleConnected())
+      return "Save ho gaya · Google backup ho raha hai";
+    if(typeof googleMeta !== "undefined" && googleMeta && googleMeta.email)
+      return "Save ho gaya · Google backup pending hai";
+    return "Save ho gaya · Bills me surakshit hai";
+  }
+  function flushBackupNow(){
+    if(typeof googleConnected === "function" && googleConnected()){
+      if(typeof queueGoogleBackup === "function") queueGoogleBackup(1);
+    } else if(typeof googleMeta !== "undefined" && googleMeta && googleMeta.email){
+      googleMeta.pending = true;
+      if(typeof saveGoogleMeta === "function") saveGoogleMeta();
+      if(typeof renderGoogleUI === "function") renderGoogleUI();
+    }
+  }
+  function ensureSavedAndBackup(){
+    finalize();
+    flushBackupNow();
+    return backupStatusText();
+  }
+  /* saved bill share karte waqt bhi wahi pakka save + backup */
+  function ensureRecordBackup(){
+    persistBills();
+    if(typeof markLocalChanged === "function") markLocalChanged();
+    flushBackupNow();
+    return backupStatusText();
+  }
+
   /* ---------- saved bills: auto-save, duplicate nahi ---------- */
   function billKey(b){
     return String((b.billPrefix || "") + (b.billNo || "")).trim().toUpperCase();
@@ -2595,6 +3338,7 @@
   function persistBills(){
     try{
       localStorage.setItem(LS_BILLS_KEY, JSON.stringify(savedBills));
+      scheduleProfileSync();
       markLocalChanged();
       return true;
     }catch(e){ return false; }
@@ -2689,6 +3433,255 @@
       " · " + d.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"});
   }
 
+  /* ============================================================
+     QR encoder — bina library, offline bhi
+     Byte mode, error-correction M, version 1-10 khud chunta hai.
+     UPI payment string (amount ke saath) isse QR banta hai.
+     ============================================================ */
+  /* QR-BEGIN */
+  var QR_GF_EXP = [], QR_GF_LOG = [];
+  (function(){
+    var x = 1;
+    for(var i = 0; i < 255; i++){
+      QR_GF_EXP[i] = x; QR_GF_LOG[x] = i;
+      x <<= 1;
+      if(x & 0x100) x ^= 0x11d;
+    }
+    for(var j = 255; j < 512; j++) QR_GF_EXP[j] = QR_GF_EXP[j - 255];
+  })();
+  function qrGfMul(a, b){
+    return (!a || !b) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+  }
+  function qrRsGenerator(deg){
+    var poly = [1];
+    for(var i = 0; i < deg; i++){
+      var next = new Array(poly.length + 1).fill(0);
+      for(var j = 0; j < poly.length; j++){
+        next[j] ^= qrGfMul(poly[j], QR_GF_EXP[i]);
+        next[j + 1] ^= poly[j];
+      }
+      poly = next;
+    }
+    return poly; /* coefficients low->high, aakhri 1 */
+  }
+  function qrRsEcc(data, deg){
+    /* generator high->low karke polynomial long division, remainder = ECC */
+    var gen = qrRsGenerator(deg).slice().reverse();
+    var result = data.concat(new Array(deg).fill(0));
+    for(var i = 0; i < data.length; i++){
+      var coeff = result[i];
+      if(!coeff) continue;
+      for(var j = 0; j < gen.length; j++)
+        result[i + j] ^= qrGfMul(gen[j], coeff);
+    }
+    return result.slice(data.length);
+  }
+  /* version: [totalCodewords, eccPerBlock, numBlocks, dataCodewords] (M) */
+  var QR_TABLE_M = [
+    null,
+    [26,10,1,16],[44,16,1,28],[70,26,1,44],[100,18,2,64],[134,24,2,86],
+    [172,16,4,108],[196,18,4,124],[242,22,4,154],[292,22,5,182],[346,26,5,216]
+  ];
+  var QR_ALIGN = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],
+                  [6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var QR_REMAINDER = [0,0,7,7,7,7,7,0,0,0,0];
+  function qrEncode(text){
+    var bytes = Array.prototype.slice.call(new TextEncoder().encode(String(text)));
+    var version = 0, dataCw = 0;
+    for(var v = 1; v <= 10; v++){
+      var dc = QR_TABLE_M[v][3];
+      var countBits = v <= 9 ? 8 : 16;
+      if(4 + countBits + bytes.length * 8 <= dc * 8){ version = v; dataCw = dc; break; }
+    }
+    if(!version) return null;
+    /* bitstream: mode 0100 + count + data + terminator + pad */
+    var bits = [];
+    function pushBits(val, len){
+      for(var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+    }
+    pushBits(4, 4);
+    pushBits(bytes.length, version <= 9 ? 8 : 16);
+    bytes.forEach(function(b){ pushBits(b, 8); });
+    var cap = dataCw * 8;
+    pushBits(0, Math.min(4, cap - bits.length));
+    while(bits.length % 8) bits.push(0);
+    var data = [];
+    for(var i = 0; i < bits.length; i += 8){
+      var byte = 0;
+      for(var j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      data.push(byte);
+    }
+    var pads = [0xec, 0x11], pi = 0;
+    while(data.length < dataCw) data.push(pads[pi++ % 2]);
+    /* blocks me baanto, har block ka ECC, phir interleave */
+    var total = QR_TABLE_M[version][0], eccLen = QR_TABLE_M[version][1],
+        numBlocks = QR_TABLE_M[version][2];
+    var shortTotal = Math.floor(total / numBlocks);
+    var numLong = total % numBlocks;
+    var blocks = [], pos = 0;
+    for(var b = 0; b < numBlocks; b++){
+      var blockTotal = shortTotal + (b >= numBlocks - numLong ? 1 : 0);
+      var blockDataLen = blockTotal - eccLen;
+      var blockData = data.slice(pos, pos + blockDataLen);
+      pos += blockDataLen;
+      blocks.push({data:blockData, ecc:qrRsEcc(blockData, eccLen)});
+    }
+    var finalBits = [];
+    function pushByte(byte){ for(var k = 7; k >= 0; k--) finalBits.push((byte >>> k) & 1); }
+    var maxData = Math.max.apply(null, blocks.map(function(x){ return x.data.length; }));
+    for(var c = 0; c < maxData; c++)
+      blocks.forEach(function(bl){ if(c < bl.data.length) pushByte(bl.data[c]); });
+    for(var e = 0; e < eccLen; e++)
+      blocks.forEach(function(bl){ pushByte(bl.ecc[e]); });
+    for(var r = 0; r < QR_REMAINDER[version]; r++) finalBits.push(0);
+    return qrMatrix(version, finalBits);
+  }
+  function qrMatrix(version, bits){
+    var size = version * 4 + 17;
+    var mod = [], fn = [];
+    for(var y = 0; y < size; y++){
+      mod.push(new Array(size).fill(false));
+      fn.push(new Array(size).fill(false));
+    }
+    function set(x, y, val){
+      if(x >= 0 && x < size && y >= 0 && y < size){ mod[y][x] = !!val; fn[y][x] = true; }
+    }
+    /* finder patterns + separators */
+    function finder(cx, cy){
+      for(var dy = -4; dy <= 4; dy++) for(var dx = -4; dx <= 4; dx++){
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, d !== 2 && d !== 4);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    /* timing */
+    for(var i = 0; i < size; i++){
+      if(!fn[6][i]) set(i, 6, i % 2 === 0);
+      if(!fn[i][6]) set(6, i, i % 2 === 0);
+    }
+    /* alignment patterns */
+    var centers = QR_ALIGN[version];
+    centers.forEach(function(cy){
+      centers.forEach(function(cx){
+        /* sirf finder wale kone chhodo — timing line par wala alignment bhi banta hai */
+        var first = centers[0], last = centers[centers.length - 1];
+        if((cx === first && cy === first) || (cx === first && cy === last) ||
+           (cx === last && cy === first)) return;
+        for(var dy = -2; dy <= 2; dy++) for(var dx = -2; dx <= 2; dx++)
+          set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      });
+    });
+    /* format info ki jagah reserve + dark module */
+    for(var f = 0; f < 9; f++){
+      if(!fn[8][f]) set(f, 8, false);
+      if(!fn[f][8]) set(8, f, false);
+    }
+    for(var g = 0; g < 8; g++){
+      set(size - 1 - g, 8, false);
+      set(8, size - 1 - g, false);
+    }
+    set(8, size - 8, true); /* dark module */
+    /* version info (7+) */
+    if(version >= 7){
+      var vinfo = version;
+      for(var vi = 0; vi < 12; vi++)
+        vinfo = (vinfo << 1) ^ (((vinfo >>> 11) & 1) ? 0x1f25 : 0);
+      var vbits = (version << 12) | (vinfo & 0xfff);
+      for(var vb = 0; vb < 18; vb++){
+        var bit = ((vbits >>> vb) & 1) === 1;
+        set(Math.floor(vb / 3), size - 11 + (vb % 3), bit);
+        set(size - 11 + (vb % 3), Math.floor(vb / 3), bit);
+      }
+    }
+    /* data zigzag, mask 0: (row+col) even par ulta */
+    var bitIdx = 0;
+    for(var right = size - 1; right >= 1; right -= 2){
+      if(right === 6) right = 5;
+      for(var vert = 0; vert < size; vert++){
+        for(var j = 0; j < 2; j++){
+          var x = right - j;
+          var upward = ((right + 1) & 2) === 0;
+          var yy = upward ? size - 1 - vert : vert;
+          if(!fn[yy][x]){
+            var bitVal = bitIdx < bits.length ? bits[bitIdx++] : 0;
+            if((yy + x) % 2 === 0) bitVal ^= 1;
+            mod[yy][x] = bitVal === 1;
+          }
+        }
+      }
+    }
+    /* format info: EC level M (00) + mask 0 */
+    var fdata = 0; /* 00 000 */
+    var frem = fdata;
+    for(var fi = 0; fi < 10; fi++)
+      frem = (frem << 1) ^ (((frem >>> 9) & 1) ? 0x537 : 0);
+    var fbits = ((fdata << 10) | (frem & 0x3ff)) ^ 0x5412;
+    function fbit(i){ return ((fbits >>> i) & 1) === 1; }
+    for(var a = 0; a <= 5; a++) mod[a][8] = fbit(a);
+    mod[7][8] = fbit(6);
+    mod[8][8] = fbit(7);
+    mod[8][7] = fbit(8);
+    for(var b2 = 9; b2 < 15; b2++) mod[8][14 - b2] = fbit(b2);
+    for(var c2 = 0; c2 < 8; c2++) mod[8][size - 1 - c2] = fbit(c2);
+    for(var d2 = 8; d2 < 15; d2++) mod[size - 15 + d2][8] = fbit(d2);
+    mod[size - 8][8] = true;
+    return {size:size, modules:mod};
+  }
+  /* QR-END */
+
+  var qrModuleCache = {};
+  function upiQrText(st){
+    st = st || state;
+    var amt = total(st).toFixed(2);
+    var note = (st.qrNote || "").trim() || ("Bill No. " + st.billNo);
+    return "upi://pay?pa=" + encodeURIComponent((st.qrUpiId || "").trim()) +
+      "&pn=" + encodeURIComponent((st.qrPayee || st.shopName || "").trim()) +
+      "&am=" + amt + "&cu=INR&tn=" + encodeURIComponent(note);
+  }
+  /* bill par lagne wala QR: upload image ho to wahi, warna UPI QR */
+  function billQr(st){
+    st = st || state;
+    if(!st || !st.qrEnabled) return null;
+    if(st.qrImage) return {kind:"image", image:st.qrImage};
+    if(!(st.qrUpiId || "").trim()) return null;
+    var text = upiQrText(st);
+    if(!qrModuleCache[text]){
+      if(Object.keys(qrModuleCache).length > 24) qrModuleCache = {};
+      qrModuleCache[text] = qrEncode(text);
+    }
+    var qr = qrModuleCache[text];
+    return qr ? {kind:"modules", size:qr.size, modules:qr.modules, text:text} : null;
+  }
+  function qrSvg(qr){
+    var d = "";
+    for(var y = 0; y < qr.size; y++){
+      var run = 0;
+      for(var x = 0; x <= qr.size; x++){
+        var dark = x < qr.size && qr.modules[y][x];
+        if(dark) run++;
+        else if(run){ d += "M" + (x - run) + " " + y + "h" + run + "v1h-" + run + "z"; run = 0; }
+      }
+    }
+    var vb = "-4 -4 " + (qr.size + 8) + " " + (qr.size + 8);
+    return "<svg viewBox='" + vb + "' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Payment QR'>" +
+      "<rect x='-4' y='-4' width='" + (qr.size + 8) + "' height='" + (qr.size + 8) + "' fill='#fff'/>" +
+      "<path d='" + d + "' fill='#000'/></svg>";
+  }
+
+  function qrBlockHtml(st, t){
+    var qr = billQr(st);
+    if(!qr) return "";
+    var img = qr.kind === "image"
+      ? "<img src='" + qr.image + "' alt='Payment QR'>"
+      : qrSvg(qr);
+    return "<div class='qr-block'><div class='qr-img'>" + img + "</div>" +
+      "<div class='qr-text'><div class='qr-head'>Payment ke liye QR scan karo</div>" +
+      "<div>Amount: Rs. " + esc(fmt(t)) + "</div>" +
+      (st.qrPayee ? "<div>" + esc(st.qrPayee) + "</div>" : "") +
+      (st.qrUpiId ? "<div>UPI: " + esc(st.qrUpiId) + "</div>" : "") +
+      "</div></div>";
+  }
+
   /* ---------- preview (exact original format) ---------- */
   function sheetHtml(st){
     st = st || state;
@@ -2706,6 +3699,7 @@
     var t = total(st);
 
     return "<div class='shop'>" +
+        (st.logo ? "<img class='shop-logo' src='" + st.logo + "' alt=''>" : "") +
         "<div class='name'>" + esc(st.shopName) + "</div>" +
         "<div class='addr'>ADDRESS - " + esc(st.shopAddress) + "</div>" +
         (st.shopCell ? "<div class='cell'>CELL No. " + esc(st.shopCell) + "</div>" : "") +
@@ -2727,6 +3721,7 @@
       "<tr class='empty'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
       "</tbody></table>" +
       (st.showWords ? "<div class='amt-words'>Amount in Words: Rupees " + esc(words(t)) + " Only</div>" : "") +
+      qrBlockHtml(st, t) +
       "<div class='for-line'>For " + esc(st.forName) + "</div>" +
       (st.showVendor && st.vendorCode ?
         "<div class='vendor-line'>Vendor Code " + esc(st.vendorCode) + "</div>" : "");
@@ -2825,6 +3820,34 @@
     $("prefixChip").textContent = state.billPrefix;
     syncInput($("wBillNo"), state.billNo);
     $("fullBillNo").textContent = state.billPrefix + state.billNo;
+    /* party picker: chuni hui party + uski details */
+    var partySel = $("wParty");
+    if(partySel && partySel.value !== (state.partyId || "")) partySel.value = state.partyId || "";
+    var partyDetail = $("partyDetail");
+    if(partyDetail){
+      var pd = (state.partyAddress || "") +
+        (state.vendorCode ? ((state.partyAddress ? "\n" : "") + "Vendor Code: " + state.vendorCode) : "");
+      if(partyDetail.textContent !== pd) partyDetail.textContent = pd;
+    }
+    /* QR ask (step 4): Haan/Nahi + fields + upload thumb */
+    document.querySelectorAll("[data-qr-choice]").forEach(function(b){
+      b.classList.toggle("active", (b.getAttribute("data-qr-choice") === "yes") === !!state.qrEnabled);
+    });
+    var qrFields = $("qrFields");
+    if(qrFields) qrFields.hidden = !state.qrEnabled;
+    syncInput($("wQrUpi"), state.qrUpiId || "");
+    syncInput($("wQrPayee"), state.qrPayee || "");
+    syncInput($("wQrNote"), state.qrNote || "");
+    var qrThumb = $("qrThumb");
+    if(qrThumb){
+      qrThumb.hidden = !state.qrImage;
+      if(state.qrImage && qrThumb.getAttribute("src") !== state.qrImage)
+        qrThumb.setAttribute("src", state.qrImage);
+    }
+    if($("qrRemoveBtn")) $("qrRemoveBtn").hidden = !state.qrImage;
+    if($("qrModeNote")) $("qrModeNote").textContent = state.qrImage
+      ? "Upload wala QR image bill par lagega. UPI ID bhi save rahegi — image hataoge to amount-wala UPI QR banega."
+      : "UPI ID doge to bill ke total amount ke saath QR banega. QR image upload karoge to wahi image bill par lagegi. Details save ho jayengi — agli baar yaad rahengi.";
     /* step 2 + 3 */
     [0,1].forEach(function(i){
       var off = state.items[i].included === false;
@@ -2902,7 +3925,15 @@
     }).join("");
     var finalHtml =
       "<button type='button' class='sum-row' data-goto='1'><span class='sr-l'>Bill Number<br><b>" + esc(state.billPrefix + state.billNo) + "</b></span><span class='sr-edit'>Badlo ✎</span></button>" +
+      "<button type='button' class='sum-row' data-goto='1'><span class='sr-l'>Party<br><b>" + esc(state.partyName || "") + "</b>" +
+        (state.vendorCode ? "<br>Vendor Code " + esc(state.vendorCode) : "") +
+        "</span><span class='sr-edit'>Badlo ✎</span></button>" +
       fixedRow(0, "RIMLESS") + fixedRow(1, "DIAMOND CUT") + extraRows +
+      "<button type='button' class='sum-row' data-goto='4'><span class='sr-l'>Payment QR<br><b>" +
+        (state.qrEnabled
+          ? (state.qrImage ? "QR image lagega" : "UPI QR · " + esc(state.qrUpiId || ""))
+          : "Nahi lagega") +
+        "</b></span><span class='sr-edit'>Badlo ✎</span></button>" +
       "<button type='button' class='sum-row' data-goto='4'><span class='sr-l'>Period" + (monthLabel ? " — <b>" + esc(monthLabel) + "</b>" : "") + "<br>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + " · Bill date " + esc(fmtDate(state.billDate)) + "</span><span class='sr-edit'>Badlo ✎</span></button>";
     if($("finalSummary")._html !== finalHtml){
       $("finalSummary")._html = finalHtml;
@@ -2923,18 +3954,30 @@
   }
 
   function renderProgress(){
-    var html = "";
-    STEP_LABELS.forEach(function(label, i){
+    var prog = $("progress");
+    /* steps ek hi baar bante hain — phir sirf class/line badalti hai,
+       isliye line aur gole fluid spring se hilte hain, dobara nahi bante */
+    if(!prog.querySelector(".pstep")){
+      var html = "<span class='pline-track' aria-hidden='true'><span class='pline-fill'></span></span>";
+      STEP_LABELS.forEach(function(label, i){
+        var n = i + 1;
+        html += "<button type='button' class='pstep' data-goto='" + n + "'" +
+          " aria-label='Step " + n + ": " + label + "'>" +
+          "<span class='dot'><span class='pnum'>" + n + "</span>" +
+          "<svg class='pcheck' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 6 9 17l-5-5'/></svg></span>" +
+          "<span class='plabel'>" + label + "</span></button>";
+      });
+      prog.innerHTML = html;
+    }
+    var fill = prog.querySelector(".pline-fill");
+    if(fill) fill.style.width = ((step - 1) / (STEP_LABELS.length - 1) * 100) + "%";
+    prog.querySelectorAll(".pstep").forEach(function(btn, i){
       var n = i + 1;
-      if(i > 0) html += "<div class='pline" + (n <= step ? " done" : "") + "'></div>";
-      var cls = n === step ? "active" : (n < step ? "done" : "");
-      var inner = n < step ? "✓" : String(n);
-      html += "<button type='button' class='pstep " + cls + "' data-goto='" + n + "'" +
-        (n > maxStepReached ? " disabled style='opacity:.55;cursor:default'" : "") +
-        " aria-label='Step " + n + ": " + label + "'><span class='dot'>" + inner + "</span>" +
-        "<span class='plabel'>" + label + "</span></button>";
+      btn.classList.toggle("active", n === step);
+      btn.classList.toggle("done", n < step);
+      if(n === step) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
     });
-    $("progress").innerHTML = html;
   }
 
   function showError(n, msg){
@@ -2970,6 +4013,12 @@
     if(n === 4){
       if(!state.fromDate || !state.toDate || !state.billDate) return "Teeno dates bhar do.";
       if(state.fromDate > state.toDate) return "“Kab se” wali date “kab tak” se pehle honi chahiye.";
+      if(state.qrEnabled && !state.qrImage){
+        var upi = (state.qrUpiId || "").trim();
+        if(!upi) return "QR lagana hai to UPI ID daal do ya QR image upload karo — warna upar “Nahi” chuno.";
+        if(upi.indexOf("@") < 1 || upi.indexOf("@") === upi.length - 1)
+          return "UPI ID sahi nahi lag rahi — jaise 9910116412@paytm aisi honi chahiye.";
+      }
     }
     return "";
   }
@@ -2982,6 +4031,7 @@
         showError(s, "");
       }
     }
+    var prevStep = step;
     document.body.setAttribute("data-dir", n >= step ? "next" : "back");
     step = n;
     maxStepReached = Math.max(maxStepReached, n);
@@ -3007,18 +4057,74 @@
         }
       });
     }
+    /* Bill Banao -> generated bill khud fluid animation se khulta hai */
+    if(n === 5 && prevStep !== 5 && booted) revealBill();
+  }
+
+  /* Bill Banao button se morph hokar bill khulta hai: ghost pill
+     button ki jagah se bill ki jagah tak phailta hai, corners
+     pill se 28px tak fluid hote hain, asli bill spring se settle
+     hota hai aur neeche ke download/share buttons ek-ek karke aate hain */
+  function revealBill(){
+    var col = $("previewCol"), a4 = $("a4");
+    if(!col || !a4) return;
+    var src = billSourceRect;
+    billSourceRect = null;
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    col.classList.remove("revealing");
+    void col.offsetWidth; /* animation dobara chalane ke liye reflow */
+    col.classList.add("revealing");
+    clearTimeout(billRevealTimer);
+    billRevealTimer = setTimeout(function(){ col.classList.remove("revealing"); }, 1250);
+    if(!src || !src.width || !a4.animate) return;
+    requestAnimationFrame(function(){
+      var dst = a4.getBoundingClientRect();
+      if(!dst.width) return;
+      var ox = ((src.left + src.width / 2) - dst.left) / dst.width * 100;
+      var oy = ((src.top + src.height / 2) - dst.top) / dst.height * 100;
+      ox = Math.max(-25, Math.min(125, ox));
+      oy = Math.max(-25, Math.min(125, oy));
+      col.style.setProperty("--bill-origin", ox.toFixed(1) + "% " + oy.toFixed(1) + "%");
+      var ghost = document.createElement("div");
+      ghost.className = "bill-morph-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.textContent = "Bill Banao ✓";
+      ghost.style.left = src.left + "px";
+      ghost.style.top = src.top + "px";
+      ghost.style.width = src.width + "px";
+      ghost.style.height = src.height + "px";
+      document.body.appendChild(ghost);
+      var anim = ghost.animate([
+        {left:src.left + "px", top:src.top + "px", width:src.width + "px",
+         height:src.height + "px", borderRadius:"999px", opacity:1, fontSize:"16px"},
+        {offset:.5, borderRadius:"68px", opacity:.9},
+        {left:dst.left + "px", top:dst.top + "px", width:dst.width + "px",
+         height:dst.height + "px", borderRadius:"28px", opacity:0, fontSize:"10px"}
+      ], {duration:780, easing:"cubic-bezier(.32,1.14,.36,1)", fill:"forwards"});
+      var done = function(){ if(ghost.parentNode) ghost.parentNode.removeChild(ghost); };
+      if(anim) anim.onfinish = done;
+      setTimeout(done, 950);
+    });
   }
 
   /* wizard events (delegation — summary chips dobara bante hain) */
   document.addEventListener("click", function(e){
     var next = e.target.closest("[data-next]");
-    if(next){ goStep(parseInt(next.getAttribute("data-next"), 10)); return; }
+    if(next){
+      var nextStep = parseInt(next.getAttribute("data-next"), 10);
+      if(nextStep === 5) billSourceRect = next.getBoundingClientRect();
+      goStep(nextStep);
+      return;
+    }
     var back = e.target.closest("[data-back]");
     if(back){ goStep(parseInt(back.getAttribute("data-back"), 10)); return; }
     var gotoBtn = e.target.closest("[data-goto]");
     if(gotoBtn && !gotoBtn.disabled){
       var target = parseInt(gotoBtn.getAttribute("data-goto"), 10);
-      if(target <= maxStepReached) goStep(target);
+      /* kisi bhi step par tap karo — aage ka step ho to beech wale
+         steps ki jaanch goStep khud karta hai, galti wahi rukti hai */
+      if(target === 5 && step !== 5) billSourceRect = gotoBtn.getBoundingClientRect();
+      goStep(target);
     }
   });
   document.addEventListener("keydown", function(e){
@@ -3029,11 +4135,13 @@
         e.preventDefault();
         var fields = Array.prototype.slice.call(document.querySelectorAll("[data-extra]"));
         var nxt = fields[fields.indexOf(e.target) + 1];
-        if(nxt) nxt.focus(); else goStep(step + 1);
+        if(nxt) nxt.focus();
+        else { if(step === 4 && $("billBanaoBtn")) billSourceRect = $("billBanaoBtn").getBoundingClientRect(); goStep(step + 1); }
         return;
       }
       if(tag === "INPUT" && e.target.type !== "date" && e.target.type !== "month"){
         e.preventDefault();
+        if(step === 4 && $("billBanaoBtn")) billSourceRect = $("billBanaoBtn").getBoundingClientRect();
         goStep(step + 1);
       }
     }
@@ -3331,7 +4439,541 @@
       });
     });
     renderSidebarItems();
+    renderPartyPicker();
+    renderPartyManager();
+    renderQrSettings();
+    renderProfileManager();
   }
+
+  /* ---------- parties UI: choose / add / edit / delete ---------- */
+  function renderPartyPicker(){
+    var sel = $("wParty");
+    if(!sel) return;
+    sel.innerHTML = parties.map(function(p){
+      return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>";
+    }).join("");
+    if(state) sel.value = state.partyId || "";
+  }
+  function renderPartyManager(){
+    var list = $("partyList");
+    if(!list) return;
+    list.innerHTML = parties.map(function(p){
+      var selected = state && state.partyId === p.id;
+      return "<div class='party-card" + (selected ? " selected" : "") + "'>" +
+        "<div class='pc-head'><div class='pc-name'>" + esc(p.name) + "</div>" +
+        "<span class='pc-check' aria-hidden='true'><svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg></span></div>" +
+        (p.address ? "<div class='pc-addr'>" + esc(p.address) + "</div>" : "") +
+        (p.vendorCode ? "<div class='pc-vendor'>Vendor Code: " + esc(p.vendorCode) + "</div>" : "") +
+        "<div class='pc-actions'>" +
+          "<button type='button' class='btn " + (selected ? "btn-primary" : "btn-ghost") + "' data-party-choose='" + esc(p.id) + "'>" +
+            (selected ? "✓ Chuni Hui Hai" : "Ye Party Chuno") + "</button>" +
+          "<button type='button' class='btn btn-ghost' data-party-edit='" + esc(p.id) + "'>Edit Karo</button>" +
+          "<button type='button' class='btn btn-danger' data-party-delete='" + esc(p.id) + "'>Delete</button>" +
+        "</div></div>";
+    }).join("");
+  }
+  function selectParty(id, quiet){
+    var p = findParty(id);
+    if(!p) return;
+    applyParty(p);
+    saveSettings();
+    renderPartyPicker();
+    renderPartyManager();
+    updateWizard();
+    if(!quiet) toast("Party chuni gayi", p.name, "success");
+  }
+  function resetPartyForm(){
+    editingPartyId = null;
+    $("partyFormTitle").textContent = "Nayi Party Add Karo";
+    $("partyFormName").value = "";
+    $("partyFormAddress").value = "";
+    $("partyFormVendor").value = "";
+    $("partySaveBtn").textContent = "Party Save Karo";
+    $("partyCancelBtn").hidden = true;
+  }
+  function openPartyManager(focusForm){
+    openDrawerFn();
+    setTimeout(function(){
+      var el = $("partiesTitle");
+      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
+      if(focusForm) setTimeout(function(){ $("partyFormName").focus(); }, 80);
+    }, 80);
+  }
+  $("wParty").addEventListener("change", function(){ selectParty($("wParty").value); });
+  $("addPartyBtn").addEventListener("click", function(){
+    resetPartyForm();
+    openPartyManager(true);
+  });
+  $("partyList").addEventListener("click", function(e){
+    var choose = e.target.closest("[data-party-choose]");
+    if(choose){ selectParty(choose.getAttribute("data-party-choose")); return; }
+    var edit = e.target.closest("[data-party-edit]");
+    if(edit){
+      var p = findParty(edit.getAttribute("data-party-edit"));
+      if(!p) return;
+      editingPartyId = p.id;
+      $("partyFormTitle").textContent = "Party Edit Karo";
+      $("partyFormName").value = p.name;
+      $("partyFormAddress").value = p.address;
+      $("partyFormVendor").value = p.vendorCode;
+      $("partySaveBtn").textContent = "Badlaav Save Karo";
+      $("partyCancelBtn").hidden = false;
+      $("partyForm").scrollIntoView({block:"center", behavior:"smooth"});
+      setTimeout(function(){ $("partyFormName").focus(); }, 250);
+      return;
+    }
+    var del = e.target.closest("[data-party-delete]");
+    if(del){
+      var dp = findParty(del.getAttribute("data-party-delete"));
+      if(!dp) return;
+      if(parties.length <= 1){
+        toast("Ek party rehni chahiye", "Pehle dusri party add karo, phir ye delete hogi", "error");
+        return;
+      }
+      openModal("Ye party delete kar dein?",
+        dp.name + " — ye party list se hat jayegi. Purane saved bills par uski details waisi hi rahengi. Google Backup on ho to wahan se bhi hat jayegi.",
+        "Haan, Delete Karo", function(){
+          var wasSelected = state && state.partyId === dp.id;
+          parties = parties.filter(function(x){ return x.id !== dp.id; });
+          partyTombstones = partyTombstones.filter(function(x){ return x.id !== dp.id; });
+          partyTombstones.push({id:dp.id, at:Date.now()});
+          partyTombstones = partyTombstones.slice(-80);
+          if(editingPartyId === dp.id) resetPartyForm();
+          persistParties();
+          if(wasSelected) selectParty(parties[0].id, true);
+          else { renderPartyPicker(); renderPartyManager(); updateWizard(); }
+          toast("Party delete ho gayi", dp.name, "delete");
+        });
+    }
+  });
+  $("partySaveBtn").addEventListener("click", function(){
+    var name = $("partyFormName").value.trim();
+    if(!name){
+      toast("Party ka naam daal do", "Naam ke bina party save nahi hogi", "error");
+      $("partyFormName").focus();
+      return;
+    }
+    var address = $("partyFormAddress").value.trim();
+    var vendor = $("partyFormVendor").value.trim();
+    if(editingPartyId){
+      var p = findParty(editingPartyId);
+      if(p){
+        p.name = name; p.address = address; p.vendorCode = vendor; p.updatedAt = Date.now();
+        persistParties();
+        if(state && state.partyId === p.id) applyParty(p);
+        saveSettings();
+        renderPartyPicker();
+        renderPartyManager();
+        updateWizard();
+        toast("Party update ho gayi", name, "success");
+      }
+    } else {
+      var np = {
+        id: "party-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        name: name, address: address, vendorCode: vendor, updatedAt: Date.now()
+      };
+      parties.push(np);
+      persistParties();
+      selectParty(np.id, true);
+      toast("Party add ho gayi", name + " · is bill ke liye chun li hai", "success");
+    }
+    resetPartyForm();
+  });
+  $("partyCancelBtn").addEventListener("click", resetPartyForm);
+
+  /* ---------- Payment QR UI ---------- */
+  function renderQrSettings(){
+    document.querySelectorAll("[data-qr-default]").forEach(function(b){
+      b.classList.toggle("active", (b.getAttribute("data-qr-default") === "yes") === !!qrSettings.enabledDefault);
+    });
+    syncInput($("sbQrUpi"), qrSettings.upiId || "");
+    syncInput($("sbQrPayee"), qrSettings.payee || "");
+    syncInput($("sbQrNote"), qrSettings.note || "");
+    var thumb = $("sbQrThumb");
+    if(thumb){
+      thumb.hidden = !qrSettings.image;
+      if(qrSettings.image && thumb.getAttribute("src") !== qrSettings.image)
+        thumb.setAttribute("src", qrSettings.image);
+    }
+    if($("sbQrRemoveBtn")) $("sbQrRemoveBtn").hidden = !qrSettings.image;
+  }
+  function qrChanged(){
+    saveQrFromDraft();
+    renderQrSettings();
+    scheduleUpdate();
+  }
+  document.querySelectorAll("[data-qr-choice]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.qrEnabled = b.getAttribute("data-qr-choice") === "yes";
+      showError(4, "");
+      saveSettings();
+      updateWizard();
+      /* auto-focus nahi: iPhone par keyboard khud khulne se page kudta hai */
+    });
+  });
+  [["wQrUpi","qrUpiId"],["wQrPayee","qrPayee"],["wQrNote","qrNote"]].forEach(function(pair){
+    $(pair[0]).addEventListener("input", function(){
+      state[pair[1]] = $(pair[0]).value;
+      showError(4, "");
+      qrChanged();
+    });
+  });
+  document.querySelectorAll("[data-qr-default]").forEach(function(b){
+    b.addEventListener("click", function(){
+      qrSettings.enabledDefault = b.getAttribute("data-qr-default") === "yes";
+      if(state) state.qrEnabled = qrSettings.enabledDefault;
+      persistQrSettings();
+      renderQrSettings();
+      updateWizard();
+      toast(qrSettings.enabledDefault ? "QR har bill me lagega" : "Har baar poochha jayega",
+            "Payment QR setting save ho gayi", "success");
+    });
+  });
+  [["sbQrUpi","upiId","qrUpiId"],["sbQrPayee","payee","qrPayee"],["sbQrNote","note","qrNote"]].forEach(function(t){
+    $(t[0]).addEventListener("input", function(){
+      qrSettings[t[1]] = $(t[0]).value;
+      if(state) state[t[2]] = $(t[0]).value;
+      persistQrSettings();
+      scheduleUpdate();
+    });
+  });
+  function handleQrUpload(file){
+    if(!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 640;
+        var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        state.qrImage = cv.toDataURL("image/jpeg", 0.92);
+        state.qrEnabled = true;
+        showError(4, "");
+        qrChanged();
+        updateWizard();
+        toast("QR image lag gaya", "Bill par yahi QR aayega · save + backup ho gaya", "success");
+      }catch(e){
+        toast("QR image nahi lagi", "Doosri image try karo", "error");
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast("QR image nahi lagi", "Sahi image file chuno", "error");
+    };
+    img.src = url;
+  }
+  $("qrUploadBtn").addEventListener("click", function(){ $("qrUploadFile").click(); });
+  $("sbQrUploadBtn").addEventListener("click", function(){ $("sbQrUploadFile").click(); });
+  $("qrUploadFile").addEventListener("change", function(){
+    handleQrUpload($("qrUploadFile").files[0]);
+    $("qrUploadFile").value = "";
+  });
+  $("sbQrUploadFile").addEventListener("change", function(){
+    handleQrUpload($("sbQrUploadFile").files[0]);
+    $("sbQrUploadFile").value = "";
+  });
+  function removeQrImage(){
+    state.qrImage = "";
+    qrChanged();
+    updateWizard();
+    toast("QR image hat gaya", state.qrUpiId ? "Ab amount-wala UPI QR banega" : "UPI ID doge to QR banega", "info");
+  }
+  $("qrRemoveBtn").addEventListener("click", removeQrImage);
+  $("sbQrRemoveBtn").addEventListener("click", removeQrImage);
+
+  /* ---------- profiles UI: switch / add / edit / delete ---------- */
+  var defaultBrandmarkHtml = "";
+  function renderBrand(){
+    var bm = $("brandmark");
+    if(bm){
+      if(!defaultBrandmarkHtml) defaultBrandmarkHtml = bm.innerHTML;
+      var logo = (state && state.logo) || persisted.logo || "";
+      bm.innerHTML = logo
+        ? "<img src='" + logo + "' alt='" + esc(persisted.shopName || "Logo") + " logo'>"
+        : defaultBrandmarkHtml;
+    }
+    if($("brandName")) $("brandName").textContent = persisted.shopName || "Bill Maker";
+  }
+  function renderProfileSwitcher(){
+    var sel = $("profileSwitch");
+    if(!sel) return;
+    sel.innerHTML = profiles.map(function(p){
+      return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>";
+    }).join("");
+    sel.value = activeProfileId;
+  }
+  function renderProfileManager(){
+    var list = $("profileList");
+    if(!list) return;
+    stashActiveProfile(false);
+    list.innerHTML = profiles.map(function(p){
+      var selected = p.id === activeProfileId;
+      return "<div class='profile-card" + (selected ? " selected" : "") + "'>" +
+        "<div class='pc-head'>" +
+        (p.logo ? "<img class='pf-logo' src='" + p.logo + "' alt=''>" : "") +
+        "<div class='pf-main'><div class='pf-name'>" + esc(p.name) + "</div>" +
+        "<div class='pf-sub'>" + p.savedBills.length + " bill · " + p.parties.length + " party" +
+          (p.persisted.shopCell ? " · " + esc(p.persisted.shopCell) : "") + "</div></div>" +
+        "<span class='pc-check' aria-hidden='true' style='" + (selected ? "opacity:1;transform:scale(1)" : "") + "'>" +
+          "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg></span></div>" +
+        "<div class='pc-actions'>" +
+          "<button type='button' class='btn " + (selected ? "btn-primary" : "btn-ghost") + "' data-profile-switch='" + esc(p.id) + "'>" +
+            (selected ? "✓ Ye Profile Chal Rahi Hai" : "Is Profile Par Jao") + "</button>" +
+          "<button type='button' class='btn btn-ghost' data-profile-edit='" + esc(p.id) + "'>Edit Karo</button>" +
+          "<button type='button' class='btn btn-danger' data-profile-delete='" + esc(p.id) + "'>Delete</button>" +
+        "</div></div>";
+    }).join("");
+    renderProfileSwitcher();
+    renderBrand();
+  }
+  function switchProfile(id){
+    if(id === activeProfileId){ renderProfileSwitcher(); return; }
+    var rec = findProfile(id);
+    if(!rec) return;
+    var doSwitch = function(){
+      stashActiveProfile(true);
+      activeProfileId = id;
+      loadProfileIntoGlobals(rec);
+      persistProfiles();
+      if(typeof markLocalChanged === "function") markLocalChanged();
+      editingPartyId = null;
+      resetPartyForm();
+      makeDraft();
+      fillSidebar();
+      renderProfileManager();
+      maxStepReached = 1;
+      goStep(1);
+      toast("Profile badal gayi", rec.name + " · iske bills/parties alag hain", "success");
+    };
+    /* step 5 par bill save ho chuka hota hai — wahan warning nahi */
+    var dirty = step > 1 && step < 5 && state && state.items.some(function(it){ return it.qty !== "" && it.qty != null; });
+    if(dirty){
+      openModal("Profile badal dein?",
+        "Abhi wala aadha bana bill is profile me save nahi hua hai — profile badalne par woh draft hat jayega. Saved bills aur parties bilkul surakshit rahenge.",
+        "Haan, Profile Badlo", doSwitch);
+      renderProfileSwitcher();
+      return;
+    }
+    doSwitch();
+  }
+  function resetProfileForm(){
+    editingProfileId = null;
+    profileFormLogo = "";
+    $("profileFormTitle").textContent = "Nayi Profile Banao";
+    $("profileFormName").value = "";
+    $("profileFormAddress").value = "";
+    $("profileFormCell").value = "";
+    $("profileFormPan").value = "";
+    $("profileLogoThumb").hidden = true;
+    $("profileLogoRemoveBtn").hidden = true;
+    $("profileSaveBtn").textContent = "Profile Save Karo";
+    $("profileCancelBtn").hidden = true;
+  }
+  function openProfileManager(focusForm){
+    openDrawerFn();
+    setTimeout(function(){
+      var el = $("profilesTitle");
+      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
+      if(focusForm) setTimeout(function(){ $("profileFormName").focus(); }, 80);
+    }, 80);
+  }
+  $("profileSwitch").addEventListener("change", function(){
+    switchProfile($("profileSwitch").value);
+  });
+  $("addProfileBtn").addEventListener("click", function(){
+    resetProfileForm();
+    openProfileManager(true);
+  });
+  $("profileList").addEventListener("click", function(e){
+    var sw = e.target.closest("[data-profile-switch]");
+    if(sw){ switchProfile(sw.getAttribute("data-profile-switch")); return; }
+    var edit = e.target.closest("[data-profile-edit]");
+    if(edit){
+      stashActiveProfile(false);
+      var p = findProfile(edit.getAttribute("data-profile-edit"));
+      if(!p) return;
+      editingProfileId = p.id;
+      profileFormLogo = p.logo || "";
+      $("profileFormTitle").textContent = "Profile Edit Karo";
+      $("profileFormName").value = p.persisted.shopName || p.name;
+      $("profileFormAddress").value = p.persisted.shopAddress || "";
+      $("profileFormCell").value = p.persisted.shopCell || "";
+      $("profileFormPan").value = p.persisted.shopPan || "";
+      var thumb = $("profileLogoThumb");
+      thumb.hidden = !profileFormLogo;
+      if(profileFormLogo) thumb.setAttribute("src", profileFormLogo);
+      $("profileLogoRemoveBtn").hidden = !profileFormLogo;
+      $("profileSaveBtn").textContent = "Badlaav Save Karo";
+      $("profileCancelBtn").hidden = false;
+      $("profileForm").scrollIntoView({block:"center", behavior:"smooth"});
+      setTimeout(function(){ $("profileFormName").focus(); }, 250);
+      return;
+    }
+    var del = e.target.closest("[data-profile-delete]");
+    if(del){
+      var dp = findProfile(del.getAttribute("data-profile-delete"));
+      if(!dp) return;
+      if(profiles.length <= 1){
+        toast("Ek profile rehni chahiye", "Pehle dusri profile banao, phir ye delete hogi", "error");
+        return;
+      }
+      openModal("Ye profile delete kar dein?",
+        dp.name + " — is profile ke bills, parties, rates aur QR details hat jayenge. Dusri profiles par koi asar nahi hoga. Google Backup on ho to wahan se bhi hat jayegi.",
+        "Haan, Delete Karo", function(){
+          var wasActive = dp.id === activeProfileId;
+          profiles = profiles.filter(function(x){ return x.id !== dp.id; });
+          profileTombstones = profileTombstones.filter(function(x){ return x.id !== dp.id; });
+          profileTombstones.push({id:dp.id, at:Date.now()});
+          profileTombstones = profileTombstones.slice(-40);
+          if(editingProfileId === dp.id) resetProfileForm();
+          if(wasActive){
+            activeProfileId = profiles[0].id;
+            loadProfileIntoGlobals(profiles[0]);
+            persistProfiles();
+            if(typeof markLocalChanged === "function") markLocalChanged();
+            makeDraft();
+            fillSidebar();
+            maxStepReached = 1;
+            goStep(1);
+          } else {
+            persistProfiles();
+            if(typeof markLocalChanged === "function") markLocalChanged();
+          }
+          renderProfileManager();
+          toast("Profile delete ho gayi", dp.name, "delete");
+        });
+    }
+  });
+  $("profileSaveBtn").addEventListener("click", function(){
+    var name = $("profileFormName").value.trim();
+    if(!name){
+      toast("Profile ka naam daal do", "Dukaan/business ka naam zaroori hai", "error");
+      $("profileFormName").focus();
+      return;
+    }
+    var address = $("profileFormAddress").value.trim();
+    var cell = $("profileFormCell").value.trim();
+    var pan = $("profileFormPan").value.trim();
+    if(editingProfileId){
+      stashActiveProfile(false);
+      var p = findProfile(editingProfileId);
+      if(p){
+        p.name = name;
+        p.logo = profileFormLogo;
+        p.persisted.shopName = name;
+        p.persisted.shopAddress = address;
+        p.persisted.shopCell = cell;
+        p.persisted.shopPan = pan;
+        p.persisted.logo = profileFormLogo;
+        p.persisted.forName = name.toUpperCase();
+        p.updatedAt = Date.now();
+        if(p.id === activeProfileId){
+          persisted.shopName = name;
+          persisted.shopAddress = address;
+          persisted.shopCell = cell;
+          persisted.shopPan = pan;
+          persisted.logo = profileFormLogo;
+          persisted.forName = name.toUpperCase();
+          if(state){
+            state.shopName = name;
+            state.shopAddress = address;
+            state.shopCell = cell;
+            state.shopPan = pan;
+            state.logo = profileFormLogo;
+            state.forName = name.toUpperCase();
+          }
+          writeLegacyKeys();
+          saveSettings();
+        }
+        persistProfiles();
+        if(typeof markLocalChanged === "function") markLocalChanged();
+        fillSidebar();
+        renderProfileManager();
+        updateWizard();
+        toast("Profile update ho gayi", name, "success");
+      }
+    } else {
+      var d = defaults();
+      d.shopName = name;
+      d.shopAddress = address;
+      d.shopCell = cell;
+      d.shopPan = pan;
+      d.logo = profileFormLogo;
+      d.forName = name.toUpperCase();
+      d.billPrefix = name.toUpperCase() + "/";
+      d.billNo = "000";
+      d.qrPayee = name.toUpperCase();
+      var now = new Date();
+      var md = monthDates(now.getFullYear(), now.getMonth());
+      d.fromDate = md.from; d.toDate = md.to; d.billDate = md.to;
+      var rec = cleanProfileRecord({
+        id: "profile-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        name: name, logo: profileFormLogo, updatedAt: Date.now(),
+        persisted: d, savedBills: [],
+        parties: [{id:DEFAULT_PARTY_ID, name:d.partyName, address:d.partyAddress,
+                   vendorCode:d.vendorCode, updatedAt:Date.now()}],
+        partyTombstones: [],
+        qrSettings: {enabledDefault:false, upiId:"", payee:name.toUpperCase(), note:"", image:"", updatedAt:Date.now()},
+        billTombstones: []
+      });
+      stashActiveProfile(true);
+      profiles.push(rec);
+      persistProfiles();
+      if(typeof markLocalChanged === "function") markLocalChanged();
+      resetProfileForm();
+      switchProfile(rec.id);
+      toast("Profile ban gayi", name + " · ab iske bills/parties alag rahenge", "success");
+      return;
+    }
+    resetProfileForm();
+  });
+  $("profileCancelBtn").addEventListener("click", resetProfileForm);
+  $("profileLogoBtn").addEventListener("click", function(){ $("profileLogoFile").click(); });
+  $("profileLogoFile").addEventListener("change", function(){
+    var file = $("profileLogoFile").files[0];
+    $("profileLogoFile").value = "";
+    if(!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 512;
+        var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        profileFormLogo = cv.toDataURL("image/jpeg", 0.92);
+        var thumb = $("profileLogoThumb");
+        thumb.setAttribute("src", profileFormLogo);
+        thumb.hidden = false;
+        $("profileLogoRemoveBtn").hidden = false;
+        toast("Logo lag gaya", "Profile save karte hi bill par bhi aayega", "success");
+      }catch(e){ toast("Logo nahi laga", "Doosri image try karo", "error"); }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast("Logo nahi laga", "Sahi image file chuno", "error");
+    };
+    img.src = url;
+  });
+  $("profileLogoRemoveBtn").addEventListener("click", function(){
+    profileFormLogo = "";
+    $("profileLogoThumb").hidden = true;
+    $("profileLogoRemoveBtn").hidden = true;
+  });
+
   document.querySelectorAll("[data-setting]").forEach(function(inp){
     inp.addEventListener("input", function(){
       state[inp.getAttribute("data-setting")] = inp.value;
@@ -3381,6 +5023,48 @@
     if(modalAction) modalAction();
     modalAction = null;
   });
+  /* ---------- iOS scroll indicator ----------
+     Scroll par naram pill dikhe, position transform se (repaint
+     nahi, flicker nahi), rukne ke 900ms baad dheere fade out.
+     Page + sheets (drawer/bills/help) sab par. */
+  (function(){
+    var thumb = $("scrollThumb");
+    if(!thumb) return;
+    var hideTimer = null, rafPending = false, lastEl = null;
+    function metrics(el){
+      if(!el || el === document || el === document.documentElement || el === document.body){
+        var doc = document.documentElement;
+        return {top: window.scrollY || doc.scrollTop || 0,
+                view: window.innerHeight,
+                total: Math.max(doc.scrollHeight, document.body.scrollHeight),
+                rectTop: 0, rectHeight: window.innerHeight};
+      }
+      var r = el.getBoundingClientRect();
+      return {top: el.scrollTop, view: el.clientHeight, total: el.scrollHeight,
+              rectTop: r.top, rectHeight: r.height};
+    }
+    function paint(){
+      rafPending = false;
+      var m = metrics(lastEl);
+      var maxScroll = m.total - m.view;
+      if(maxScroll <= 8){ thumb.classList.remove("show"); return; }
+      var track = Math.max(60, m.rectHeight - 16);
+      var h = Math.max(36, Math.min(track, track * m.view / m.total));
+      var y = m.rectTop + 8 + (track - h) * Math.min(1, Math.max(0, m.top / maxScroll));
+      thumb.style.height = h + "px";
+      thumb.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+      thumb.classList.add("show");
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function(){ thumb.classList.remove("show"); }, 900);
+    }
+    function onScroll(e){
+      lastEl = e && e.target ? e.target : null;
+      if(!rafPending){ rafPending = true; requestAnimationFrame(paint); }
+    }
+    window.addEventListener("scroll", onScroll, {passive:true});
+    document.addEventListener("scroll", onScroll, {passive:true, capture:true});
+  })();
+
   /* ---------- Dynamic Island toast ----------
      toast("Saved", "Bill No. 24 · device me save ho gaya", "success")
      type: success | share | download | backup | restore | info | delete | error */
@@ -3521,13 +5205,32 @@
         ops.push({text:ln, x:LX, y:y, size:10, align:"left"}); y += 15; });
       y += 4;
     }
+    var qr = billQr(state);
+    var qrBox = null;
+    if(qr){
+      y += 12;
+      qrBox = {x:LX, y:y, size:112, qr:qr};
+      var tx = LX + 128, ty = y + 18;
+      ops.push({text:"Payment ke liye QR scan karo", x:tx, y:ty, size:12, align:"left"}); ty += 20;
+      ops.push({text:"Amount: Rs. " + fmt(total()), x:tx, y:ty, size:12, align:"left"}); ty += 19;
+      if(state.qrPayee){
+        wrapFn(state.qrPayee, 10, RX - tx).forEach(function(ln){
+          ops.push({text:ln, x:tx, y:ty, size:10, align:"left"}); ty += 16; });
+      }
+      if(state.qrUpiId){
+        wrapFn("UPI: " + state.qrUpiId, 10, RX - tx).forEach(function(ln){
+          ops.push({text:ln, x:tx, y:ty, size:10, align:"left"}); ty += 16; });
+      }
+      y += 112;
+    }
     y += 14;
     ops.push({text:"For " + state.forName, x:RX, y:y, size:10, align:"right"});
     if(state.showVendor && state.vendorCode){
       y += 42;
       ops.push({text:"Vendor Code " + state.vendorCode, x:LX, y:y, size:10, align:"left"});
     }
-    return {ops:ops, lines:lines};
+    var logoBox = state.logo ? {x:LX, y:56, size:54, image:state.logo} : null;
+    return {ops:ops, lines:lines, qrBox:qrBox, logoBox:logoBox};
   }
 
 
@@ -3594,7 +5297,30 @@
     return out;
   }
   function pdfNum(n){ return String(Math.round(n * 100) / 100); }
-  function buildPdfBytes(ops, lines){
+  function dataUrlToBytes(dataUrl){
+    var comma = String(dataUrl || "").indexOf(",");
+    if(comma < 0) return null;
+    var bin = atob(String(dataUrl).slice(comma + 1));
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function jpegSize(bytes){
+    if(!bytes || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+    var i = 2;
+    while(i + 9 < bytes.length){
+      if(bytes[i] !== 0xff){ i++; continue; }
+      var marker = bytes[i + 1];
+      if(marker >= 0xc0 && marker <= 0xc3){
+        return {height:(bytes[i+5] << 8) | bytes[i+6], width:(bytes[i+7] << 8) | bytes[i+8]};
+      }
+      var len = (bytes[i+2] << 8) | bytes[i+3];
+      if(len < 2) return null;
+      i += 2 + len;
+    }
+    return null;
+  }
+  function buildPdfBytes(ops, lines, qrBox, logoBox){
     var content = "1 w 0 G\n";
     lines.forEach(function(l){
       content += pdfNum(l.x1) + " " + pdfNum(792 - l.y1) + " m " +
@@ -3607,40 +5333,97 @@
       content += "BT /F1 " + o.size + " Tf 0 g 1 0 0 1 " + pdfNum(x) + " " +
                  pdfNum(792 - o.y) + " Tm (" + pdfEscape(o.text) + ") Tj ET\n";
     });
+    var pdfImages = [];
+    function addPdfImage(box, dataUrl){
+      var bytes = dataUrlToBytes(dataUrl);
+      var dims = jpegSize(bytes);
+      if(!bytes || !dims) return;
+      var name = "Im" + (pdfImages.length + 1);
+      pdfImages.push({name:name, bytes:bytes, width:dims.width, height:dims.height});
+      content += "q " + pdfNum(box.size) + " 0 0 " + pdfNum(box.size) + " " +
+        pdfNum(box.x) + " " + pdfNum(792 - box.y - box.size) + " cm /" + name + " Do Q\n";
+    }
+    if(logoBox) addPdfImage(logoBox, logoBox.image);
+    if(qrBox && qrBox.qr.kind === "modules"){
+      /* QR modules vector rects me — scan bilkul saaf hoga */
+      var qr = qrBox.qr, cell = qrBox.size / (qr.size + 8);
+      content += "1 g " + pdfNum(qrBox.x) + " " + pdfNum(792 - qrBox.y - qrBox.size) +
+        " " + pdfNum(qrBox.size) + " " + pdfNum(qrBox.size) + " re f\n0 g\n";
+      for(var yy = 0; yy < qr.size; yy++){
+        var run = 0;
+        for(var xx = 0; xx <= qr.size; xx++){
+          var dark = xx < qr.size && qr.modules[yy][xx];
+          if(dark) run++;
+          else if(run){
+            content += pdfNum(qrBox.x + (xx - run + 4) * cell) + " " +
+              pdfNum(792 - qrBox.y - (yy + 5) * cell) + " " +
+              pdfNum(run * cell) + " " + pdfNum(cell) + " re f\n";
+            run = 0;
+          }
+        }
+      }
+    } else if(qrBox && qrBox.qr.kind === "image"){
+      addPdfImage(qrBox, qrBox.qr.image);
+    }
     var objects = [
       "<< /Type /Catalog /Pages 2 0 R >>",
       "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
       "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
-        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        "/Resources << /Font << /F1 5 0 R >>" +
+        (pdfImages.length ? " /XObject << " + pdfImages.map(function(im, i){
+            return "/" + im.name + " " + (6 + i) + " 0 R";
+          }).join(" ") + " >>" : "") +
+        " >> /Contents 4 0 R >>",
       "<< /Length " + content.length + " >>\nstream\n" + content + "endstream",
       "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
     ];
-    var pdf = "%PDF-1.4\n";
+    pdfImages.forEach(function(im){
+      objects.push({stream:im.bytes, dict:
+        "<< /Type /XObject /Subtype /Image /Width " + im.width +
+        " /Height " + im.height +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+        im.bytes.length + " >>"});
+    });
+    var enc = new TextEncoder();
+    var chunks = [], length = 0;
+    function addText(t){ var b = enc.encode(t); chunks.push(b); length += b.length; }
+    function addBytes(b){ chunks.push(b); length += b.length; }
+    addText("%PDF-1.4\n");
     var offsets = [];
     objects.forEach(function(body, i){
-      offsets.push(pdf.length);
-      pdf += (i + 1) + " 0 obj\n" + body + "\nendobj\n";
+      offsets.push(length);
+      if(typeof body === "string"){
+        addText((i + 1) + " 0 obj\n" + body + "\nendobj\n");
+      } else {
+        addText((i + 1) + " 0 obj\n" + body.dict + "\nstream\n");
+        addBytes(body.stream);
+        addText("\nendstream\nendobj\n");
+      }
     });
-    var xrefAt = pdf.length;
-    pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+    var xrefAt = length;
+    var tail = "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
     offsets.forEach(function(off){
-      pdf += String(off).padStart(10, "0") + " 00000 n \n";
+      tail += String(off).padStart(10, "0") + " 00000 n \n";
     });
-    pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\n" +
+    tail += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\n" +
            "startxref\n" + xrefAt + "\n%%EOF\n";
-    return new TextEncoder().encode(pdf);
+    addText(tail);
+    var out = new Uint8Array(length), at = 0;
+    chunks.forEach(function(c){ out.set(c, at); at += c.length; });
+    return out;
   }
   /* PDF-END */
 
   function buildPdfBlob(){
     var lay = billLayout(pdfWrap);
-    return new Blob([buildPdfBytes(lay.ops, lay.lines)], {type:"application/pdf"});
+    return new Blob([buildPdfBytes(lay.ops, lay.lines, lay.qrBox, lay.logoBox)], {type:"application/pdf"});
   }
   function makePdf(){
     try{
-      downloadBlob(buildPdfBlob(), cleanFileName("pdf"));
-      finalize();
-      toast("PDF ready", cleanFileName("pdf") + " · Agla Bill No. " + bumpedBillNo(state.billNo), "download");
+      var blob = buildPdfBlob(), filename = cleanFileName("pdf");
+      var status = ensureSavedAndBackup();
+      downloadBlob(blob, filename);
+      toast("PDF ready", filename + " · " + status, "download");
     }catch(err){
       toast("PDF nahi bani", "Dobara try karo", "error");
     }
@@ -3679,16 +5462,44 @@
         ctx.fillText(o.text, o.x*SCALE, o.y*SCALE);
       });
       var mime = type === "jpg" ? "image/jpeg" : "image/png";
-      cv.toBlob(function(blob){ cb(blob || null); }, mime, 0.95);
+      function finish(){ cv.toBlob(function(blob){ cb(blob || null); }, mime, 0.95); }
+      function drawBoxImage(box, src, done){
+        var img = new Image();
+        img.onload = function(){
+          ctx.drawImage(img, box.x*SCALE, box.y*SCALE, box.size*SCALE, box.size*SCALE);
+          done();
+        };
+        img.onerror = function(){ done(); };
+        img.src = src;
+      }
+      function drawLogoThenFinish(){
+        if(lay.logoBox) drawBoxImage(lay.logoBox, lay.logoBox.image, finish);
+        else finish();
+      }
+      if(lay.qrBox && lay.qrBox.qr.kind === "modules"){
+        var qr = lay.qrBox.qr;
+        var cell = lay.qrBox.size * SCALE / (qr.size + 8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(lay.qrBox.x*SCALE, lay.qrBox.y*SCALE, lay.qrBox.size*SCALE, lay.qrBox.size*SCALE);
+        ctx.fillStyle = "#000000";
+        for(var qy = 0; qy < qr.size; qy++)
+          for(var qx = 0; qx < qr.size; qx++)
+            if(qr.modules[qy][qx])
+              ctx.fillRect(lay.qrBox.x*SCALE + (qx+4)*cell, lay.qrBox.y*SCALE + (qy+4)*cell,
+                           Math.ceil(cell), Math.ceil(cell));
+        drawLogoThenFinish();
+      } else if(lay.qrBox && lay.qrBox.qr.kind === "image"){
+        drawBoxImage(lay.qrBox, lay.qrBox.qr.image, drawLogoThenFinish);
+      } else drawLogoThenFinish();
     }catch(err){ cb(null); }
   }
   function makeImage(type){
     var filename = cleanFileName(type);
     buildImageBlob(type, function(blob){
       if(!blob){ toast("Image nahi bani", "Dobara try karo", "error"); return; }
+      var status = ensureSavedAndBackup();
       downloadBlob(blob, filename);
-      finalize();
-      toast("Image ready", filename, "download");
+      toast("Image ready", filename + " · " + status, "download");
     });
   }
 
@@ -3715,10 +5526,50 @@
         return "<w:" + b + " w:val='single' w:sz='7' w:space='0' w:color='000000'/>";
       }).join("") + "</w:tcBorders></w:tcPr>" + paras.join("") + "</w:tc>";
   }
+  function qrImageForDocx(){
+    var qr = billQr(state);
+    if(!qr) return null;
+    if(qr.kind === "image"){
+      var bytes = dataUrlToBytes(qr.image);
+      return bytes ? {bytes:bytes, ext:"jpg", type:"image/jpeg"} : null;
+    }
+    var cv = document.createElement("canvas");
+    var scale = 12;
+    cv.width = (qr.size + 8) * scale;
+    cv.height = (qr.size + 8) * scale;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#000000";
+    for(var y = 0; y < qr.size; y++)
+      for(var x = 0; x < qr.size; x++)
+        if(qr.modules[y][x]) ctx.fillRect((x+4)*scale, (y+4)*scale, scale, scale);
+    var bytes2 = dataUrlToBytes(cv.toDataURL("image/png"));
+    return bytes2 ? {bytes:bytes2, ext:"png", type:"image/png"} : null;
+  }
+  function wQrPara(relId, sizePt, jc){
+    var emu = (sizePt || 112) * 12700;
+    return "<w:p><w:pPr><w:spacing w:after='80'/>" +
+      (jc ? "<w:jc w:val='" + jc + "'/>" : "") +
+      "</w:pPr><w:r><w:drawing>" +
+      "<wp:inline xmlns:wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing' distT='0' distB='0' distL='0' distR='0'>" +
+      "<wp:extent cx='" + emu + "' cy='" + emu + "'/>" +
+      "<wp:docPr id='1' name='Payment QR'/>" +
+      "<a:graphic xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'>" +
+      "<a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/picture'>" +
+      "<pic:pic xmlns:pic='http://schemas.openxmlformats.org/drawingml/2006/picture'>" +
+      "<pic:nvPicPr><pic:cNvPr id='0' name='qr'/><pic:cNvPicPr/></pic:nvPicPr>" +
+      "<pic:blipFill><a:blip xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships' r:embed='" + (relId || "rId2") + "'/>" +
+      "<a:stretch><a:fillRect/></a:stretch></pic:blipFill>" +
+      "<pic:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='" + emu + "' cy='" + emu + "'/></a:xfrm>" +
+      "<a:prstGeom prst='rect'><a:avLst/></a:prstGeom></pic:spPr>" +
+      "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>";
+  }
   function buildDocxBlob(){
     {
       var body = "";
       body += wPara("", {sz:48, after:314, jc:"center"});
+      var logoImg = state.logo ? dataUrlToBytes(state.logo) : null;
+      if(logoImg) body += wQrPara("rId3", 54, "center");
       body += wPara(state.shopName, {sz:56, after:0, jc:"center"});
       body += wPara("ADDRESS - " + state.shopAddress, {after:15, jc:"center"});
       if(state.shopCell) body += wPara("CELL No. " + state.shopCell, {after:15, jc:"center"});
@@ -3770,6 +5621,14 @@
       body += tbl;
       if(state.showWords)
         body += wPara("Amount in Words: Rupees " + words(total()) + " Only", {after:31});
+      var qrImg = qrImageForDocx();
+      if(qrImg){
+        body += wQrPara();
+        body += wPara("Payment ke liye QR scan karo", {sz:24, after:31});
+        body += wPara("Amount: Rs. " + fmt(total()), {sz:24, after:31});
+        if(state.qrPayee) body += wPara(state.qrPayee, {after:31});
+        if(state.qrUpiId) body += wPara("UPI: " + state.qrUpiId, {after:31});
+      }
       body += wPara("For " + state.forName, {after:31, jc:"right"});
       body += wPara("", {after:31});
       if(state.showVendor && state.vendorCode)
@@ -3799,6 +5658,8 @@
         "<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'>" +
         "<Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/>" +
         "<Default Extension='xml' ContentType='application/xml'/>" +
+        (qrImg ? "<Default Extension='" + qrImg.ext + "' ContentType='" + qrImg.type + "'/>" : "") +
+        (logoImg && (!qrImg || qrImg.ext !== "jpg") ? "<Default Extension='jpg' ContentType='image/jpeg'/>" : "") +
         "<Override PartName='/word/document.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml'/>" +
         "<Override PartName='/word/styles.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml'/>" +
         "</Types>";
@@ -3809,21 +5670,27 @@
       var docRels = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n" +
         "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'>" +
         "<Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles' Target='styles.xml'/>" +
+        (qrImg ? "<Relationship Id='rId2' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/image' Target='media/qr." + qrImg.ext + "'/>" : "") +
+        (logoImg ? "<Relationship Id='rId3' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/image' Target='media/logo.jpg'/>" : "") +
         "</Relationships>";
-      return zipStore([
+      var zipFiles = [
         {name:"[Content_Types].xml", data:contentTypes},
         {name:"_rels/.rels", data:rels},
         {name:"word/document.xml", data:documentXml},
         {name:"word/styles.xml", data:stylesXml},
         {name:"word/_rels/document.xml.rels", data:docRels}
-      ]);
+      ];
+      if(qrImg) zipFiles.push({name:"word/media/qr." + qrImg.ext, data:qrImg.bytes});
+      if(logoImg) zipFiles.push({name:"word/media/logo.jpg", data:logoImg});
+      return zipStore(zipFiles);
     }
   }
   function makeDocx(){
     try{
-      downloadBlob(buildDocxBlob(), cleanFileName("docx"));
-      finalize();
-      toast("Word ready", cleanFileName("docx"), "download");
+      var blob = buildDocxBlob(), filename = cleanFileName("docx");
+      var status = ensureSavedAndBackup();
+      downloadBlob(blob, filename);
+      toast("Word ready", filename + " · " + status, "download");
     }catch(err){
       toast("Word file nahi bani", "Dobara try karo", "error");
     }
@@ -3836,16 +5703,21 @@
     try{ return fn(); }
     finally{ state = prev; }
   }
-  function shareBlob(blob, filename){
+  function shareBlob(blob, filename, status){
+    status = status || backupStatusText();
     var done = function(shared){
-      if(shared) toast("Shared", filename, "share");
-      else toast("Downloaded", filename, "download");
+      if(shared) toast("Shared", filename + " · " + status, "share");
+      else toast("Downloaded", filename + " · " + status, "download");
     };
     try{
       var file = new File([blob], filename, {type: blob.type});
       if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
         navigator.share({files:[file], title: filename}).then(function(){ done(true); }, function(err){
-          if(err && err.name === "AbortError") return;
+          /* share cancel ho jaye tab bhi bill save + backup ho chuka hai */
+          if(err && err.name === "AbortError"){
+            toast("Share cancel", "Bill phir bhi " + status.charAt(0).toLowerCase() + status.slice(1), "info");
+            return;
+          }
           downloadBlob(blob, filename); done(false);
         });
         return;
@@ -3859,15 +5731,17 @@
     var ext = format === "word" ? "docx" : format;
     var filename = cleanFileName(ext, rec.bill);
     try{
+      /* share se pehle hi save + backup pakka */
+      var status = ensureRecordBackup();
       if(format === "pdf"){
-        shareBlob(withBill(rec.bill, buildPdfBlob), filename);
+        shareBlob(withBill(rec.bill, buildPdfBlob), filename, status);
       } else if(format === "word"){
-        shareBlob(withBill(rec.bill, buildDocxBlob), filename);
+        shareBlob(withBill(rec.bill, buildDocxBlob), filename, status);
       } else {
         withBill(rec.bill, function(){
           buildImageBlob("jpg", function(blob){
             if(!blob){ toast("JPG nahi bani", "Dobara try karo", "error"); return; }
-            shareBlob(blob, filename);
+            shareBlob(blob, filename, status);
           });
         });
       }
@@ -3896,7 +5770,7 @@
     var chunks = [], central = [], offset = 0;
     files.forEach(function(f){
       var nameBytes = enc.encode(f.name);
-      var data = enc.encode(f.data);
+      var data = (f.data instanceof Uint8Array) ? f.data : enc.encode(f.data);
       var crc = crc32(data);
       var local = new DataView(new ArrayBuffer(30));
       local.setUint32(0, 0x04034b50, true);
@@ -3936,7 +5810,12 @@
   $("pngBtn").addEventListener("click", function(){ makeImage("png"); });
   $("jpgBtn").addEventListener("click", function(){ makeImage("jpg"); });
   $("shareMainBtn").addEventListener("click", function(){
-    try{ shareBlob(buildPdfBlob(), cleanFileName("pdf")); finalize(); }
+    try{
+      var blob = buildPdfBlob(), filename = cleanFileName("pdf");
+      /* share menu khulne se pehle hi bill save + backup ho jata hai */
+      var status = ensureSavedAndBackup();
+      shareBlob(blob, filename, status);
+    }
     catch(err){ toast("Share nahi hua", "Dobara try karo", "error"); }
   });
 
@@ -4217,14 +6096,79 @@
     });
   }
   function googleBackupPayload(){
+    stashActiveProfile(false);
     return {
       app: "glazing-centre-bill-maker",
       version: 1,
       backedUpAt: new Date().toISOString(),
       settings: persisted,
       savedBills: savedBills,
+      parties: parties,
+      partyTombstones: partyTombstones,
+      qr: qrSettings,
+      profiles: profiles,
+      activeProfileId: activeProfileId,
+      profileTombstones: profileTombstones,
       tombstones: googleMeta.tombstones
     };
+  }
+  /* QR details merge: naya wala jeete, purana overwrite se na ude */
+  function mergeQrSettings(cloudQr){
+    if(!cloudQr || typeof cloudQr !== "object") return false;
+    if((cloudQr.updatedAt || 0) < (qrSettings.updatedAt || 0)) return false;
+    var next = {enabledDefault:!!cloudQr.enabledDefault, upiId:cloudQr.upiId || "",
+                payee:cloudQr.payee || "", note:cloudQr.note || "",
+                image:cloudQr.image || "", updatedAt:cloudQr.updatedAt || 0};
+    if(JSON.stringify(next) === JSON.stringify(qrSettings)) return false;
+    qrSettings = next;
+    try{ localStorage.setItem(LS_QR_KEY, JSON.stringify(qrSettings)); }catch(e){}
+    if(state){
+      state.qrUpiId = qrSettings.upiId;
+      state.qrPayee = qrSettings.payee;
+      state.qrNote = qrSettings.note;
+      state.qrImage = qrSettings.image;
+    }
+    renderQrSettings();
+    return true;
+  }
+  /* parties merge: dono taraf ki parties, id par naya wala jeete,
+     delete hui party tombstone se wapas na aaye */
+  function mergeParties(cloudParties, cloudTombs){
+    var tombs = {};
+    partyTombstones.concat(Array.isArray(cloudTombs) ? cloudTombs : []).forEach(function(x){
+      if(x && x.id && (!tombs[x.id] || x.at > tombs[x.id])) tombs[x.id] = x.at;
+    });
+    var byId = {};
+    function consider(raw){
+      var p = cleanParty(raw);
+      if(!p) return;
+      if(tombs[p.id] && tombs[p.id] >= (p.updatedAt || 0)) return;
+      if(!byId[p.id] || (p.updatedAt || 0) > (byId[p.id].updatedAt || 0)) byId[p.id] = p;
+    }
+    parties.forEach(consider);
+    (Array.isArray(cloudParties) ? cloudParties : []).forEach(consider);
+    var merged = Object.keys(byId).map(function(k){ return byId[k]; });
+    if(!merged.length){
+      /* sab delete ho gayi hon to default Carl Zeiss wapas */
+      var d = defaults();
+      merged = [{id:DEFAULT_PARTY_ID, name:d.partyName, address:d.partyAddress,
+                 vendorCode:d.vendorCode, updatedAt:Date.now()}];
+      delete tombs[DEFAULT_PARTY_ID];
+    }
+    var changed = JSON.stringify(merged) !== JSON.stringify(parties);
+    parties = merged;
+    partyTombstones = Object.keys(tombs).map(function(k){ return {id:k, at:tombs[k]}; })
+      .sort(function(a, b){ return a.at - b.at; }).slice(-80);
+    try{
+      localStorage.setItem(LS_PARTIES_KEY, JSON.stringify({parties:parties, tombstones:partyTombstones}));
+    }catch(e){}
+    if(state && !findParty(state.partyId)){
+      /* chuni party restore me gayab — bill ki details waisi hi, picker pehli party par */
+      state.partyId = parties[0].id;
+    }
+    renderPartyPicker();
+    renderPartyManager();
+    return changed;
   }
   function uploadGoogleBackup(){
     var body = JSON.stringify(googleBackupPayload());
@@ -4273,11 +6217,136 @@
     });
   }
 
+  /* ---------- profiles merge: kuch overwrite se na ude ----------
+     Har profile ke bills/parties id se merge, settings/QR naye wale
+     se, delete hue tombstone se wapas nahi aate. Active profile
+     wahi rehti hai jo user chala raha hai. */
+  function mergeBillLists(a, b, tombsA, tombsB){
+    var tombs = {};
+    (tombsA || []).concat(tombsB || []).forEach(function(x){
+      if(x && x.key && (!tombs[x.key] || x.at > tombs[x.key])) tombs[x.key] = x.at;
+    });
+    var byKey = {};
+    (a || []).concat(b || []).forEach(function(rec){
+      if(!rec || !rec.bill || !Array.isArray(rec.bill.items)) return;
+      var key = billKey(rec.bill);
+      var at = rec.updatedAt || rec.savedAt || 0;
+      if(tombs[key] && tombs[key] >= at) return;
+      if(!byKey[key] || at > (byKey[key].updatedAt || byKey[key].savedAt || 0)) byKey[key] = rec;
+    });
+    return {
+      bills: Object.keys(byKey).map(function(k){ return byKey[k]; })
+        .sort(function(x, y){ return (y.updatedAt || y.savedAt || 0) - (x.updatedAt || x.savedAt || 0); }),
+      tombstones: Object.keys(tombs).map(function(k){ return {key:k, at:tombs[k]}; })
+        .sort(function(x, y){ return x.at - y.at; }).slice(-80)
+    };
+  }
+  function mergePartyLists(a, b, tombsA, tombsB){
+    var tombs = {};
+    (tombsA || []).concat(tombsB || []).forEach(function(x){
+      if(x && x.id && (!tombs[x.id] || x.at > tombs[x.id])) tombs[x.id] = x.at;
+    });
+    var byId = {};
+    (a || []).concat(b || []).forEach(function(raw){
+      var p = cleanParty(raw);
+      if(!p) return;
+      if(tombs[p.id] && tombs[p.id] >= (p.updatedAt || 0)) return;
+      if(!byId[p.id] || (p.updatedAt || 0) > (byId[p.id].updatedAt || 0)) byId[p.id] = p;
+    });
+    return {
+      parties: Object.keys(byId).map(function(k){ return byId[k]; }),
+      tombstones: Object.keys(tombs).map(function(k){ return {id:k, at:tombs[k]}; })
+        .sort(function(x, y){ return x.at - y.at; }).slice(-80)
+    };
+  }
+  function mergeProfileRecords(local, cloud){
+    if(!local) return cloud;
+    if(!cloud) return local;
+    var newer = (cloud.updatedAt || 0) > (local.updatedAt || 0) ? cloud : local;
+    var bills = mergeBillLists(local.savedBills, cloud.savedBills,
+                               local.billTombstones, cloud.billTombstones);
+    var partyMerge = mergePartyLists(local.parties, cloud.parties,
+                                     local.partyTombstones, cloud.partyTombstones);
+    var qr = (cloud.qrSettings.updatedAt || 0) > (local.qrSettings.updatedAt || 0)
+      ? cloud.qrSettings : local.qrSettings;
+    return cleanProfileRecord({
+      id: local.id,
+      name: newer.name,
+      logo: newer.logo,
+      updatedAt: Math.max(local.updatedAt || 0, cloud.updatedAt || 0),
+      persisted: newer.persisted,
+      savedBills: bills.bills,
+      billTombstones: bills.tombstones,
+      parties: partyMerge.parties,
+      partyTombstones: partyMerge.tombstones,
+      qrSettings: qr
+    });
+  }
+  function mergeProfiles(cloudProfiles, cloudTombs, cloudActiveId){
+    if(!Array.isArray(cloudProfiles) && !Array.isArray(cloudTombs)) return false;
+    stashActiveProfile(false);
+    var tombs = {};
+    profileTombstones.concat(Array.isArray(cloudTombs) ? cloudTombs : []).forEach(function(x){
+      if(x && x.id && (!tombs[x.id] || x.at > tombs[x.id])) tombs[x.id] = x.at;
+    });
+    var byId = {};
+    profiles.forEach(function(p){ byId[p.id] = p; });
+    (Array.isArray(cloudProfiles) ? cloudProfiles : []).forEach(function(raw){
+      var cloud = cleanProfileRecord(raw);
+      if(!cloud) return;
+      byId[cloud.id] = mergeProfileRecords(byId[cloud.id], cloud);
+    });
+    var merged = Object.keys(byId).map(function(k){ return byId[k]; })
+      .filter(function(p){ return !(tombs[p.id] && tombs[p.id] >= (p.updatedAt || 0)); });
+    if(!merged.length){
+      merged = [profileRecordFromGlobals(activeProfileId || "profile-glazing-centre")];
+      delete tombs[merged[0].id];
+    }
+    var changed = JSON.stringify(merged) !== JSON.stringify(profiles);
+    profiles = merged;
+    profileTombstones = Object.keys(tombs).map(function(k){ return {id:k, at:tombs[k]}; })
+      .sort(function(a, b){ return a.at - b.at; }).slice(-40);
+    if(!findProfile(activeProfileId))
+      activeProfileId = (cloudActiveId && findProfile(cloudActiveId))
+        ? cloudActiveId : profiles[0].id;
+    /* active profile ka merged data globals me wapas — draft ki
+       quantity/dates nahi chhedte, sirf bills/parties/QR taaza */
+    var active = findProfile(activeProfileId);
+    savedBills = clone(active.savedBills);
+    parties = clone(active.parties);
+    partyTombstones = clone(active.partyTombstones);
+    if(googleMeta) googleMeta.tombstones = clone(active.billTombstones || []);
+    if((active.qrSettings.updatedAt || 0) >= (qrSettings.updatedAt || 0)){
+      qrSettings = clone(active.qrSettings);
+      if(state){
+        state.qrUpiId = qrSettings.upiId;
+        state.qrPayee = qrSettings.payee;
+        state.qrNote = qrSettings.note;
+        state.qrImage = qrSettings.image;
+      }
+    }
+    if(state && !findParty(state.partyId) && parties.length) state.partyId = parties[0].id;
+    persistProfiles();
+    writeLegacyKeys();
+    updateBillsCount();
+    renderPartyPicker();
+    renderPartyManager();
+    renderQrSettings();
+    renderProfileManager();
+    return changed;
+  }
+
   /* cloud + local merge: bills dono taraf ke, naya wala jeete; delete hue wapas na aayein */
   function mergeGoogleData(data, takeCloudSettings){
     if(!data || typeof data !== "object") throw new Error("bad-backup");
-    var cloudBills = Array.isArray(data.savedBills) ? data.savedBills : [];
-    var cloudTombs = Array.isArray(data.tombstones) ? data.tombstones : [];
+    /* saare profiles pehle merge — koi profile/bill/party na ude */
+    var profilesChanged = mergeProfiles(data.profiles, data.profileTombstones, data.activeProfileId);
+    /* purane format ke top-level bills/settings sirf tab, jab woh
+       isi active profile ke hon — dusri profile ka data isme na ghuse */
+    var sameProfile = !Array.isArray(data.profiles) || !data.activeProfileId ||
+      data.activeProfileId === activeProfileId;
+    var cloudBills = sameProfile && Array.isArray(data.savedBills) ? data.savedBills : [];
+    var cloudTombs = sameProfile && Array.isArray(data.tombstones) ? data.tombstones : [];
     var tombs = {};
     googleMeta.tombstones.concat(cloudTombs).forEach(function(x){
       if(x && x.key && (!tombs[x.key] || x.at > tombs[x.key])) tombs[x.key] = x.at;
@@ -4301,7 +6370,7 @@
       .sort(function(a, b){ return a.at - b.at; }).slice(-80);
 
     var settingsChanged = false;
-    if(takeCloudSettings && data.settings && typeof data.settings === "object"){
+    if(sameProfile && takeCloudSettings && data.settings && typeof data.settings === "object"){
       var d = defaults();
       for(var k in d){ if(data.settings[k] !== undefined) d[k] = data.settings[k]; }
       if(Array.isArray(d.items) && d.items.length >= 2){
@@ -4310,6 +6379,8 @@
         persisted = d;
       }
     }
+    var qrChanged = sameProfile ? mergeQrSettings(data.qr) : false;
+    var partiesChanged = sameProfile ? mergeParties(data.parties, data.partyTombstones) : false;
     var billsChanged = JSON.stringify(merged) !== JSON.stringify(savedBills);
     savedBills = merged;
     googleSuppressQueue = true;
@@ -4318,19 +6389,28 @@
       localStorage.setItem(LS_BILLS_KEY, JSON.stringify(savedBills));
     }catch(e){}
     googleSuppressQueue = false;
+    stashActiveProfile(false);
+    persistProfiles();
     saveGoogleMeta();
     updateBillsCount();
     if(billsOpen) renderBillList();
-    return {added:added, billsChanged:billsChanged, settingsChanged:settingsChanged, total:merged.length};
+    return {added:added, billsChanged:billsChanged, settingsChanged:settingsChanged,
+            partiesChanged:partiesChanged, qrChanged:qrChanged,
+            profilesChanged:profilesChanged, total:merged.length};
   }
   function refreshAfterGoogleMerge(result){
-    if(!result.settingsChanged) return; /* sirf bills merge hue — abhi wala draft mat chhedo */
+    if(!result.settingsChanged){
+      if(result.partiesChanged || result.qrChanged || result.profilesChanged) updateWizard(); /* party list taaza, draft waisa hi */
+      return;
+    }
     /* cloud settings aa gayi, par aadha bana bill (number/quantity/dates) bacha lo */
     var keep = state ? {
       billNo:state.billNo, fromDate:state.fromDate, toDate:state.toDate, billDate:state.billDate,
       qty:[state.items[0].qty, state.items[1].qty],
       included:[state.items[0].included !== false, state.items[1].included !== false],
       extraItems:clone(state.extraItems || []),
+      partyId:state.partyId, partyName:state.partyName,
+      partyAddress:state.partyAddress, vendorCode:state.vendorCode,
       fileName:state.fileName, fileAuto:state.fileAuto
     } : null;
     var keepStep = step;
@@ -4346,6 +6426,10 @@
       state.items[1].included = keep.included[1];
       state.extraItems = keep.extraItems;
       renderExtraItems();
+      state.partyId = keep.partyId;
+      state.partyName = keep.partyName;
+      state.partyAddress = keep.partyAddress;
+      state.vendorCode = keep.vendorCode;
       state.fileName = keep.fileName;
       state.fileAuto = keep.fileAuto;
       refreshAuto();
@@ -4489,10 +6573,14 @@
   /* ---------- backup / reset ---------- */
   $("exportBtn").addEventListener("click", function(){
     saveSettings();
-    var backup = {settings: persisted, savedBills: savedBills};
+    stashActiveProfile(false);
+    var backup = {settings: persisted, savedBills: savedBills,
+                  parties: parties, partyTombstones: partyTombstones, qr: qrSettings,
+                  profiles: profiles, activeProfileId: activeProfileId,
+                  profileTombstones: profileTombstones};
     var blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
     downloadBlob(blob, "bill-maker-backup.json");
-    toast("Backup ready", "Settings + " + savedBills.length + " saved bill download ho gaye", "download");
+    toast("Backup ready", "Settings + " + savedBills.length + " saved bill + " + parties.length + " party download ho gayi", "download");
   });
   $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
   $("importFile").addEventListener("change", function(){
@@ -4507,25 +6595,31 @@
         for(var k in d){ if(settingsPart[k] !== undefined) d[k] = settingsPart[k]; }
         if(!Array.isArray(d.items) || d.items.length < 2) throw new Error("bad");
         d.items = d.items.slice(0, 2);
-        persisted = d;
-        persistNow();
-        if(parsed && Array.isArray(parsed.savedBills)){
-          var seen = {};
-          savedBills.forEach(function(r){ seen[billKey(r.bill)] = true; });
-          parsed.savedBills.forEach(function(r){
-            if(r && r.bill && Array.isArray(r.bill.items) && r.bill.items.length >= 2 && !seen[billKey(r.bill)]){
-              if(!r.id) r.id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-              savedBills.push(r);
-              seen[billKey(r.bill)] = true;
-            }
-          });
-          savedBills.sort(function(a, b){ return (b.updatedAt || b.savedAt || 0) - (a.updatedAt || a.savedAt || 0); });
+        /* profiles pehle merge — koi profile/bill/party overwrite se na ude */
+        if(parsed && (Array.isArray(parsed.profiles) || Array.isArray(parsed.profileTombstones)))
+          mergeProfiles(parsed.profiles, parsed.profileTombstones, parsed.activeProfileId);
+        var sameProfile = !parsed || !Array.isArray(parsed.profiles) ||
+          !parsed.activeProfileId || parsed.activeProfileId === activeProfileId;
+        if(sameProfile){
+          persisted = d;
+          persistNow();
+        }
+        if(parsed && sameProfile && (Array.isArray(parsed.parties) || Array.isArray(parsed.partyTombstones)))
+          mergeParties(parsed.parties, parsed.partyTombstones);
+        if(parsed && sameProfile && parsed.qr) mergeQrSettings(parsed.qr);
+        if(parsed && sameProfile && Array.isArray(parsed.savedBills)){
+          var billMerge = mergeBillLists(savedBills, parsed.savedBills,
+                                         googleMeta.tombstones, parsed.tombstones);
+          savedBills = billMerge.bills;
+          googleMeta.tombstones = billMerge.tombstones;
           persistBills();
           updateBillsCount();
         }
+        stashActiveProfile(false);
+        persistProfiles();
         closeDrawerFn();
         startFresh();
-        toast("Backup load ho gaya", "Saved bills bhi aa gaye", "restore");
+        toast("Backup load ho gaya", "Profiles, bills, parties sab merge ho gaye", "restore");
       }catch(e){ toast("Backup file sahi nahi lagi", "Doosri file try karo", "error"); }
       $("importFile").value = "";
     };
@@ -4535,7 +6629,15 @@
     openModal("Reset kar dein?",
       "Settings original Nov-26 wale bill (Bill No. 23) jaisi ho jayengi — naam, address, rate sab. Phir naya bill Bill No. 24 se suggest hoga. Saved Bills delete nahi honge.",
       "Haan, Reset Karo", function(){
+        var keepIdentity = {
+          shopName:persisted.shopName, shopAddress:persisted.shopAddress,
+          shopCell:persisted.shopCell, shopPan:persisted.shopPan, logo:persisted.logo,
+          billPrefix:persisted.billPrefix, forName:persisted.forName,
+          partyId:persisted.partyId, partyName:persisted.partyName,
+          partyAddress:persisted.partyAddress, vendorCode:persisted.vendorCode
+        };
         persisted = defaults();
+        for(var kk in keepIdentity) persisted[kk] = keepIdentity[kk];
         persistNow();
         closeDrawerFn();
         startFresh();
@@ -4555,7 +6657,7 @@
     var rows = savedBills.filter(function(r){
       if(!q) return true;
       var b = r.bill;
-      var hay = ((b.billPrefix || "") + (b.billNo || "") + " " + monthLabelOf(b) + " " +
+      var hay = ((b.billPrefix || "") + (b.billNo || "") + " " + (b.partyName || "") + " " + monthLabelOf(b) + " " +
         fmtDate(b.fromDate) + " " + fmtDate(b.toDate) + " " + baseFileName(b) + " " +
         plain(total(b)) + " " + fmt(total(b)) + " " +
         billItems(b).map(function(it){ return it.label; }).join(" ")).toLowerCase();
@@ -4758,19 +6860,26 @@
     return btn.offsetLeft + btn.offsetWidth / 2 - bubbleIndicator.offsetWidth / 2;
   }
   function renderBubble(){
-    /* tez fisalte waqt iOS jaisa halka stretch — height kabhi bar se zyada nahi */
-    var stretch = Math.min(Math.abs(bubbleV) * 0.00006, 0.055);
+    /* tez fisalte waqt iOS jaisa halka stretch — sirf chaudaai me,
+       height hamesha bar ke barabar (flush) rehti hai */
+    var stretch = Math.min(Math.abs(bubbleV) * 0.000055, 0.05);
     bubbleIndicator.style.transform =
       "translate3d(" + bubbleX.toFixed(2) + "px,0,0) scale(" +
-      (1 + stretch).toFixed(4) + "," + (1 - stretch * 0.55).toFixed(4) + ")";
+      (1 + stretch).toFixed(4) + ",1)";
   }
   function bubbleTick(now){
-    var dt = Math.min((now - bubbleLast) / 1000, 0.032);
+    var dt = Math.min((now - bubbleLast) / 1000, 0.05);
     bubbleLast = now;
     if(dt > 0){
-      var stiffness = 260, damping = 27; /* zeta ~0.84 — ~0.4s me naram settle, overshoot na ke barabar */
-      bubbleV += (stiffness * (bubbleTarget - bubbleX) - damping * bubbleV) * dt;
-      bubbleX += bubbleV * dt;
+      /* chhote sub-steps me spring — 60fps ho ya 120fps, harkat ek jaisi
+         naram, frame girne par bhi jhatka nahi */
+      var stiffness = 300, damping = 26; /* zeta ~0.75 — halka sa overshoot, fluid settle */
+      var sub = Math.max(1, Math.ceil(dt / 0.004));
+      var h = dt / sub;
+      for(var i = 0; i < sub; i++){
+        bubbleV += (stiffness * (bubbleTarget - bubbleX) - damping * bubbleV) * h;
+        bubbleX += bubbleV * h;
+      }
       var menu = bubbleIndicator.parentElement;
       var maxX = menu ? menu.clientWidth - bubbleIndicator.offsetWidth : bubbleTarget;
       if(bubbleX < 0){ bubbleX = 0; if(bubbleV < 0) bubbleV = 0; }
@@ -4827,6 +6936,69 @@
     }
     try{ $("homeBtn").focus({preventScroll: true}); }catch(e){}
   });
+  /* ungli/mouse se bubble ko drag karke bhi slide karo — gola ungli ke
+     peeche spring se aata hai, chhodne par sabse paas wala tab khulta hai */
+  (function(){
+    var menu = bubbleIndicator ? bubbleIndicator.parentElement : null;
+    if(!menu || !window.PointerEvent) return;
+    var dragId = null, dragStartX = 0, dragging = false, suppressClickUntil = 0;
+    function nearestItem(centerX){
+      var best = null, bestDist = Infinity;
+      bubbleItems.forEach(function(b){
+        var c = b.offsetLeft + b.offsetWidth / 2;
+        var d = Math.abs(c - centerX);
+        if(d < bestDist){ bestDist = d; best = b; }
+      });
+      return best;
+    }
+    menu.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      dragId = e.pointerId; dragStartX = e.clientX; dragging = false;
+    });
+    menu.addEventListener("pointermove", function(e){
+      if(e.pointerId !== dragId) return;
+      if(!dragging && Math.abs(e.clientX - dragStartX) < 7) return;
+      if(!dragging){
+        dragging = true;
+        menu.classList.add("dragging");
+        try{ menu.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      var rect = menu.getBoundingClientRect();
+      var centerX = e.clientX - rect.left;
+      var half = bubbleIndicator.offsetWidth / 2;
+      bubbleTarget = Math.max(0, Math.min(menu.clientWidth - bubbleIndicator.offsetWidth, centerX - half));
+      if(bubbleX === null) bubbleX = bubbleTarget;
+      if(!bubbleRaf && !bubbleReduceMotion.matches){
+        bubbleLast = performance.now();
+        bubbleRaf = requestAnimationFrame(bubbleTick);
+      } else if(bubbleReduceMotion.matches){
+        bubbleX = bubbleTarget; bubbleV = 0; renderBubble();
+      }
+      var near = nearestItem(centerX);
+      bubbleItems.forEach(function(b){ b.classList.toggle("active", b === near); });
+    });
+    function endDrag(e){
+      if(e.pointerId !== dragId) return;
+      dragId = null;
+      menu.classList.remove("dragging");
+      if(!dragging) return;
+      dragging = false;
+      suppressClickUntil = Date.now() + 350;
+      if(e.type !== "pointerup"){ setBubble(bubbleCurrent); return; }
+      var rect = menu.getBoundingClientRect();
+      var near = nearestItem(e.clientX - rect.left);
+      if(near) near.click();
+    }
+    menu.addEventListener("pointerup", endDrag);
+    menu.addEventListener("pointercancel", endDrag);
+    /* drag ke baad wala nakli click roko — tab ek hi baar khule */
+    menu.addEventListener("click", function(e){
+      if(Date.now() < suppressClickUntil && e.isTrusted){
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  })();
   window.addEventListener("resize", function(){ moveBubble(true); }, {passive: true});
   window.addEventListener("load", function(){ moveBubble(true); });
   setBubble("home", true);
