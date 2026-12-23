@@ -408,6 +408,52 @@
   .amount-live .al-val{font-size:32px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
   .running{margin:12px 4px 0;text-align:right;font-size:14.5px;font-weight:650;color:var(--muted)}
   .running b{color:var(--ink);font-variant-numeric:tabular-nums}
+  /* Bana hai / Nahi bana — ek tap, item bill se gayab */
+  .made-toggle{margin-bottom:16px}
+  .item-zone{transition:opacity .3s var(--ease), filter .3s var(--ease)}
+  .panel.item-off .item-zone{opacity:.35;filter:saturate(.35);pointer-events:none}
+  .off-note,.zero-note{
+    display:none;margin:14px 0 0;border-radius:var(--r-md);padding:12px 16px;
+    font-size:14px;font-weight:700;line-height:1.5;color:var(--ink2);
+    background:var(--glass-soft);border:1px dashed var(--hairline);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .panel.item-off .off-note{display:block;animation:panelIn .3s var(--spring)}
+  .zero-note.show{display:block;animation:panelIn .3s var(--spring)}
+  /* Diamond Cut ke baad: koi aur item? */
+  .extra-ask{
+    margin-top:22px;border-radius:var(--r-lg);padding:18px;
+    background:var(--glass-soft);border:1px solid var(--edge);
+    box-shadow:var(--spec), 0 12px 28px rgba(var(--tint-rgb),.12);
+  }
+  .extra-q{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+  .extra-sub{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5;margin:0 0 14px}
+  .extra-ask .made-toggle{margin-bottom:0}
+  .extra-card{
+    margin-top:14px;border-radius:var(--r-md);padding:16px;
+    background:var(--glass);border:1px solid var(--edge);
+    box-shadow:var(--spec), 0 10px 24px rgba(var(--tint-rgb),.12);
+    animation:panelIn .35s var(--spring);
+  }
+  .extra-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .extra-head b{font-size:15px;font-weight:800;letter-spacing:-.015em}
+  .extra-remove{
+    width:36px;height:36px;min-height:36px;flex:none;border-radius:50%;
+    border:1px solid rgba(255,59,48,.35);background:rgba(255,59,48,.09);
+    color:var(--danger);font-size:14px;font-weight:800;box-shadow:var(--spec);
+    transition:transform .2s var(--spring);
+  }
+  .extra-remove:active{transform:scale(.88)}
+  .extra-amt{margin:2px 2px 0;text-align:right;font-size:14.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .extra-amt b{color:var(--teal);font-size:17px}
+  .add-extra-btn{width:100%;margin-top:14px;padding:14px;font-size:15px;border-radius:18px}
+  .add-extra-btn[hidden]{display:none}
+  @media (max-width:560px){
+    .made-toggle{margin-bottom:12px}
+    .extra-ask{margin-top:16px;padding:14px;border-radius:22px}
+    .extra-card{padding:13px;border-radius:18px}
+    .extra-q{font-size:16px}
+  }
 
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .chip{
@@ -1383,6 +1429,11 @@
       <section class="panel" data-panel="2">
         <h1 class="q">RIMLESS kitne hue?</h1>
         <p class="qsub">Is mahine <b>Rimless</b> fitting kitni hui? Sirf quantity daalo, amount khud banega.</p>
+        <div class="seg2 made-toggle" role="group" aria-label="Rimless bana hai ya nahi">
+          <button type="button" data-made="0:yes">✓ Bana hai</button>
+          <button type="button" data-made="0:no">Nahi bana</button>
+        </div>
+        <div class="item-zone">
         <div><span class="rate-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Rate fixed: <span id="rateBadge0"></span> / fitting</span></div>
         <div class="big-input">
           <button class="stepper" type="button" data-qty-step="0:-1" aria-label="Rimless quantity ek kam">−</button>
@@ -1396,6 +1447,9 @@
           </div>
           <div class="al-val" id="amt0">Rs. 0</div>
         </div>
+        </div>
+        <p class="off-note">Theek hai — <b>Rimless</b> is bill me nahi aayega.</p>
+        <p class="zero-note" id="zeroNote0">Quantity <b>0</b> hai — ye bill me nahi aayega.</p>
         <p class="err" id="err2" role="alert"></p>
         <div class="nav">
           <button class="btn btn-ghost" type="button" data-back="1">← Peeche</button>
@@ -1408,6 +1462,11 @@
       <section class="panel" data-panel="3">
         <h1 class="q">DIAMOND CUT kitne hue?</h1>
         <p class="qsub">Ab <b>Diamond Cut</b> ki quantity daalo. Amount khud ban jayega.</p>
+        <div class="seg2 made-toggle" role="group" aria-label="Diamond Cut bana hai ya nahi">
+          <button type="button" data-made="1:yes">✓ Bana hai</button>
+          <button type="button" data-made="1:no">Nahi bana</button>
+        </div>
+        <div class="item-zone">
         <div><span class="rate-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Rate fixed: <span id="rateBadge1"></span> / fitting</span></div>
         <div class="big-input">
           <button class="stepper" type="button" data-qty-step="1:-1" aria-label="Diamond Cut quantity ek kam">−</button>
@@ -1421,7 +1480,20 @@
           </div>
           <div class="al-val" id="amt1">Rs. 0</div>
         </div>
+        </div>
+        <p class="off-note">Theek hai — <b>Diamond Cut</b> is bill me nahi aayega.</p>
+        <p class="zero-note" id="zeroNote1">Quantity <b>0</b> hai — ye bill me nahi aayega.</p>
         <p class="running" id="runningTotal"></p>
+        <div class="extra-ask">
+          <p class="extra-q">Koi aur item add karna hai?</p>
+          <p class="extra-sub">Rimless / Diamond Cut ke alawa kuch aur bana ho to add kar do.</p>
+          <div class="seg2 made-toggle" role="group" aria-label="Koi aur item add karna hai ya nahi">
+            <button type="button" data-extra-choice="no">Nahi</button>
+            <button type="button" data-extra-choice="yes">Haan, add karo</button>
+          </div>
+          <div id="extraList"></div>
+          <button class="btn btn-ghost add-extra-btn" id="addExtraBtn" type="button" hidden>+ Aur item add karo</button>
+        </div>
         <p class="err" id="err3" role="alert"></p>
         <div class="nav">
           <button class="btn btn-ghost" type="button" data-back="2">← Peeche</button>
@@ -1710,12 +1782,12 @@
       <h3><span class="hs-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>Bill kaise banayein</h3>
       <ol class="help-steps">
         <li><b>Bill number</b> — pichle bill se ek zyada number khud suggest hota hai. Sahi ho to bas <b>Aage Badho</b> dabao, alag chahiye to number badal do ya <b>+ / −</b> dabao.</li>
-        <li><b>RIMLESS quantity</b> — is mahine Rimless fitting kitni hui, sirf woh number daalo. Rate fixed hai, amount (quantity × rate) khud ban jayega.</li>
-        <li><b>DIAMOND CUT quantity</b> — waisa hi, sirf quantity daalo. Dono ka total bhi saath-saath dikhta rahega.</li>
+        <li><b>RIMLESS quantity</b> — is mahine Rimless fitting kitni hui, sirf woh number daalo. Rate fixed hai, amount (quantity × rate) khud ban jayega. Rimless bana hi nahi to upar <b>Nahi bana</b> chuno — woh bill me aayega hi nahi.</li>
+        <li><b>DIAMOND CUT quantity</b> — waisa hi, sirf quantity daalo (ya <b>Nahi bana</b> chuno). Uske baad puchega <b>“Koi aur item add karna hai?”</b> — Haan chuno to naam, rate aur quantity daalkar jitne chaaho extra item add kar sakte ho, <b>✕</b> se hata bhi sakte ho.</li>
         <li><b>Dates</b> — mahina chuno (Pichla / Ye / Agla Mahina), <b>From</b>, <b>To</b> aur <b>bill date</b> khud set ho jayegi. Chaaho to teeno tareekhein alag-alag badal bhi sakte ho.</li>
       </ol>
       <p>Phir <b>Bill Banao</b> dabao — bill ka preview bilkul asli Word file wale format me dikhega. Kuch galat lage to usi line par tap karke wapas jaakar badal do.</p>
-      <div class="help-note">Kisi mahine koi fitting hui hi nahi? Us quantity me <b>0</b> daal do, bill phir bhi ban jayega.</div>
+      <div class="help-note">Kisi mahine koi fitting hui hi nahi? <b>Nahi bana</b> chuno ya quantity me <b>0</b> daal do — woh item bill par bilkul nahi aayega, baaki bill normal banega.</div>
     </section>
 
     <section class="help-sec">
@@ -1841,9 +1913,10 @@
       partyName:"Carl Zeiss India (Banglore) Private Limited",
       partyAddress:"Plot No. 03, Jigani Link Road,\nBommasandra Industrial Area,\nBanglore \u2013 560 099",
       items:[
-        {name:"Lens Fitting Charges \u2013", label:"RIMLESS", note:"As Per Agreement Up To 400 Per Fitting Charges", qty:19, rate:400, calcStyle:"spaced"},
-        {name:"Lens Fitting charges \u2014", label:"DIAMOND CUT", note:"As per agreement up to 1500 of diamond cut per fitting Charges", qty:14, rate:1500, calcStyle:"tight"}
+        {name:"Lens Fitting Charges \u2013", label:"RIMLESS", note:"As Per Agreement Up To 400 Per Fitting Charges", qty:19, rate:400, calcStyle:"spaced", included:true},
+        {name:"Lens Fitting charges \u2014", label:"DIAMOND CUT", note:"As per agreement up to 1500 of diamond cut per fitting Charges", qty:14, rate:1500, calcStyle:"tight", included:true}
       ],
+      extraItems:[],
       forName:"GLAZING CENTRE",
       vendorCode:"0006816565",
       showVendor:true,
@@ -1864,6 +1937,7 @@
         for(var k in d){ if(parsed[k] !== undefined) d[k] = parsed[k]; }
         if(!Array.isArray(d.items) || d.items.length < 2) d.items = defaults().items;
         d.items = d.items.slice(0, 2);
+        if(!Array.isArray(d.extraItems)) d.extraItems = [];
         persisted = d;
       }
     }
@@ -1970,8 +2044,45 @@
     }
     return lines;
   }
-  function itemAmt(i, st){ st = st || state; return num(st.items[i].qty) * num(st.items[i].rate); }
-  function total(st){ return itemAmt(0, st) + itemAmt(1, st); }
+  function amtOf(it){ return num(it.qty) * num(it.rate); }
+  function itemAmt(i, st){
+    st = st || state;
+    return st.items[i].included === false ? 0 : amtOf(st.items[i]);
+  }
+  /* extra item ko bill wale format me badlo — naam, rate, quantity bas */
+  function extraAsItem(ex){
+    var nm = String(ex.name || "").trim();
+    return {
+      name: nm + (/[\u2013\u2014-]$/.test(nm) ? "" : " \u2013"),
+      label: nm.toUpperCase(), note:"", qty:num(ex.qty), rate:num(ex.rate),
+      calcStyle:"spaced", extra:true
+    };
+  }
+  /* bill me sach me aane wale items: "Nahi bana" wala aur quantity 0
+     wala bilkul nahi aata — preview, export, total sab yahi se banta hai */
+  function billItems(st){
+    st = st || state;
+    var out = [];
+    (st.items || []).forEach(function(it){
+      if(it.included !== false && it.qty !== "" && it.qty != null && num(it.qty) > 0) out.push(it);
+    });
+    (Array.isArray(st.extraItems) ? st.extraItems : []).forEach(function(ex){
+      if(ex && String(ex.name || "").trim() && num(ex.qty) > 0) out.push(extraAsItem(ex));
+    });
+    return out;
+  }
+  function total(st){
+    return billItems(st).reduce(function(sum, it){ return sum + amtOf(it); }, 0);
+  }
+  function normalizeBill(st){
+    if(!st) return st;
+    if(!Array.isArray(st.items)) st.items = defaults().items;
+    st.items.forEach(function(it){ if(it.included === undefined) it.included = true; });
+    if(!Array.isArray(st.extraItems)) st.extraItems = [];
+    st.extraItems = st.extraItems.filter(function(ex){ return ex && typeof ex === "object"; })
+      .map(function(ex){ return {name:String(ex.name || ""), rate:ex.rate, qty:ex.qty}; });
+    return st;
+  }
 
   function words(n){
     n = Math.round(n);
@@ -2022,7 +2133,9 @@
     state.fromDate = md.from;
     state.toDate = md.to;
     state.billDate = md.to;
-    state.items.forEach(function(it){ it.qty = ""; });
+    state.items.forEach(function(it){ it.qty = ""; it.included = true; });
+    state.extraItems = [];
+    renderExtraItems();
     state.fileAuto = true;
     exported = false;
     currentRecordId = null;
@@ -2051,6 +2164,7 @@
     persisted.items = state.items.map(function(it, i){
       var copy = clone(it);
       copy.qty = persisted.items[i] ? persisted.items[i].qty : 0;
+      copy.included = persisted.items[i] ? persisted.items[i].included !== false : true;
       return copy;
     });
     clearTimeout(saveTimer);
@@ -2059,6 +2173,7 @@
   function finalize(){
     persisted = clone(state);
     persisted.items.forEach(function(it){ it.qty = num(it.qty); });
+    (persisted.extraItems || []).forEach(function(ex){ ex.qty = num(ex.qty); ex.rate = num(ex.rate); });
     exported = true;
     persistNow();
     saveCurrentBill(true);
@@ -2084,11 +2199,18 @@
   function billSnapshot(){
     var snap = clone(state);
     snap.items.forEach(function(it){ it.qty = num(it.qty); });
+    (snap.extraItems || []).forEach(function(ex){ ex.qty = num(ex.qty); ex.rate = num(ex.rate); });
     return snap;
   }
   function saveCurrentBill(force){
     if(!state || !String(state.billNo || "").trim()) return false;
-    if(state.items.some(function(it){ return it.qty === "" || it.qty == null; })) return false;
+    if(state.items.some(function(it){
+      return it.included !== false && (it.qty === "" || it.qty == null);
+    })) return false;
+    if((state.extraItems || []).some(function(ex){
+      return !String(ex.name || "").trim() || !(num(ex.rate) > 0) || !(num(ex.qty) > 0);
+    })) return false;
+    if(!billItems(state).length) return false;
     if(!state.fromDate || !state.toDate || !state.billDate) return false;
     var snap = billSnapshot();
     var signature = JSON.stringify(snap);
@@ -2161,14 +2283,15 @@
   /* ---------- preview (exact original format) ---------- */
   function sheetHtml(st){
     st = st || state;
-    var rows = st.items.map(function(it, i){
+    var list = billItems(st);
+    var rows = list.map(function(it, i){
       var desc = itemDescLines(it).map(function(ln){
         var big = (i === 0 && ln.first) ? "" : " big";
         return "<div class='desc-line" + big + "'>" + esc(ln.text) + "</div>";
       }).join("");
       return "<tr class='item'><td class='sno" + (i===0?"":" big") + "'>" + (i+1) + "</td>" +
         "<td>" + desc + "</td>" +
-        "<td class='amt big'>" + esc(plain(itemAmt(i, st))) + "</td></tr>";
+        "<td class='amt big'>" + esc(plain(amtOf(it))) + "</td></tr>";
     }).join("");
     var partyLines = esc(st.partyAddress).replace(/\n/g, "<br>");
     var t = total(st);
@@ -2188,7 +2311,9 @@
       "<table class='bill'><tbody>" +
       "<tr class='empty'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
       rows +
-      "<tr class='spacer'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
+      "<tr class='spacer'><td class='sno' style='height:" +
+        (list.length <= 2 ? "6.2" : (list.length === 3 ? "2.2" : "0.4")) +
+        "cqw'></td><td></td><td class='amt'></td></tr>" +
       "<tr class='total'><td class='sno'></td><td>Total Amount</td><td class='amt big'>" + esc(plain(t)) + "</td></tr>" +
       "<tr class='empty'><td class='sno'></td><td></td><td class='amt'></td></tr>" +
       "</tbody></table>" +
@@ -2216,6 +2341,7 @@
     if(state.fileAuto) state.fileName = autoFileName();
   }
   function qtyText(i){
+    if(state.items[i].included === false) return "Nahi bana";
     return state.items[i].qty === "" || state.items[i].qty == null ? "—" : plain(state.items[i].qty);
   }
   /* Box focused ho tab bhi bahar se badli value (plus/minus button, month
@@ -2241,12 +2367,32 @@
     $("fullBillNo").textContent = state.billPrefix + state.billNo;
     /* step 2 + 3 */
     [0,1].forEach(function(i){
+      var off = state.items[i].included === false;
+      var panel = document.querySelector("[data-panel='" + (i + 2) + "']");
+      if(panel) panel.classList.toggle("item-off", off);
+      document.querySelectorAll("[data-made^='" + i + ":']").forEach(function(b){
+        b.classList.toggle("active", (b.getAttribute("data-made") === i + ":no") === off);
+      });
       $("rateBadge" + i).textContent = "Rs. " + fmt(state.items[i].rate);
       syncQtyInput($("wQty" + i), state.items[i].qty);
-      $("calc" + i).textContent = qtyText(i) + " × Rs. " + fmt(state.items[i].rate) + " (fixed rate)";
+      $("calc" + i).textContent = off ? "Bill me nahi aayega"
+        : qtyText(i) + " × Rs. " + fmt(state.items[i].rate) + " (fixed rate)";
       $("amt" + i).textContent = "Rs. " + fmt(itemAmt(i));
+      $("zeroNote" + i).classList.toggle("show",
+        !off && state.items[i].qty !== "" && state.items[i].qty != null && num(state.items[i].qty) === 0);
     });
-    $("runningTotal").innerHTML = "Rimless + Diamond Cut mila ke abhi tak: <b>Rs. " + fmt(total()) + "</b>";
+    $("runningTotal").innerHTML = "Abhi tak ka total: <b>Rs. " + fmt(total()) + "</b>";
+    /* extra items: toggle + har card ka amount (inputs dobara nahi bante) */
+    var hasExtra = (state.extraItems || []).length > 0;
+    document.querySelectorAll("[data-extra-choice]").forEach(function(b){
+      b.classList.toggle("active", (b.getAttribute("data-extra-choice") === "yes") === hasExtra);
+    });
+    $("addExtraBtn").hidden = !hasExtra;
+    document.querySelectorAll("[data-extra-amt]").forEach(function(el){
+      var ex = (state.extraItems || [])[parseInt(el.getAttribute("data-extra-amt"), 10)];
+      el.innerHTML = ex ? esc(plain(num(ex.qty))) + " × Rs. " + esc(fmt(num(ex.rate))) +
+        " = <b>Rs. " + esc(fmt(num(ex.qty) * num(ex.rate))) + "</b>" : "";
+    });
     /* step 4 */
     syncInput($("wMonth"), String(state.fromDate || "").slice(0,7));
     syncInput($("wFrom"), state.fromDate || "");
@@ -2265,6 +2411,8 @@
       "<button type='button' class='sum-chip' data-goto='1'>Bill No. <b>" + esc(state.billNo) + "</b></button>" +
       "<button type='button' class='sum-chip' data-goto='2'>Rimless <b>" + esc(qtyText(0)) + "</b></button>" +
       "<button type='button' class='sum-chip' data-goto='3'>Diamond Cut <b>" + esc(qtyText(1)) + "</b></button>" +
+      ((state.extraItems || []).length
+        ? "<button type='button' class='sum-chip' data-goto='3'>Extra item <b>" + state.extraItems.length + "</b></button>" : "") +
       "<button type='button' class='sum-chip' data-goto='4'>Dates <b>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + "</b></button>";
     var activeSummary = document.querySelector(".panel.active [data-summary]");
     if(activeSummary && activeSummary._html !== chipsHtml){
@@ -2276,10 +2424,25 @@
     var fromD = state.fromDate ? new Date(state.fromDate + "T00:00:00") : null;
     var monthLabel = fromD && !isNaN(fromD.getTime())
       ? MONTH_NAMES[fromD.getMonth()] + " " + fromD.getFullYear() : "";
+    function fixedRow(i, label){
+      var it = state.items[i];
+      if(it.included === false || !(num(it.qty) > 0))
+        return "<button type='button' class='sum-row' data-goto='" + (i + 2) + "'><span class='sr-l'><b>" + label +
+          "</b> — " + (it.included === false ? "nahi bana" : "quantity 0") +
+          ", bill me nahi hai</span><span class='sr-edit'>Badlo ✎</span></button>";
+      return "<button type='button' class='sum-row' data-goto='" + (i + 2) + "'><span class='sr-l'><b>" + label +
+        "</b> — " + esc(qtyText(i)) + " × Rs. " + fmt(it.rate) + " (fixed)</span><span class='sr-v'>Rs. " +
+        fmt(itemAmt(i)) + "</span></button>";
+    }
+    var extraRows = (state.extraItems || []).map(function(ex){
+      return "<button type='button' class='sum-row' data-goto='3'><span class='sr-l'><b>" +
+        esc(String(ex.name || "").trim().toUpperCase()) + "</b> — " + esc(plain(num(ex.qty))) +
+        " × Rs. " + fmt(num(ex.rate)) + "</span><span class='sr-v'>Rs. " +
+        fmt(num(ex.qty) * num(ex.rate)) + "</span></button>";
+    }).join("");
     var finalHtml =
       "<button type='button' class='sum-row' data-goto='1'><span class='sr-l'>Bill Number<br><b>" + esc(state.billPrefix + state.billNo) + "</b></span><span class='sr-edit'>Badlo ✎</span></button>" +
-      "<button type='button' class='sum-row' data-goto='2'><span class='sr-l'><b>RIMLESS</b> — " + esc(qtyText(0)) + " × Rs. " + fmt(state.items[0].rate) + " (fixed)</span><span class='sr-v'>Rs. " + fmt(itemAmt(0)) + "</span></button>" +
-      "<button type='button' class='sum-row' data-goto='3'><span class='sr-l'><b>DIAMOND CUT</b> — " + esc(qtyText(1)) + " × Rs. " + fmt(state.items[1].rate) + " (fixed)</span><span class='sr-v'>Rs. " + fmt(itemAmt(1)) + "</span></button>" +
+      fixedRow(0, "RIMLESS") + fixedRow(1, "DIAMOND CUT") + extraRows +
       "<button type='button' class='sum-row' data-goto='4'><span class='sr-l'>Period" + (monthLabel ? " — <b>" + esc(monthLabel) + "</b>" : "") + "<br>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + " · Bill date " + esc(fmtDate(state.billDate)) + "</span><span class='sr-edit'>Badlo ✎</span></button>";
     if($("finalSummary")._html !== finalHtml){
       $("finalSummary")._html = finalHtml;
@@ -2327,10 +2490,22 @@
     }
     if(n === 2 || n === 3){
       var i = n - 2;
-      if(state.items[i].qty === "" || state.items[i].qty == null)
-        return (i === 0 ? "Rimless" : "Diamond Cut") + " ki quantity daal do. Agar is mahine ek bhi nahi hua to 0 daal do.";
-      if(num(state.items[i].qty) < 0) return "Quantity minus me nahi ho sakti.";
-      if(num(state.items[i].qty) % 1 !== 0) return "Quantity poora number daalo, jaise 19 ya 0.";
+      if(state.items[i].included !== false){
+        if(state.items[i].qty === "" || state.items[i].qty == null)
+          return (i === 0 ? "Rimless" : "Diamond Cut") + " ki quantity daal do — ya upar “Nahi bana” chuno, phir woh bill me nahi aayega.";
+        if(num(state.items[i].qty) < 0) return "Quantity minus me nahi ho sakti.";
+        if(num(state.items[i].qty) % 1 !== 0) return "Quantity poora number daalo, jaise 19 ya 0.";
+      }
+    }
+    if(n === 3){
+      var badExtra = (state.extraItems || []).some(function(ex){
+        return !String(ex.name || "").trim() || !(num(ex.rate) > 0) ||
+               !(num(ex.qty) > 0) || num(ex.qty) % 1 !== 0;
+      });
+      if(badExtra)
+        return "Extra item ka naam, rate aur quantity (1 ya zyada) bhar do — ya ✕ dabakar woh item hata do.";
+      if(!billItems(state).length)
+        return "Bill me kam se kam ek item hona chahiye — Rimless, Diamond Cut, ya koi extra item add karo.";
     }
     if(n === 4){
       if(!state.fromDate || !state.toDate || !state.billDate) return "Teeno dates bhar do.";
@@ -2361,6 +2536,7 @@
     try{ window.scrollTo({top: 0, left: 0, behavior: "instant"}); }
     catch(e){ window.scrollTo(0, 0); }
     var focusId = {1:"wBillNo", 2:"wQty0", 3:"wQty1", 4:"wMonth"}[n];
+    if((n === 2 || n === 3) && state.items[n - 2].included === false) focusId = null;
     /* phone par keyboard khud na khule — layout jump/jitter hota hai */
     if(focusId && booted && finePointer){
       requestAnimationFrame(function(){
@@ -2389,6 +2565,13 @@
     if(e.key === "Enter" && step < 5 && !drawerOpen && !helpOpen && !billsOpen &&
        !$("modalBg").classList.contains("open")){
       var tag = (e.target && e.target.tagName) || "";
+      if(tag === "INPUT" && e.target.hasAttribute("data-extra")){
+        e.preventDefault();
+        var fields = Array.prototype.slice.call(document.querySelectorAll("[data-extra]"));
+        var nxt = fields[fields.indexOf(e.target) + 1];
+        if(nxt) nxt.focus(); else goStep(step + 1);
+        return;
+      }
       if(tag === "INPUT" && e.target.type !== "date" && e.target.type !== "month"){
         e.preventDefault();
         goStep(step + 1);
@@ -2421,6 +2604,7 @@
     $("wQty" + i).addEventListener("input", function(){
       var v = $("wQty" + i).value;
       state.items[i].qty = v === "" ? "" : num(v);
+      if(num(v) > 0) state.items[i].included = true;
       showError(i + 2, "");
       scheduleUpdate();
     });
@@ -2431,12 +2615,102 @@
       var i = parseInt(parts[0], 10), delta = parseInt(parts[1], 10);
       var cur = state.items[i].qty === "" ? 0 : num(state.items[i].qty);
       state.items[i].qty = Math.max(0, cur + delta);
+      if(state.items[i].qty > 0) state.items[i].included = true;
       /* quantity box me turant dikhao — input focused ho tab bhi, warna
          sirf amount badhta dikhta hai aur quantity wahi purani lagti hai */
       $("wQty" + i).value = state.items[i].qty;
       showError(i + 2, "");
       scheduleUpdate();
     });
+  });
+
+  /* Bana hai / Nahi bana */
+  document.querySelectorAll("[data-made]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.getAttribute("data-made").split(":");
+      var i = parseInt(parts[0], 10);
+      state.items[i].included = parts[1] === "yes";
+      showError(i + 2, "");
+      if(userTapped && navigator.vibrate) try{ navigator.vibrate(5); }catch(e){}
+      updateWizard();
+    });
+  });
+
+  /* ---------- extra items: Diamond Cut ke baad, jitne chaaho ---------- */
+  function renderExtraItems(){
+    var list = (state && state.extraItems) || [];
+    $("extraList").innerHTML = list.map(function(ex, i){
+      return "<div class='extra-card'>" +
+        "<div class='extra-head'><b>Extra Item " + (i + 1) + "</b>" +
+        "<button type='button' class='extra-remove' data-extra-remove='" + i +
+        "' aria-label='Extra item " + (i + 1) + " hatao'>✕</button></div>" +
+        "<div class='field'><label>Item ka naam</label>" +
+        "<input type='text' autocomplete='off' placeholder='Jaise: Polishing' aria-label='Extra item " + (i + 1) +
+        " ka naam' data-extra='" + i + ":name' value='" + esc(ex.name) + "'></div>" +
+        "<div class='grid2'>" +
+          "<div class='field'><label>Rate (Rs.)</label>" +
+          "<input type='number' min='0' step='any' inputmode='decimal' placeholder='0' aria-label='Extra item " + (i + 1) +
+          " ka rate' data-extra='" + i + ":rate' value='" + esc(ex.rate) + "'></div>" +
+          "<div class='field'><label>Quantity</label>" +
+          "<input type='number' min='0' step='1' inputmode='numeric' placeholder='0' aria-label='Extra item " + (i + 1) +
+          " ki quantity' data-extra='" + i + ":qty' value='" + esc(ex.qty) + "'></div>" +
+        "</div>" +
+        "<p class='extra-amt' data-extra-amt='" + i + "'></p>" +
+        "</div>";
+    }).join("");
+  }
+  function addExtraItem(){
+    if(!Array.isArray(state.extraItems)) state.extraItems = [];
+    state.extraItems.push({name:"", rate:"", qty:""});
+    showError(3, "");
+    renderExtraItems();
+    updateWizard();
+    var inp = document.querySelector("[data-extra='" + (state.extraItems.length - 1) + ":name']");
+    if(inp){
+      try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
+      /* naya card neeche wale glass bar ke peeche na chhupe */
+      setTimeout(function(){
+        var card = inp.closest(".extra-card");
+        if(card) card.scrollIntoView({block:"center", behavior:"smooth"});
+      }, 60);
+    }
+  }
+  document.querySelectorAll("[data-extra-choice]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var yes = btn.getAttribute("data-extra-choice") === "yes";
+      var has = (state.extraItems || []).length > 0;
+      if(yes && !has){ addExtraItem(); return; }
+      if(!yes && has){
+        openModal("Extra items hata dein?",
+          "Jo extra item add kiye hain woh bill se hat jayenge. Rimless aur Diamond Cut waise hi rahenge.",
+          "Haan, hata do", function(){
+            state.extraItems = [];
+            showError(3, "");
+            renderExtraItems();
+            updateWizard();
+          });
+      }
+    });
+  });
+  $("addExtraBtn").addEventListener("click", addExtraItem);
+  $("extraList").addEventListener("input", function(e){
+    var inp = e.target.closest("[data-extra]");
+    if(!inp) return;
+    var parts = inp.getAttribute("data-extra").split(":");
+    var ex = state.extraItems[parseInt(parts[0], 10)];
+    if(!ex) return;
+    ex[parts[1]] = parts[1] === "name" ? inp.value : (inp.value === "" ? "" : num(inp.value));
+    showError(3, "");
+    scheduleUpdate();
+  });
+  $("extraList").addEventListener("click", function(e){
+    var rm = e.target.closest("[data-extra-remove]");
+    if(!rm) return;
+    state.extraItems.splice(parseInt(rm.getAttribute("data-extra-remove"), 10), 1);
+    showError(3, "");
+    renderExtraItems();
+    updateWizard();
+    toast("Item hat gaya", "Woh bill me nahi aayega", "info");
   });
 
   function setMonth(y, m){
@@ -2725,9 +2999,9 @@
     y += 15;
     var mainTop = y;
     var descW = COL_AMT - COL_SNO - 10;
-    var dividerY = 0;
-    state.items.forEach(function(it, i){
-      if(i > 0) dividerY = y + 2;
+    var dividerYs = [];
+    billItems(state).forEach(function(it, i){
+      if(i > 0) dividerYs.push(y + 2);
       var startY = y;
       var dy = y + 13;
       itemDescLines(it).forEach(function(ln){
@@ -2738,10 +3012,10 @@
         });
       });
       ops.push({text:String(i+1), x:LX + 5, y:startY + 13, size:(i===0?10:12), align:"left"});
-      ops.push({text:plain(itemAmt(i)), x:COL_AMT + 5, y:startY + 13, size:12, align:"left"});
+      ops.push({text:plain(amtOf(it)), x:COL_AMT + 5, y:startY + 13, size:12, align:"left"});
       y = dy + 8;
     });
-    if(dividerY) lines.push({x1:LX,y1:dividerY,x2:RX,y2:dividerY});
+    dividerYs.forEach(function(dy2){ lines.push({x1:LX,y1:dy2,x2:RX,y2:dy2}); });
     var mainH = y - mainTop;
     if(mainH < 172) y += (172 - mainH);
     var totalTop = y; y += 15;
@@ -2982,7 +3256,7 @@
       if(state.subject) body += wPara(state.subject, {after:0, jc:"center"});
 
       /* har item apni row me — beech me box divider line aati hai, Word file jaisi */
-      var itemRows = state.items.map(function(it, i){
+      var itemRows = billItems(state).map(function(it, i){
         var lines = itemDescLines(it);
         var snoParas = [wPara(String(i+1), {sz:(i===0?20:24), after:21})];
         var descParas = [wPara(lines[0].text, {sz:(i===0?20:24), after:0})];
@@ -2990,7 +3264,7 @@
           var big = !(i === 0 && lines[k].first);
           descParas.push(wPara(lines[k].text, {sz:(big?24:20), after:(k===lines.length-1?1:11)}));
         }
-        var amtParas = [wPara(plain(itemAmt(i)), {sz:24, after:0})];
+        var amtParas = [wPara(plain(amtOf(it)), {sz:24, after:0})];
         return "<w:tr><w:trPr><w:trHeight w:val='1720' w:hRule='atLeast'/></w:trPr>" +
           wCell(snoParas,806) + wCell(descParas,6933) + wCell(amtParas,1586) + "</w:tr>";
       }).join("");
@@ -3074,7 +3348,7 @@
   /* kisi saved bill ko bina current draft bigade export/share karo */
   function withBill(bill, fn){
     var prev = state;
-    state = clone(bill);
+    state = normalizeBill(clone(bill));
     try{ return fn(); }
     finally{ state = prev; }
   }
@@ -3571,6 +3845,8 @@
     var keep = state ? {
       billNo:state.billNo, fromDate:state.fromDate, toDate:state.toDate, billDate:state.billDate,
       qty:[state.items[0].qty, state.items[1].qty],
+      included:[state.items[0].included !== false, state.items[1].included !== false],
+      extraItems:clone(state.extraItems || []),
       fileName:state.fileName, fileAuto:state.fileAuto
     } : null;
     var keepStep = step;
@@ -3582,6 +3858,10 @@
       state.billDate = keep.billDate;
       state.items[0].qty = keep.qty[0];
       state.items[1].qty = keep.qty[1];
+      state.items[0].included = keep.included[0];
+      state.items[1].included = keep.included[1];
+      state.extraItems = keep.extraItems;
+      renderExtraItems();
       state.fileName = keep.fileName;
       state.fileAuto = keep.fileAuto;
       refreshAuto();
@@ -3793,7 +4073,8 @@
       var b = r.bill;
       var hay = ((b.billPrefix || "") + (b.billNo || "") + " " + monthLabelOf(b) + " " +
         fmtDate(b.fromDate) + " " + fmtDate(b.toDate) + " " + baseFileName(b) + " " +
-        plain(total(b)) + " " + fmt(total(b))).toLowerCase();
+        plain(total(b)) + " " + fmt(total(b)) + " " +
+        billItems(b).map(function(it){ return it.label; }).join(" ")).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
     if(!savedBills.length){
@@ -3817,7 +4098,11 @@
         "<span class='bc-main'>" +
           "<span class='bc-title'>Bill No. " + esc(b.billNo) + (monthLabelOf(b) ? " · " + esc(monthLabelOf(b)) : "") + "</span>" +
           "<span class='bc-sub' style='display:block'>" + esc(fmtDate(b.fromDate)) + " → " + esc(fmtDate(b.toDate)) +
-          " · Rimless " + esc(plain(b.items[0].qty)) + " · Diamond Cut " + esc(plain(b.items[1].qty)) + "</span>" +
+          (billItems(b).length
+            ? " · " + billItems(b).map(function(it){
+                return esc(it.label) + " " + esc(plain(it.qty));
+              }).join(" · ")
+            : "") + "</span>" +
         "</span>" +
         "<span class='bc-amt'><b>Rs. " + fmt(total(b)) + "</b><span>" + esc(savedWhen(r.savedAt)) + "</span></span>" +
         "<span class='bc-chev' aria-hidden='true'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m9 5 7 7-7 7'/></svg></span>" +
@@ -3893,7 +4178,8 @@
   $("openSavedBtn").addEventListener("click", function(){
     var rec = findRecord(detailRecordId);
     if(!rec) return;
-    state = clone(rec.bill);
+    state = normalizeBill(clone(rec.bill));
+    renderExtraItems();
     currentRecordId = rec.id;
     lastSavedSignature = JSON.stringify(billSnapshot());
     exported = true;
