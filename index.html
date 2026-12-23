@@ -300,6 +300,28 @@
   }
   .btn-danger{background:rgba(255,59,48,.1);border-color:rgba(255,59,48,.4);color:var(--danger);box-shadow:var(--spec)}
   .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  /* ---------- button visibility: jo applicable nahi, woh dikhe hi nahi ----------
+     [hidden] hamesha jeetega (.btn ki display:inline-flex se bhi), isliye
+     chhupa button khaali jagah bhi nahi chhodta. */
+  [hidden]{display:none !important}
+  /* install banner sirf pehle step par — baaki steps par kaam ka nahi */
+  body:not([data-step="1"]) .install-banner{display:none}
+  /* nav me ek hi button bache (Aage chhupa ho) to woh puri chaudaai le */
+  .nav:has(>button[hidden])>button:not([hidden]),
+  .qr-stage-nav:has(>button[hidden])>button:not([hidden]),
+  .party-form .pf-actions:has(>button[hidden])>button:not([hidden]){flex:1 1 auto !important}
+  .nav:not(:has(>button:not([hidden]))),
+  .qr-stage-nav:not(:has(>button:not([hidden]))),
+  .party-form .pf-actions:not(:has(>button:not([hidden]))){display:none}
+  /* card me ek hi action bache to puri row, aadhi khaali jagah nahi */
+  .pc-actions.pc-n1{grid-template-columns:minmax(0,1fr)}
+  .pc-actions.pc-n1 .btn:first-child{grid-column:auto}
+  /* ek hi profile ho to profile select bekaar — sirf + Nayi Profile */
+  .profile-switch:has(select[hidden]) .btn{flex:1 1 auto}
+  /* khaali note/status jagah na ghare */
+  .pay-status:empty,.words:empty,.running:empty,.party-detail:empty,
+  .saved-note:empty,.g-last:empty,.extra-amt:empty,.pay-qr-caption:empty,
+  .summary-strip:empty{display:none}
   .btn svg{flex:none}
 
   /* ---------- layout ---------- */
@@ -411,7 +433,7 @@
   /* Bana hai / Nahi bana — ek tap, item bill se gayab */
   .made-toggle{margin-bottom:16px}
   .item-zone{transition:opacity .3s var(--ease), filter .3s var(--ease)}
-  .panel.item-off .item-zone{opacity:.35;filter:saturate(.35);pointer-events:none}
+  .panel.item-off .item-zone{display:none}
   .off-note,.zero-note{
     display:none;margin:14px 0 0;border-radius:var(--r-md);padding:12px 16px;
     font-size:14px;font-weight:700;line-height:1.5;color:var(--ink2);
@@ -552,12 +574,14 @@
   }
   .preview-label span:last-child{word-break:break-all;text-align:right;color:var(--muted);font-weight:650}
   .a4{
-    background:#fff !important;color:#000 !important;color-scheme:light;width:100%;max-width:720px;margin:0 auto;aspect-ratio:8.5/11;
+    background:#fff !important;color:#000 !important;color-scheme:light;width:100%;max-width:720px;margin:0 auto;
     border-radius:12px;overflow:hidden;container-type:inline-size;
     box-shadow:0 28px 64px rgba(var(--scrim-rgb),.28), 0 6px 18px rgba(var(--scrim-rgb),.16), inset 0 0 0 1px rgba(0,0,0,.08);
   }
   .sheet{
-    height:100%;padding:9.2cqw 11.8cqw 5cqw 11.65cqw;font-weight:700;font-size:1.634cqw;
+    /* height fixed nahi: lamba caption / zyada item ho to sheet lambi ho
+       jayegi, QR ke upar-neeche ka text page ke kinare se katega nahi */
+    min-height:129.41cqw;padding:9.2cqw 11.8cqw 5cqw 11.65cqw;font-weight:700;font-size:1.634cqw;
     font-family:"Aptos Display","Segoe UI",Calibri,Arial,sans-serif;
     display:flex;flex-direction:column;line-height:1.3;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   }
@@ -1903,7 +1927,9 @@
   .sheet .qr-block{display:flex;flex-direction:column;align-items:flex-start;gap:1.1cqw;margin-top:2.2cqw}
   .sheet .qr-img{width:14.8cqw;height:14.8cqw;flex:none;background:#fff}
   .sheet .qr-img svg,.sheet .qr-img img{width:100%;height:100%;display:block;object-fit:contain}
-  .sheet .qr-text{line-height:1.45;min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .sheet .qr-text{line-height:1.45;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .sheet .qr-text>*{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .sheet .amt-words{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
   .sheet .qr-text .qr-head{font-size:1.961cqw}
   .sheet .qr-text .qr-cap-amt{font-size:1.85cqw}
   .qr-ask{
@@ -2044,7 +2070,7 @@
      phir pura link wide, phir copy box, phir bill par lagana */
   .pay-qr-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
   .pay-qr-big{width:184px;height:184px;border-radius:20px}
-  .pay-qr-caption{margin-top:12px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+  .pay-qr-caption{margin-top:12px;line-height:1.5;max-width:100%;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
   .pay-qr-caption .cap-head{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.015em}
   .pay-qr-caption .cap-amt{display:block;font-size:15px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
   .pay-qr-caption .cap-upi{display:block;font-size:13px;font-weight:650;color:var(--muted)}
@@ -2214,7 +2240,7 @@
     .wrap{padding:0;max-width:none}
     .layout{display:block}
     .preview-col{display:block !important;position:static;margin:0}
-    .a4{width:8.5in;height:11in;max-width:none;aspect-ratio:auto;box-shadow:none;margin:0;border-radius:0}
+    .a4{width:8.5in;min-height:11in;max-width:none;box-shadow:none;margin:0;border-radius:0}
   }
   /* ===== iOS scroll indicator: smooth, flicker bilkul nahi =====
      Native indicator backdrop repaint se flicker karta tha; use
@@ -3203,7 +3229,7 @@
                   <button type="button" data-qr-amount-mode="fixed">Fixed Amount</button>
                   <button type="button" data-qr-amount-mode="unfixed">Unfixed QR</button>
                 </div>
-                <div class="qr-amt-row">
+                <div class="qr-amt-row" id="qrAmtRow">
                   <div class="qr-amt-input">
                     <span class="rs" aria-hidden="true">₹</span>
                     <input id="wQrAmount" type="text" inputmode="decimal" autocomplete="off" aria-label="QR amount, rupees me">
@@ -3240,10 +3266,10 @@
                 <p class="qr-caption-hint">Jo yahan likhoge wahi bill par QR ke neeche aayega — upar preview me turant dikhega, aur <b>“Bill Par QR Lagana”</b> dabane par bill par lag jayega. Khaali chhodoge to ye line nahi aayegi, Amount/UPI wali line rahegi. Text save ho jayega, agli baar yaad rahega.</p>
               </div>
               <button class="btn btn-ghost pay-download" id="downloadQrBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>QR Download Karo (optional)</button>
-              <span class="pay-link-label">PAYMENT FULL LINK</span>
+              <span class="pay-link-label" id="payLinkLabel">PAYMENT FULL LINK</span>
               <textarea class="pay-link-wide" id="upiLinkText" rows="3" readonly autocomplete="off" spellcheck="false" aria-label="UPI payment full link" placeholder="Payment link yahan pura dikhega"></textarea>
               <div class="pay-copy-box">
-                <div class="pay-actions">
+                <div class="pay-actions" id="payActions">
                   <button class="btn btn-primary pay-copy" id="copyUpiLinkBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyUpiLinkLabel">Link Copy Karo</span></button>
                   <a class="btn btn-ghost" id="openUpiLinkBtn" href="#" aria-label="UPI app me payment link kholo">UPI App Kholo</a>
                 </div>
@@ -3324,7 +3350,7 @@
         <input type="file" id="profileLogoFile" accept="image/*" hidden>
       </div>
       <div class="pf-actions" style="margin-top:14px">
-        <button class="btn btn-primary" id="profileSaveBtn" type="button">Profile Save Karo</button>
+        <button class="btn btn-primary" id="profileSaveBtn" type="button" hidden>Profile Save Karo</button>
         <button class="btn btn-ghost" id="profileCancelBtn" type="button" hidden>Cancel</button>
       </div>
     </div>
@@ -3392,7 +3418,7 @@
       <div class="field"><label for="partyFormAddress">Address (har line alag)</label><textarea id="partyFormAddress" rows="3" placeholder="Plot / Gali, Area, Sheher – PIN"></textarea></div>
       <div class="field"><label for="partyFormVendor">Vendor Code</label><input id="partyFormVendor" type="text" autocomplete="off" placeholder="Jaise: 0006816565"></div>
       <div class="pf-actions">
-        <button class="btn btn-primary" id="partySaveBtn" type="button">Party Save Karo</button>
+        <button class="btn btn-primary" id="partySaveBtn" type="button" hidden>Party Save Karo</button>
         <button class="btn btn-ghost" id="partyCancelBtn" type="button" hidden>Cancel</button>
       </div>
     </div>
@@ -3431,8 +3457,8 @@
     <div class="field">
       <label for="sbSubject">Subject line</label>
       <textarea id="sbSubject" rows="2"></textarea>
-      <p class="file-note">Dates badalte hi yeh line khud ban jati hai. Haath se likhoge to wahi fixed ho jayegi —
-        <button class="btn btn-ghost" id="subjectAutoBtn" type="button" style="min-height:38px;padding:6px 12px;font-size:13px">Date se dobara banao</button></p>
+      <p class="file-note"><span id="subjectAutoNote">Dates badalte hi yeh line khud ban jati hai. Haath se likhoge to wahi fixed ho jayegi.</span>
+        <button class="btn btn-ghost" id="subjectAutoBtn" type="button" style="min-height:38px;padding:6px 12px;font-size:13px" hidden>Date se dobara banao</button></p>
     </div>
     <label>Amount shabdon me dikhana hai? (Rupees … Only)</label>
     <div class="seg2" data-toggle="showWords">
@@ -3491,7 +3517,7 @@
         <span id="billsGoogleText">Google Backup: sign in karo, phir har bill khud backup hoga — tap karo.</span>
         <span class="g-mini-chev" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
       </button>
-      <div class="bills-tools">
+      <div class="bills-tools" id="billsTools">
         <div class="bills-search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="billsSearch" type="search" autocomplete="off" placeholder="Bill number ya mahina dhundho" aria-label="Saved bills dhundho">
@@ -5001,14 +5027,19 @@
         amtInput.value = plain(cfg.amount != null ? cfg.amount : total());
     }
     var resetBtn = $("qrAmtReset");
-    if(resetBtn) resetBtn.hidden = cfg.amountMode === "unfixed" || cfg.amount == null;
+    if(resetBtn) resetBtn.hidden = cfg.amountMode === "unfixed" || cfg.amount == null ||
+      cfg.amount === total();
+    /* unfixed me amount wala khaana hi nahi dikhega — party khud daalegi */
+    if($("qrAmtRow")) $("qrAmtRow").hidden = cfg.amountMode === "unfixed";
     var hint = $("qrAmtHint");
     if(hint){
       hint.innerHTML = cfg.amountMode === "unfixed"
         ? "<b>Unfixed QR:</b> amount lock nahi hoga — scan ya link khulne par party khud amount daalegi. Bill total abhi <b>" + amtText + "</b> hai."
-        : (cfg.amount != null
+        : (state.qrAmount != null && !(num(state.qrAmount) > 0)
+          ? "Fixed amount <b>0 se zyada</b> daal do — ya <b>Unfixed QR</b> chuno, party khud amount daalegi."
+          : (cfg.amount != null
           ? "Amount tumne badla hai — QR/link me <b>Rs. " + fmt(cfg.amount) + "</b> fixed rahega, scan par badla nahi jayega. Bill total <b>" + amtText + "</b> hai, wapas chahiye to <b>Bill Total</b> dabao."
-          : "Bill total <b>" + amtText + "</b> automatic aa gaya hai. Chaaho to yahi amount badal do — QR/link me wahi <b>fixed</b> rahega, scan par badla nahi jayega.");
+          : "Bill total <b>" + amtText + "</b> automatic aa gaya hai. Chaaho to yahi amount badal do — QR/link me wahi <b>fixed</b> rahega, scan par badla nahi jayega."));
     }
 
     /* stage 3: QR, caption, download, full link, copy box, apply */
@@ -5032,19 +5063,26 @@
     }).join("");
     if($("wQrCaptionReset"))
       $("wQrCaptionReset").hidden = qrCaptionText(state.qrCaption) === DEFAULT_QR_CAPTION;
-    $("downloadQrBtn").disabled = !qr;
+    /* jo bana hi nahi, uska button bhi nahi: QR na ho to download nahi,
+       link na ho (sirf QR image) to link box / copy / UPI app nahi */
+    $("downloadQrBtn").hidden = !qr;
     var linkInput = $("upiLinkText");
     if(linkInput.value !== link) linkInput.value = link;
-    $("copyUpiLinkBtn").disabled = !link;
+    if($("payLinkLabel")) $("payLinkLabel").hidden = !link;
+    linkInput.hidden = !link;
+    if($("payActions")) $("payActions").hidden = !link;
+    $("copyUpiLinkBtn").hidden = !link;
     var openBtn = $("openUpiLinkBtn");
+    openBtn.hidden = !link;
     openBtn.setAttribute("href", link || "#");
     openBtn.classList.toggle("is-disabled", !link);
     openBtn.setAttribute("aria-disabled", link ? "false" : "true");
     var status = $("payStatus");
     if(link){
-      status.textContent = cfg.amountMode === "unfixed"
+      status.textContent = (applied ? "QR bill par lag gaya hai. " : "") +
+        (cfg.amountMode === "unfixed"
         ? "QR + link ready hain — amount unfixed hai, party khud daalegi."
-        : "QR + link ready hain — Rs. " + fmt(amtVal) + " fixed hai, badla nahi jayega.";
+        : "QR + link ready hain — Rs. " + fmt(amtVal) + " fixed hai, badla nahi jayega.");
       status.className = "pay-status ready";
     }else if(cfg.image){
       status.textContent = "QR image ready hai. Payment link ke liye peeche jaakar UPI ID bhi daal do.";
@@ -5058,14 +5096,81 @@
     }
     var applyBtn = $("applyQrBtn");
     if(applyBtn){
-      applyBtn.disabled = !qr || applied;
+      /* QR lag chuka ho (ya bana hi na ho) to lagane wala button gayab —
+         sirf Hatao / Amount Badlo rahenge. Caption/amount badalte hi
+         applied match tootega aur button khud wapas aa jayega. */
+      applyBtn.hidden = !qr || applied;
+      applyBtn.disabled = false;
       applyBtn.classList.toggle("applied", applied);
-      applyBtn.textContent = applied
-        ? "\u2713 QR Bill Par Lag Gaya"
-        : (state.qrOnBill ? "Bill Par QR Dobara Lagana" : "Bill Par QR Lagana");
+      applyBtn.textContent = state.qrOnBill
+        ? "Bill Par QR Dobara Lagana" : "Bill Par QR Lagana";
     }
     var removeBtn = $("removeQrFromBillBtn");
     if(removeBtn) removeBtn.hidden = !state.qrOnBill;
+  }
+  /* ============================================================
+     Button visibility — har step/screen/state par sirf wahi button
+     dikhe jo us waqt kaam ka hai. Jo applicable nahi woh hidden
+     (khaali jagah bhi nahi chhodta, [hidden] CSS se).
+     ============================================================ */
+  function extraItemValid(ex){
+    return !!String(ex.name || "").trim() && num(ex.rate) > 0 &&
+      num(ex.qty) > 0 && num(ex.qty) % 1 === 0;
+  }
+  function setBtnHidden(el, hide){ if(el) el.hidden = !!hide; }
+  function updateButtonVisibility(){
+    if(!state) return;
+    /* Aage Badho / Bill Banao: sirf jab current step sahi bhara ho.
+       Peeche hamesha (step 2-5), step 1 par Peeche hai hi nahi. */
+    document.querySelectorAll("[data-next]").forEach(function(btn){
+      var from = parseInt(btn.getAttribute("data-next"), 10) - 1;
+      btn.hidden = !!validate(from);
+    });
+    /* minus stepper: number 0 / khaali ho to kam karne ko kuch nahi */
+    document.querySelectorAll("[data-bill-step='-1']").forEach(function(btn){
+      btn.hidden = !(/^\d+$/.test(String(state.billNo || "").trim()) &&
+        parseInt(state.billNo, 10) > 0);
+    });
+    [0,1].forEach(function(i){
+      document.querySelectorAll("[data-qty-step='" + i + ":-1']").forEach(function(btn){
+        btn.hidden = !(state.items[i].qty !== "" && state.items[i].qty != null &&
+          num(state.items[i].qty) > 0);
+      });
+    });
+    /* + Aur item: sirf jab pehle wale extra item pure bhare hon */
+    var extras = state.extraItems || [];
+    setBtnHidden($("addExtraBtn"),
+      !extras.length || !extras.every(extraItemValid));
+    /* Auto / Default type ke reset button: sirf jab haath se badla ho */
+    setBtnHidden($("fileAutoBtn"), state.fileAuto);
+    setBtnHidden($("subjectAutoBtn"), state.subjectAuto);
+    if($("subjectAutoNote")) $("subjectAutoNote").textContent = state.subjectAuto
+      ? "Dates badalte hi yeh line khud ban jati hai. Haath se likhoge to wahi fixed ho jayegi."
+      : "Subject line haath se fixed ki hui hai — dates se dobara banana ho to:";
+    /* shabdon wala total: setting band ho to line bhi nahi */
+    setBtnHidden($("finalWords"), !state.showWords);
+    /* ek hi profile ho to profile chunne wala select bekaar hai */
+    setBtnHidden($("profileSwitch"), (profiles || []).length <= 1);
+    /* QR Proceed: stage 1 par sahi UPI ID ya QR image ho tabhi,
+       stage 2 par fixed amount sahi ho ya unfixed chuna ho tabhi */
+    var cfg = qrCfgFromState(state);
+    setBtnHidden($("qrProceed1"), !(isValidUpiId(cfg.upiId) || cfg.image));
+    setBtnHidden($("qrProceed2"), !(cfg.amountMode === "unfixed" ||
+      (state.qrAmount == null ? total() > 0 : num(state.qrAmount) > 0)));
+    /* upload button ka naam: image ho to Badlo, na ho to Upload */
+    if($("qrUploadBtn")) $("qrUploadBtn").textContent =
+      state.qrImage ? "QR Image Badlo" : "QR Image Upload Karo";
+    if($("sbQrUploadBtn")) $("sbQrUploadBtn").textContent =
+      qrSettings.image ? "QR Image Badlo" : "QR Image Upload Karo";
+    if($("profileLogoBtn")) $("profileLogoBtn").textContent =
+      profileFormLogo ? "Logo Badlo" : "Logo Upload Karo";
+    /* bill par laga QR kharab ho to download/share kaam ke nahi —
+       pehle QR theek karo, wajah wahi error me dikhegi */
+    var exportErr = qrExportError();
+    setBtnHidden($("billActions"), !!exportErr);
+    if(exportErr) showError(5, exportErr);
+    else if($("err5") && $("err5").textContent.indexOf("Bill par laga QR theek nahi") === 0)
+      showError(5, "");
   }
   function updateWizard(){
     refreshAuto();
@@ -5146,13 +5251,14 @@
       chip.classList.toggle("active", !!cur && cur.getFullYear() === target.getFullYear() && cur.getMonth() === target.getMonth());
     });
     /* summary chips */
+    /* summary chips sirf un steps ke jo ho chuke hain — current step ka
+       apna chip aur aane wale step ka chip kaam ka nahi, woh nahi dikhega */
     var chipsHtml =
-      "<button type='button' class='sum-chip' data-goto='1'>Bill No. <b>" + esc(state.billNo) + "</b></button>" +
-      "<button type='button' class='sum-chip' data-goto='2'>Rimless <b>" + esc(qtyText(0)) + "</b></button>" +
-      "<button type='button' class='sum-chip' data-goto='3'>Diamond Cut <b>" + esc(qtyText(1)) + "</b></button>" +
-      ((state.extraItems || []).length
-        ? "<button type='button' class='sum-chip' data-goto='3'>Extra item <b>" + state.extraItems.length + "</b></button>" : "") +
-      "<button type='button' class='sum-chip' data-goto='4'>Dates <b>" + esc(fmtDate(state.fromDate)) + " → " + esc(fmtDate(state.toDate)) + "</b></button>";
+      (step > 1 ? "<button type='button' class='sum-chip' data-goto='1'>Bill No. <b>" + esc(state.billNo) + "</b></button>" : "") +
+      (step > 2 ? "<button type='button' class='sum-chip' data-goto='2'>Rimless <b>" + esc(qtyText(0)) + "</b></button>" : "") +
+      (step > 3 ? "<button type='button' class='sum-chip' data-goto='3'>Diamond Cut <b>" + esc(qtyText(1)) + "</b></button>" : "") +
+      (step > 3 && (state.extraItems || []).length
+        ? "<button type='button' class='sum-chip' data-goto='3'>Extra item <b>" + state.extraItems.length + "</b></button>" : "");
     var activeSummary = document.querySelector(".panel.active [data-summary]");
     if(activeSummary && activeSummary._html !== chipsHtml){
       activeSummary._html = chipsHtml;
@@ -5214,6 +5320,7 @@
     /* phone par preview step 5 se pehle dikhta hi nahi — use banana hi band */
     if(window.innerWidth > 1023 || step === 5) renderPreview();
     else { $("previewFile").textContent = cleanFileName("pdf"); document.title = baseFileName() + " — Glazing Centre"; }
+    updateButtonVisibility();
     /* jahan chhoda tha wahi mile — draft/step session me save rakho */
     scheduleSessionSave();
   }
@@ -5721,16 +5828,22 @@
     if(!list) return;
     list.innerHTML = parties.map(function(p){
       var selected = state && state.partyId === p.id;
+      /* jo button us waqt kaam ka nahi woh banta hi nahi:
+         chuni hui party ko dobara chunna nahi, ek hi party ho to delete nahi */
+      var acts = [];
+      if(!selected) acts.push("<button type='button' class='btn btn-ghost' data-party-choose='" +
+        esc(p.id) + "'>Ye Party Chuno</button>");
+      acts.push("<button type='button' class='btn btn-ghost' data-party-edit='" +
+        esc(p.id) + "'>Edit Karo</button>");
+      if(parties.length > 1) acts.push("<button type='button' class='btn btn-danger' data-party-delete='" +
+        esc(p.id) + "'>Delete</button>");
       return "<div class='party-card" + (selected ? " selected" : "") + "'>" +
         "<div class='pc-head'><div class='pc-name'>" + esc(p.name) + "</div>" +
         "<span class='pc-check' aria-hidden='true'><svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg></span></div>" +
         (p.address ? "<div class='pc-addr'>" + esc(p.address) + "</div>" : "") +
         (p.vendorCode ? "<div class='pc-vendor'>Vendor Code: " + esc(p.vendorCode) + "</div>" : "") +
-        "<div class='pc-actions'>" +
-          "<button type='button' class='btn " + (selected ? "btn-primary" : "btn-ghost") + "' data-party-choose='" + esc(p.id) + "'>" +
-            (selected ? "✓ Chuni Hui Hai" : "Ye Party Chuno") + "</button>" +
-          "<button type='button' class='btn btn-ghost' data-party-edit='" + esc(p.id) + "'>Edit Karo</button>" +
-          "<button type='button' class='btn btn-danger' data-party-delete='" + esc(p.id) + "'>Delete</button>" +
+        "<div class='pc-actions" + (acts.length === 1 ? " pc-n1" : "") + "'>" +
+          acts.join("") +
         "</div></div>";
     }).join("");
   }
@@ -5744,6 +5857,16 @@
     updateWizard();
     if(!quiet) toast("Party chuni gayi", p.name, "success");
   }
+  /* Save button sirf jab naam bhara ho — khaali form par save kaam ka nahi.
+     Cancel sirf edit ke waqt (woh reset/edit me set hota hai). */
+  function syncFormSaveButtons(){
+    if($("partySaveBtn")) $("partySaveBtn").hidden =
+      !$("partyFormName").value.trim();
+    if($("profileSaveBtn")) $("profileSaveBtn").hidden =
+      !$("profileFormName").value.trim();
+  }
+  $("partyFormName").addEventListener("input", syncFormSaveButtons);
+  $("profileFormName").addEventListener("input", syncFormSaveButtons);
   function resetPartyForm(){
     editingPartyId = null;
     $("partyFormTitle").textContent = "Nayi Party Add Karo";
@@ -5752,6 +5875,7 @@
     $("partyFormVendor").value = "";
     $("partySaveBtn").textContent = "Party Save Karo";
     $("partyCancelBtn").hidden = true;
+    syncFormSaveButtons();
   }
   function openPartyManager(focusForm){
     openDrawerFn();
@@ -5780,6 +5904,7 @@
       $("partyFormVendor").value = p.vendorCode;
       $("partySaveBtn").textContent = "Badlaav Save Karo";
       $("partyCancelBtn").hidden = false;
+      syncFormSaveButtons();
       $("partyForm").scrollIntoView({block:"center", behavior:"smooth"});
       setTimeout(function(){ $("partyFormName").focus(); }, 250);
       return;
@@ -5941,7 +6066,33 @@
     var lines = qrCaptionLines(cfg, state);
     var W = 1080, qrSize = 820, qx = (W - qrSize) / 2, qy = 64;
     var lineH = {head:72, amt:68, who:58};
-    var H = qy + qrSize + 56 + lines.reduce(function(a, ln){ return a + (lineH[ln.kind] || 58); }, 0) + 44;
+    /* lamba caption chhota karke kaatne ki jagah wrap karo — canvas ki
+       height wrapped lines ke hisaab se badhegi, text pura dikhega */
+    var measureCv = document.createElement("canvas");
+    var measureCtx = measureCv.getContext("2d");
+    function wrapCaptionLine(ln){
+      var size = ln.kind === "head" ? 54 : (ln.kind === "amt" ? 50 : 40);
+      measureCtx.font = "800 " + size + "px -apple-system,'Segoe UI',Arial,sans-serif";
+      var maxW = W - 90, out = [], cur = "";
+      String(ln.text).split(/\s+/).filter(Boolean).forEach(function(word){
+        while(measureCtx.measureText(word).width > maxW && word.length > 1){
+          var cut = word.length - 1;
+          while(cut > 1 && measureCtx.measureText(word.slice(0, cut)).width > maxW) cut--;
+          if(cur){ out.push(cur); cur = ""; }
+          out.push(word.slice(0, cut));
+          word = word.slice(cut);
+        }
+        var test = cur ? cur + " " + word : word;
+        if(measureCtx.measureText(test).width > maxW && cur){ out.push(cur); cur = word; }
+        else cur = test;
+      });
+      if(cur || !out.length) out.push(cur);
+      return out.map(function(text){ return {text:text, kind:ln.kind, size:size}; });
+    }
+    var wrapped = [];
+    lines.forEach(function(ln){ wrapped = wrapped.concat(wrapCaptionLine(ln)); });
+    var H = qy + qrSize + 56 + wrapped.reduce(function(a, ln){
+      return a + (lineH[ln.kind] || 58); }, 0) + 44;
     var cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
@@ -5949,13 +6100,8 @@
     function drawCaptionAndSave(){
       ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
       var y = qy + qrSize + 56;
-      lines.forEach(function(ln){
-        var size = ln.kind === "head" ? 54 : (ln.kind === "amt" ? 50 : 40);
-        ctx.font = "800 " + size + "px -apple-system,'Segoe UI',Arial,sans-serif";
-        while(ctx.measureText(ln.text).width > W - 90 && size > 24){
-          size -= 2;
-          ctx.font = "800 " + size + "px -apple-system,'Segoe UI',Arial,sans-serif";
-        }
+      wrapped.forEach(function(ln){
+        ctx.font = "800 " + ln.size + "px -apple-system,'Segoe UI',Arial,sans-serif";
         ctx.fillStyle = ln.kind === "amt" ? "#009e85" : (ln.kind === "who" ? "#555555" : "#111111");
         y += (lineH[ln.kind] || 58) - 14;
         ctx.fillText(ln.text, W / 2, y);
@@ -6191,6 +6337,15 @@
     stashActiveProfile(false);
     list.innerHTML = profiles.map(function(p){
       var selected = p.id === activeProfileId;
+      /* chal rahi profile par dobara jaane wala button nahi,
+         ek hi profile ho to delete wala bhi nahi */
+      var acts = [];
+      if(!selected) acts.push("<button type='button' class='btn btn-ghost' data-profile-switch='" +
+        esc(p.id) + "'>Is Profile Par Jao</button>");
+      acts.push("<button type='button' class='btn btn-ghost' data-profile-edit='" +
+        esc(p.id) + "'>Edit Karo</button>");
+      if(profiles.length > 1) acts.push("<button type='button' class='btn btn-danger' data-profile-delete='" +
+        esc(p.id) + "'>Delete</button>");
       return "<div class='profile-card" + (selected ? " selected" : "") + "'>" +
         "<div class='pc-head'>" +
         (p.logo ? "<img class='pf-logo' src='" + p.logo + "' alt=''>" : "") +
@@ -6199,11 +6354,8 @@
           (p.persisted.shopCell ? " · " + esc(p.persisted.shopCell) : "") + "</div></div>" +
         "<span class='pc-check' aria-hidden='true' style='" + (selected ? "opacity:1;transform:scale(1)" : "") + "'>" +
           "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg></span></div>" +
-        "<div class='pc-actions'>" +
-          "<button type='button' class='btn " + (selected ? "btn-primary" : "btn-ghost") + "' data-profile-switch='" + esc(p.id) + "'>" +
-            (selected ? "✓ Ye Profile Chal Rahi Hai" : "Is Profile Par Jao") + "</button>" +
-          "<button type='button' class='btn btn-ghost' data-profile-edit='" + esc(p.id) + "'>Edit Karo</button>" +
-          "<button type='button' class='btn btn-danger' data-profile-delete='" + esc(p.id) + "'>Delete</button>" +
+        "<div class='pc-actions" + (acts.length === 1 ? " pc-n1" : "") + "'>" +
+          acts.join("") +
         "</div></div>";
     }).join("");
     renderProfileSwitcher();
@@ -6251,6 +6403,7 @@
     $("profileLogoRemoveBtn").hidden = true;
     $("profileSaveBtn").textContent = "Profile Save Karo";
     $("profileCancelBtn").hidden = true;
+    syncFormSaveButtons();
   }
   function openProfileManager(focusForm){
     openDrawerFn();
@@ -6288,6 +6441,7 @@
       $("profileLogoRemoveBtn").hidden = !profileFormLogo;
       $("profileSaveBtn").textContent = "Badlaav Save Karo";
       $("profileCancelBtn").hidden = false;
+      syncFormSaveButtons();
       $("profileForm").scrollIntoView({block:"center", behavior:"smooth"});
       setTimeout(function(){ $("profileFormName").focus(); }, 250);
       return;
@@ -6616,8 +6770,29 @@
   }
 
   function billLayout(wrapFn){
+    /* Lamba caption / zyada item ho to pehle wala layout page (792pt) se
+       bahar ja sakta hai aur QR ke upar-neeche ka text kat sakta hai.
+       Isliye fit na ho to QR thoda chhota, table ka khaali hissa kam aur
+       upar ka margin kam karke dobara banao — text hamesha pura, wrap ke saath. */
+    var attempts = [
+      {qr:86, minMain:128, top:112, cap:12},
+      {qr:72, minMain:104, top:92, cap:12},
+      {qr:60, minMain:84, top:76, cap:12},
+      {qr:52, minMain:64, top:64, cap:12},
+      {qr:46, minMain:48, top:54, cap:11},
+      {qr:40, minMain:36, top:46, cap:10}
+    ];
+    var result = null;
+    for(var a = 0; a < attempts.length; a++){
+      result = billLayoutAttempt(wrapFn, attempts[a]);
+      if(result.endY <= 756) break;
+    }
+    return result;
+  }
+  function billLayoutAttempt(wrapFn, opt){
     var ops = [], lines = [];
-    var y = 112;
+    /* logo ho to upar ki jagah logo ke liye chahiye, woh kam nahi hogi */
+    var y = state.logo ? 112 : opt.top;
     ops.push({text:state.shopName, x:CX, y:y, size:28, align:"center"}); y += 24;
     wrapFn("ADDRESS - " + state.shopAddress, 10, RX-LX).forEach(function(ln){
       ops.push({text:ln, x:CX, y:y, size:10, align:"center"}); y += 16; });
@@ -6661,7 +6836,7 @@
     });
     dividerYs.forEach(function(dy2){ lines.push({x1:LX,y1:dy2,x2:RX,y2:dy2}); });
     var mainH = y - mainTop;
-    var minMainH = billQr(state) ? 128 : 172;
+    var minMainH = billQr(state) ? opt.minMain : 172;
     if(mainH < minMainH) y += (minMainH - mainH);
     var totalTop = y; y += 15;
     ops.push({text:"Total Amount", x:COL_SNO + 5, y:totalTop + 12, size:10, align:"left"});
@@ -6686,13 +6861,13 @@
     var qrBox = null;
     if(qr){
       y += 10;
-      qrBox = {x:LX, y:y, size:86, qr:qr};
-      var ty = y + 86 + 17;
+      qrBox = {x:LX, y:y, size:opt.qr, qr:qr};
+      var ty = y + opt.qr + 17;
       qrCaptionLines(qrAppliedCfg(state), state).forEach(function(ln){
-        var size = ln.kind === "who" ? 10 : 12;
+        var size = ln.kind === "who" ? opt.cap - 2 : opt.cap;
         wrapFn(ln.text, size, RX - LX).forEach(function(w){
           ops.push({text:w, x:LX, y:ty, size:size, align:"left"});
-          ty += (size === 12 ? 17 : 15);
+          ty += size + 5;
         });
       });
       y = ty + 2;
@@ -6704,7 +6879,7 @@
       ops.push({text:"Vendor Code " + state.vendorCode, x:LX, y:y, size:10, align:"left"});
     }
     var logoBox = state.logo ? {x:LX, y:56, size:54, image:state.logo} : null;
-    return {ops:ops, lines:lines, qrBox:qrBox, logoBox:logoBox};
+    return {ops:ops, lines:lines, qrBox:qrBox, logoBox:logoBox, endY:y + 14};
   }
 
 
@@ -6985,6 +7160,9 @@
     opts = opts || {};
     var sz = opts.sz || 20, after = (opts.after != null ? opts.after : 31);
     var pPr = "<w:pPr>";
+    /* keepNext/keepLines: QR aur uske upar-neeche ka text page ke kinare
+       par aadha kat kar dusre page par na bikhre — pura ek saath rahe */
+    if(opts.keepNext) pPr += "<w:keepNext/><w:keepLines/>";
     if(opts.border) pPr += "<w:pBdr><w:bottom w:val='single' w:sz='6' w:space='1' w:color='000000'/></w:pBdr>";
     pPr += "<w:spacing w:after='" + after + "'/>";
     if(opts.jc) pPr += "<w:jc w:val='" + opts.jc + "'/>";
@@ -7022,7 +7200,7 @@
   }
   function wQrPara(relId, sizePt, jc){
     var emu = (sizePt || 112) * 12700;
-    return "<w:p><w:pPr><w:spacing w:after='80'/>" +
+    return "<w:p><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:after='80'/>" +
       (jc ? "<w:jc w:val='" + jc + "'/>" : "") +
       "</w:pPr><w:r><w:drawing>" +
       "<wp:inline xmlns:wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing' distT='0' distB='0' distL='0' distR='0'>" +
@@ -7093,13 +7271,18 @@
           wCell([wPara("",{after:0})],806) + wCell([wPara("",{after:0})],6933) + wCell([wPara("",{after:0})],1586) + "</w:tr>" +
         "</w:tbl>";
       body += tbl;
-      if(state.showWords)
-        body += wPara("Amount in Words: Rupees " + words(total()) + " Only", {after:31});
       var qrImg = qrImageForDocx();
+      if(state.showWords)
+        body += wPara("Amount in Words: Rupees " + words(total()) + " Only",
+          {after:31, keepNext:!!qrImg});
       if(qrImg){
         body += wQrPara(null, 86);
-        qrCaptionLines(qrAppliedCfg(state), state).forEach(function(ln){
-          body += wPara(ln.text, {sz:(ln.kind === "who" ? 20 : 24), after:31});
+        var capLines = qrCaptionLines(qrAppliedCfg(state), state);
+        capLines.forEach(function(ln, li){
+          /* lamba caption Word me khud wrap hota hai; keepNext se saari
+             caption lines QR ke saath ek hi page par puri dikhti hain */
+          body += wPara(ln.text, {sz:(ln.kind === "who" ? 20 : 24), after:31,
+            keepNext:li < capLines.length - 1});
         });
       }
       body += wPara("For " + state.forName, {after:31, jc:"right"});
@@ -7389,11 +7572,12 @@
     $("googleSignInBtn").hidden = googleConnected() || googleBusy;
     $("googleSignInLabel").textContent = googleMeta.email
       ? "Google se dobara connect karo" : "Google se sign in karo";
-    /* sign in se pehle sirf sign-in button; backup/restore sign in ke baad */
-    $("googleActions").hidden = !googleConnected();
+    /* sign in se pehle sirf sign-in button; backup/restore sign in ke baad.
+       Backup chal raha ho to woh button bhi nahi — status hi kaafi hai. */
+    $("googleActions").hidden = !googleConnected() || googleBusy;
     $("googleBackupNowBtn").disabled = googleBusy;
     $("googleRestoreBtn").disabled = googleBusy;
-    $("googleDisconnectBtn").hidden = !(googleConnected() || googleMeta.email);
+    $("googleDisconnectBtn").hidden = !(googleConnected() || googleMeta.email) || googleBusy;
     var bd = $("billsGoogleDot"), bt = $("billsGoogleText");
     if(bd) bd.className = "g-dot" + (state ? " " + state : "");
     if(bt) bt.textContent = mini;
@@ -8136,6 +8320,10 @@
   /* ---------- saved bills sheet ---------- */
   function renderBillList(){
     updateBillsCount();
+    /* ek ya zero bill ho to search box kaam ka nahi — chhupa do,
+       aur purani search bhi saaf kar do taaki list atki na rahe */
+    if($("billsTools")) $("billsTools").hidden = savedBills.length <= 1;
+    if(savedBills.length <= 1 && $("billsSearch").value) $("billsSearch").value = "";
     var q = String($("billsSearch").value || "").trim().toLowerCase();
     var allTotal = savedBills.reduce(function(sum, r){ return sum + total(r.bill); }, 0);
     $("billsSummary").innerHTML = savedBills.length
