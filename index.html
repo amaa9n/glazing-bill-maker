@@ -3119,6 +3119,107 @@
   /* backup file / reset */
   .drawer-body .grid2>.btn{height:42px;min-height:42px;padding:0 8px;font-size:14px;border-radius:13px}
   #resetBtn{height:42px;min-height:42px;margin-top:10px !important;padding:0 12px;font-size:14px;border-radius:13px}
+  /* ============================================================
+     Settings navigation — pehle sirf titles ki compact list,
+     tap par section iOS push animation se khulta hai, back
+     button se list par wapas. Ek waqt me ek hi section.
+     ============================================================ */
+  .drawer-body{flex:1 1 auto;min-height:0;padding:0;overflow:hidden}
+  .set-track{
+    display:flex;width:200%;height:100%;will-change:transform;
+    transition:transform .44s cubic-bezier(.32,.72,.24,1);
+  }
+  .drawer[data-view="detail"] .set-track{transform:translateX(-50%)}
+  .drawer.set-noanim .set-track,.drawer.set-noanim .set-list-inner,
+  .drawer.set-noanim .drawer-back,.drawer.set-noanim #drawerSub{transition:none}
+  .set-view{
+    width:50%;height:100%;overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;padding:14px 14px 22px;
+  }
+  .set-view-detail{
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 190px),var(--glass-soft);
+    box-shadow:-18px 0 30px rgba(var(--shade-rgb),.16);
+  }
+  /* push ke waqt list halki peeche khisakti hai (iOS parallax) */
+  .set-list-inner{transition:transform .44s cubic-bezier(.32,.72,.24,1),opacity .44s var(--ease)}
+  .drawer[data-view="detail"] .set-list-inner{transform:translateX(-26px);opacity:.55}
+  /* section panes: sirf chuna hua dikhe, title nav bar me hai */
+  .set-pane{display:none}
+  .set-pane.active{display:block;animation:setPaneIn .32s var(--ease)}
+  @keyframes setPaneIn{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .set-pane>h3{display:none}
+  .drawer .set-pane>.hint{margin:2px 4px 12px}
+  /* nav bar: back button + title badlaav */
+  .drawer-head>div{flex:1 1 auto;min-width:0}
+  .drawer-head h2{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:opacity .13s var(--ease),transform .13s var(--ease);
+  }
+  .drawer-head h2.title-swap{opacity:0;transform:translateY(5px)}
+  #drawerSub{max-height:96px;overflow:hidden;transition:max-height .38s var(--ease),opacity .26s var(--ease),margin .38s var(--ease)}
+  .drawer[data-view="detail"] #drawerSub{max-height:0;opacity:0;margin-top:0}
+  .drawer-back{
+    display:inline-flex;align-items:center;gap:1px;flex:none;
+    height:34px;min-height:34px;max-width:0;padding:0;margin-right:-10px;
+    overflow:hidden;white-space:nowrap;border-radius:999px;
+    border:1px solid transparent;background:transparent;color:var(--accent);
+    font-size:15px;font-weight:650;opacity:0;transform:translateX(-8px);
+    pointer-events:none;
+    transition:max-width .38s var(--ease),padding .38s var(--ease),margin .38s var(--ease),
+      opacity .26s var(--ease),transform .38s var(--ease),background-color .2s var(--ease);
+  }
+  .drawer[data-view="detail"] .drawer-back{
+    max-width:130px;padding:0 13px 0 7px;margin-right:0;opacity:1;transform:none;
+    pointer-events:auto;background:var(--fill);border-color:var(--hairline);
+  }
+  .drawer-back:active{transform:scale(.94)}
+  .drawer-back:focus-visible,.set-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  /* titles ki list: iOS grouped rows, compact */
+  .set-group-list{
+    overflow:hidden;margin-bottom:14px;border-radius:20px;
+    background:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 40%),var(--glass-soft);
+    border:1px solid var(--edge);
+    box-shadow:var(--spec-clear),0 8px 22px rgba(var(--tint-rgb),.10);
+  }
+  .set-row{
+    position:relative;display:flex;align-items:center;gap:11px;width:100%;
+    min-height:56px;padding:8px 12px;border:0;background:transparent;
+    text-align:left;color:var(--ink);cursor:pointer;
+    transition:background-color .18s var(--ease);
+  }
+  .set-row:active{background:var(--fill)}
+  .set-row+.set-row::before{
+    content:"";position:absolute;top:0;left:53px;right:0;height:1px;background:var(--hairline);
+  }
+  .set-ic{
+    flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 3px 8px rgba(0,0,0,.15);
+  }
+  .set-ic svg{display:block}
+  .ic-profiles{background:linear-gradient(180deg,#7d7aff,#5856d6)}
+  .ic-theme{background:linear-gradient(135deg,#ff6482,#bf5af2)}
+  .ic-rates{background:linear-gradient(180deg,#63e08a,#28b84f)}
+  .ic-shop{background:linear-gradient(180deg,#ffb340,#f28c00)}
+  .ic-parties{background:linear-gradient(180deg,#4da3ff,#007aff)}
+  .ic-qr{background:linear-gradient(180deg,#2fd4c4,#00a99e)}
+  .ic-format{background:linear-gradient(180deg,#c86bff,#a33ee0)}
+  .ic-google{background:linear-gradient(180deg,#64c8ff,#0a84ff)}
+  .ic-backup{background:linear-gradient(180deg,#9a9aa2,#636366)}
+  .set-row-main{flex:1 1 auto;min-width:0}
+  .set-row-title{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:650;letter-spacing:-.01em;line-height:20px}
+  .set-row-sub{
+    display:block;margin-top:1px;font-size:12.5px;font-weight:550;color:var(--muted);
+    line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .set-badge{
+    height:18px;padding:0 6px;border-radius:999px;background:var(--fill);color:var(--muted);
+    font-size:9.5px;font-weight:800;letter-spacing:.05em;line-height:18px;
+  }
+  .set-chev{flex:none;display:grid;place-items:center;color:var(--muted);opacity:.6}
+  @media (prefers-reduced-motion:reduce){
+    .set-track,.set-list-inner,.drawer-back,#drawerSub,.drawer-head h2{transition:none}
+    .set-pane.active{animation:none}
+  }
 </style>
 </head>
 <body data-step="1">
@@ -3517,17 +3618,78 @@
 
 <!-- ================= SIDEBAR / ADVANCE SETTINGS ================= -->
 <div class="drawer-bg" id="drawerBg"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+<aside class="drawer" id="drawer" data-view="list" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
   <div class="drawer-head">
+    <button class="drawer-back" id="drawerBack" type="button" aria-label="Settings list par wapas jao">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+      <span>Settings</span>
+    </button>
     <div>
       <h2 id="drawerTitle">Advance Settings</h2>
-      <p>Yahan ki cheezein <b>fixed</b> rehti hain — main screen par ye badalti nahi. Jo yahan badloge woh save ho jayega aur har agle bill me wahi rahega.</p>
+      <p id="drawerSub">Yahan ki cheezein <b>fixed</b> rehti hain — main screen par ye badalti nahi. Jo yahan badloge woh save ho jayega aur har agle bill me wahi rahega.</p>
       <p class="saved-note" id="savedNote" aria-live="polite"></p>
     </div>
     <button class="drawer-close" id="closeDrawer" type="button" aria-label="Settings band karo">✕</button>
   </div>
   <div class="drawer-body">
-
+    <div class="set-track" id="setTrack">
+      <div class="set-view set-view-list" id="setListView">
+        <div class="set-list-inner">
+        <div class="set-group-list">
+          <button class="set-row" type="button" data-set-open="profiles" aria-label="Profiles settings kholo">
+            <span class="set-ic ic-profiles" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 3.9-5 7-5s5.6 1.6 7 5"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Profiles</span><span class="set-row-sub" id="setValProfiles">Alag dukaan / business</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-set-open="theme" aria-label="Theme settings kholo">
+            <span class="set-ic ic-theme" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Theme</span><span class="set-row-sub" id="setValTheme">Sky Glass</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+        </div>
+        <div class="set-group-list">
+          <button class="set-row" type="button" data-set-open="rates" aria-label="Fixed Rates settings kholo">
+            <span class="set-ic ic-rates" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.6 21 12a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3.6 12.6A2 2 0 0 1 3 11.2V5a2 2 0 0 1 2-2h6.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Fixed Rates</span><span class="set-row-sub" id="setValRates">Rimless · Diamond Cut</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-set-open="shop" aria-label="Shop ki Details settings kholo">
+            <span class="set-ic ic-shop" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.2-5h13.6L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M10 20v-4.5h4V20"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Shop ki Details</span><span class="set-row-sub" id="setValShop">Header / footer ki jaankari</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-set-open="parties" aria-label="Parties settings kholo">
+            <span class="set-ic ic-parties" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c1.1-3 3.1-4.4 5.5-4.4s4.4 1.4 5.5 4.4"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8"/><path d="M17.8 15.4c1.4.7 2.4 2 3 4.1"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Parties</span><span class="set-row-sub" id="setValParties">Kiske naam bill hai</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-set-open="qr" aria-label="Payment QR settings kholo">
+            <span class="set-ic ic-qr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M13.5 13.5h3v3h-3zM20 17.5v2.5h-2.5"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Payment QR</span><span class="set-row-sub" id="setValQr">UPI ID set nahi hai</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-set-open="format" aria-label="Bill Format settings kholo">
+            <span class="set-ic ic-format" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Bill Format</span><span class="set-row-sub" id="setValFormat">Bill number · subject line</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+        </div>
+        <div class="set-group-list">
+          <button class="set-row" type="button" data-set-open="google" aria-label="Google Backup settings kholo">
+            <span class="set-ic ic-google" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.97A7 7 0 0 0 4.3 12 4 4 0 0 0 5 19.9"/><path d="M12 12v9M8.5 17.5 12 21l3.5-3.5"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Google Backup<span class="set-badge">AUTO</span></span><span class="set-row-sub" id="setValGoogle">Sign in karo, backup khud hoga</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-set-open="backup" aria-label="Backup File / Reset settings kholo">
+            <span class="set-ic ic-backup" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></span>
+            <span class="set-row-main"><span class="set-row-title">Backup File / Reset</span><span class="set-row-sub" id="setValBackup">File backup · original bill par wapas</span></span>
+            <span class="set-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+        </div>
+        </div>
+      </div>
+      <div class="set-view set-view-detail" id="setDetailView" aria-hidden="true">
+    <section class="set-pane" data-set-pane="profiles">
     <h3 id="profilesTitle">Profiles (Alag Dukaan / Business)</h3>
     <p class="hint">Har profile ke <b>bills, parties, rates, QR details aur settings alag-alag</b> rehte hain. Upar se ya yahan se profile badlo — sab profiles isi device me save hote hain aur Google Backup me bhi jaate hain, restore par merge hote hain, kuch udta nahi.</p>
     <div class="profile-list" id="profileList"></div>
@@ -3552,6 +3714,8 @@
       </div>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="theme">
     <h3>Theme</h3>
     <p class="hint">App ka rang chuno — tap karte hi theme badal jayegi aur choice save rahegi. Bill ka preview aur download hamesha <b>safed paper</b> jaisa hi rahega.</p>
     <div class="set-group set-group-theme">
@@ -3589,10 +3753,14 @@
     </div>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="rates">
     <h3>Fixed Rates aur Item Details <span class="tag">RATE YAHIN SE BADLEGA</span></h3>
     <p class="hint">Rate tool me fixed rehta hai — quantity daalte hi amount (Quantity × Rate) khud banta hai. Rate kabhi badle to sirf yahan se badlo.</p>
     <div id="sbItems"></div>
 
+    </section>
+    <section class="set-pane" data-set-pane="shop">
     <h3>Shop ki Details (Header / Footer)</h3>
     <p class="hint">Bill ke upar aur neeche chhapne wali jaankari.</p>
     <div class="set-group">
@@ -3610,6 +3778,8 @@
     </div>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="parties">
     <h3 id="partiesTitle">Parties (Kiske Naam Bill Hai)</h3>
     <p class="hint">Har party ka naam, address aur vendor code yahan save rehta hai. Bill banate waqt pehle step par party chuno — bill par usi party ki details aayengi. Parties isi device me save hoti hain aur Google Backup me bhi jaati hain.</p>
     <div class="party-list" id="partyList"></div>
@@ -3624,6 +3794,8 @@
       </div>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="qr">
     <h3 id="qrSettingsTitle">Payment QR</h3>
     <p class="hint">Bill ke <b>last step</b> par poochha jayega — <b>Payment QR + link lagana hai?</b> Pehle <b>UPI ID</b> daalkar Proceed, phir amount bill total se automatic aayega (badal bhi sakte ho ya <b>unfixed</b>), phir QR + payment full link banega — QR download aur link copy wahi se hoga. QR ke neeche likha text (<b>“Scan karke payment karein”</b>) wahi ya yahan neeche se edit kar sakte ho. <b>“Bill par QR lagana”</b> dabane par hi QR bill par lagega. Details yahan save rehti hain, Google Backup me bhi jaati hain.</p>
     <div class="set-group">
@@ -3654,6 +3826,8 @@
     </div>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="format">
     <h3>Bill Format</h3>
     <p class="hint">Bill number ka pehla hissa aur subject line.</p>
     <div class="set-group">
@@ -3671,6 +3845,8 @@
     </div>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="google">
     <h3 id="googleBackupTitle">Google Backup <span class="tag">AUTO</span></h3>
     <p class="hint">Google se sign in kar do — phir har naya bill aur settings <b>khud Google Drive me backup</b> ho jayenge. Backup sirf is app ke <b>hidden folder</b> me jata hai, Drive ki baaki files ko ye tool dekh hi nahi sakta. Phone badle ya browser data clear ho jaye, to wahi Google account se saare bill wapas aa jayenge.</p>
     <div class="gbackup-card" id="googleBackupCard">
@@ -3693,6 +3869,8 @@
       <button class="btn btn-ghost g-disconnect" id="googleDisconnectBtn" type="button" hidden>Google disconnect karo</button>
     </div>
 
+    </section>
+    <section class="set-pane" data-set-pane="backup">
     <h3>Backup File / Reset</h3>
     <p class="hint">Google ke bina bhi backup ho sakta hai: backup file download karke dusre phone par load kar lo — settings aur saved bills saath chale jayenge.</p>
     <div class="grid2">
@@ -3701,6 +3879,9 @@
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <button class="btn btn-danger" id="resetBtn" type="button" style="width:100%;margin-top:12px">Original Nov-26 Bill Par Wapas Jao (Reset)</button>
+    </section>
+      </div>
+    </div>
   </div>
 </aside>
 
@@ -4401,10 +4582,12 @@
         scrollY: window.scrollY || 0,
         ui: {
           drawer: (typeof drawerOpen !== "undefined" && !!drawerOpen),
+          drawerSection: (typeof setSection !== "undefined" ? setSection : null),
           help: (typeof helpOpen !== "undefined" && !!helpOpen),
           bills: (typeof billsOpen !== "undefined" && !!billsOpen),
           detailRecordId: detailRecordId || null,
-          drawerScroll: sheetScrollTop(".drawer-body"),
+          drawerScroll: sheetScrollTop(
+            (typeof setSection !== "undefined" && setSection) ? "#setDetailView" : "#setListView"),
           helpScroll: sheetScrollTop(".help-body"),
           billsScroll: sheetScrollTop(".bills-body")
         }
@@ -4465,7 +4648,7 @@
       openBillsFn();
       if(ui.detailRecordId) showBillDetail(ui.detailRecordId);
     }else if(ui.drawer){
-      openDrawerFn();
+      openDrawerFn(ui.drawerSection || null);
     }else if(ui.help){
       openHelpFn(false);
     }
@@ -4473,7 +4656,8 @@
       if(!ui.drawer && !ui.help && !ui.bills && sess.scrollY)
         try{ window.scrollTo({top:sess.scrollY, left:0, behavior:"instant"}); }
         catch(e){ window.scrollTo(0, sess.scrollY); }
-      var bodies = [[".drawer-body", ui.drawerScroll], [".help-body", ui.helpScroll],
+      var bodies = [[ui.drawerSection ? "#setDetailView" : "#setListView", ui.drawerScroll],
+                    [".help-body", ui.helpScroll],
                     [".bills-body", ui.billsScroll]];
       bodies.forEach(function(pair){
         var el = document.querySelector(pair[0]);
@@ -5743,6 +5927,7 @@
       if($("modalBg").classList.contains("open")) $("modalBg").classList.remove("open");
       else if(helpOpen) closeHelpFn();
       else if(billsOpen) closeBillsFn();
+      else if(drawerOpen && setSection) showSetList(true);
       else if(drawerOpen) closeDrawerFn();
     }
   });
@@ -5982,18 +6167,116 @@
     toast("Naya bill ready", "Bill No. " + state.billNo + " suggest kiya hai", "info");
   }
 
-  /* ---------- sidebar ---------- */
+  /* ---------- sidebar: pehle titles ki list, tap par section ----------
+     iOS push jaisa: list peeche khisakti hai, section aage se aata
+     hai, back button se list par wapas. Ek waqt me ek hi section. */
   var drawerOpen = false;
-  function openDrawerFn(){
+  var setSection = null; /* null = sirf titles ki list */
+  var SET_TITLES = {
+    profiles:"Profiles", theme:"Theme", rates:"Fixed Rates",
+    shop:"Shop ki Details", parties:"Parties", qr:"Payment QR",
+    format:"Bill Format", google:"Google Backup", backup:"Backup File / Reset"
+  };
+  var setTitleTimer = null;
+  function setDrawerTitle(text, instant){
+    var h = $("drawerTitle");
+    clearTimeout(setTitleTimer);
+    if(instant || h.textContent === text){
+      h.textContent = text;
+      h.classList.remove("title-swap");
+      return;
+    }
+    h.classList.add("title-swap");
+    setTitleTimer = setTimeout(function(){
+      h.textContent = text;
+      h.classList.remove("title-swap");
+    }, 130);
+  }
+  /* list ki har row ke neeche abhi ki value — bina khole pata chale */
+  function refreshSetListValues(){
+    function setVal(id, text){ var el = $(id); if(el) el.textContent = text; }
+    try{
+      var themeNames = {sky:"Sky Glass", midnight:"Midnight", mint:"Mint Fresh",
+                        amber:"Warm Amber", rose:"Rose Soft", pure:"Pure iOS"};
+      setVal("setValTheme",
+        themeNames[document.documentElement.getAttribute("data-theme")] || "Sky Glass");
+      var prof = findProfile(activeProfileId);
+      setVal("setValProfiles",
+        (prof ? prof.name : (persisted.shopName || "Profile")) +
+        (profiles.length > 1 ? " · " + profiles.length + " profiles" : ""));
+      if(state && state.items && state.items.length >= 2)
+        setVal("setValRates", "Rimless Rs. " + fmt(state.items[0].rate) +
+               " · Diamond Cut Rs. " + fmt(state.items[1].rate));
+      setVal("setValShop", persisted.shopName || "Header / footer ki jaankari");
+      var party = state ? findParty(state.partyId) : null;
+      setVal("setValParties",
+        (party ? party.name : parties.length + " party") +
+        (parties.length > 1 ? " · kul " + parties.length : ""));
+      setVal("setValQr", qrSettings.upiId
+        ? qrSettings.upiId + (qrSettings.enabledDefault ? " · har bill me on" : "")
+        : "UPI ID set nahi hai");
+      setVal("setValFormat", "Bill No. " + (persisted.billPrefix || "") + "… · subject line");
+      var g = (typeof googleMeta !== "undefined" && googleMeta) ? googleMeta : null;
+      setVal("setValGoogle", g && g.email ? g.email : "Sign in karo, backup khud hoga");
+      setVal("setValBackup", savedBills.length + " saved bill · file backup / reset");
+    }catch(e){}
+  }
+  function showSetSection(id, instant){
+    if(!SET_TITLES[id]) id = null;
+    setSection = id;
+    var drawer = $("drawer");
+    var list = $("setListView"), detail = $("setDetailView");
+    var hiding = id ? list : detail;
+    if(hiding && document.activeElement && hiding.contains(document.activeElement))
+      document.activeElement.blur();
+    drawer.setAttribute("data-view", id ? "detail" : "list");
+    document.querySelectorAll("[data-set-pane]").forEach(function(pane){
+      pane.classList.toggle("active", pane.getAttribute("data-set-pane") === id);
+    });
+    if(list){
+      list.setAttribute("aria-hidden", id ? "true" : "false");
+      try{ list.inert = !!id; }catch(e){}
+    }
+    if(detail){
+      detail.setAttribute("aria-hidden", id ? "false" : "true");
+      try{ detail.inert = !id; }catch(e){}
+      if(id) detail.scrollTop = 0;
+    }
+    drawer.classList.toggle("scrolled", ((id ? detail : list) || {}).scrollTop > 6);
+    setDrawerTitle(id ? SET_TITLES[id] : "Advance Settings", instant);
+    if(!id) refreshSetListValues();
+    scheduleSessionSave();
+  }
+  function showSetList(focusRow){
+    var prev = setSection;
+    showSetSection(null);
+    if(focusRow && prev){
+      var row = document.querySelector('[data-set-open="' + prev + '"]');
+      if(row) try{ row.focus({preventScroll:true}); }catch(e){}
+    }
+  }
+  function openDrawerFn(section){
+    var wasOpen = drawerOpen;
     drawerOpen = true;
     setBubble("settings");
     renderGoogleUI();
     document.body.classList.add("sheet-open");
-    $("drawer").classList.add("open");
+    var drawer = $("drawer");
+    if(!wasOpen){
+      /* band drawer seedha section par khule to track slide na kare —
+         drawer ka apna slide-in hi kaafi hai */
+      drawer.classList.add("set-noanim");
+      showSetSection(section || null, true);
+      void drawer.offsetWidth;
+      drawer.classList.remove("set-noanim");
+    }else{
+      showSetSection(section || null);
+    }
+    drawer.classList.add("open");
     $("drawerBg").classList.add("open");
-    $("drawer").setAttribute("aria-hidden", "false");
+    drawer.setAttribute("aria-hidden", "false");
     scheduleSessionSave();
-    try{ $("closeDrawer").focus({preventScroll:true}); }catch(e){}
+    try{ $(section ? "drawerBack" : "closeDrawer").focus({preventScroll:true}); }catch(e){}
   }
   function closeDrawerFn(){
     drawerOpen = false;
@@ -6005,9 +6288,16 @@
     bubbleHomeSoon();
     try{ $("openDrawer").focus({preventScroll:true}); }catch(e){}
   }
-  $("openDrawer").addEventListener("click", openDrawerFn);
+  $("openDrawer").addEventListener("click", function(){ openDrawerFn(); });
   $("closeDrawer").addEventListener("click", closeDrawerFn);
   $("drawerBg").addEventListener("click", closeDrawerFn);
+  $("setListView").addEventListener("click", function(e){
+    var row = e.target.closest ? e.target.closest("[data-set-open]") : null;
+    if(!row) return;
+    showSetSection(row.getAttribute("data-set-open"));
+    try{ $("drawerBack").focus({preventScroll:true}); }catch(err){}
+  });
+  $("drawerBack").addEventListener("click", function(){ showSetList(true); });
 
   function renderSidebarItems(){
     var names = ["1 — RIMLESS", "2 — DIAMOND CUT"];
@@ -6118,12 +6408,11 @@
     syncFormSaveButtons();
   }
   function openPartyManager(focusForm){
-    openDrawerFn();
-    setTimeout(function(){
-      var el = $("partiesTitle");
-      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
-      if(focusForm) setTimeout(function(){ $("partyFormName").focus(); }, 80);
-    }, 80);
+    openDrawerFn("parties");
+    if(focusForm) setTimeout(function(){
+      $("partyForm").scrollIntoView({block:"center", behavior:"smooth"});
+      setTimeout(function(){ $("partyFormName").focus(); }, 260);
+    }, 480);
   }
   $("wParty").addEventListener("change", function(){ selectParty($("wParty").value); });
   $("addPartyBtn").addEventListener("click", function(){
@@ -6668,12 +6957,11 @@
     syncFormSaveButtons();
   }
   function openProfileManager(focusForm){
-    openDrawerFn();
-    setTimeout(function(){
-      var el = $("profilesTitle");
-      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
-      if(focusForm) setTimeout(function(){ $("profileFormName").focus(); }, 80);
-    }, 80);
+    openDrawerFn("profiles");
+    if(focusForm) setTimeout(function(){
+      $("profileForm").scrollIntoView({block:"center", behavior:"smooth"});
+      setTimeout(function(){ $("profileFormName").focus(); }, 260);
+    }, 480);
   }
   $("profileSwitch").addEventListener("change", function(){
     switchProfile($("profileSwitch").value);
@@ -8489,11 +8777,7 @@
   function openGoogleSettings(){
     if(helpOpen) closeHelpFn();
     if(billsOpen) closeBillsFn();
-    openDrawerFn();
-    setTimeout(function(){
-      var el = $("googleBackupTitle");
-      if(el) el.scrollIntoView({block:"start", behavior:"auto"});
-    }, 80);
+    openDrawerFn("google");
   }
   $("billsGoogleBar").addEventListener("click", openGoogleSettings);
   var helpGoogleBtn = $("helpOpenGoogle");
@@ -9052,7 +9336,7 @@
       });
     }
     window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
-    [["drawer",".drawer-body"],["helpSheet",".help-body"],["billsSheet",".bills-body"]].forEach(function(pair){
+    [["drawer","#setListView"],["drawer","#setDetailView"],["helpSheet",".help-body"],["billsSheet",".bills-body"]].forEach(function(pair){
       var sheet=document.getElementById(pair[0]); if(!sheet) return;
       var body=sheet.querySelector(pair[1]); if(!body) return;
       body.addEventListener("scroll", function(){
