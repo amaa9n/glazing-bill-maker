@@ -14,7 +14,7 @@
      gehri tint + gradual blur wali patti (.edge-blur) readability deti hai. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Glazing Centre">
-<link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2YyZjJmNyIsImNhdGVnb3JpZXMiOlsiZmluYW5jZSIsInByb2R1Y3Rpdml0eSJdLCJkZXNjcmlwdGlvbiI6IkdMQVpJTkcgQ0VOVFJFIG1vbnRobHkgYmlsbCDigJQgNCBzYXdhYWwsIGJpbGwgcmVhZHkuIFBERiwgV29yZCBhdXIgSW1hZ2UgZG93bmxvYWQsIGJpbmEgbG9naW4sIG9mZmxpbmUgYmhpLiIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiZGlzcGxheV9vdmVycmlkZSI6WyJzdGFuZGFsb25lIiwibWluaW1hbC11aSJdLCJpY29ucyI6W3sicHVycG9zZSI6ImFueSIsInNpemVzIjoiMTgweDE4MCIsInNyYyI6Imljb24tMTgwLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoibWFza2FibGUiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dLCJpZCI6Ii4uLyIsImxhbmciOiJoaSIsIm5hbWUiOiJHbGF6aW5nIENlbnRyZSDigJQgQmlsbCBNYWtlciIsInNjb3BlIjoiLi4vIiwic2hvcnRfbmFtZSI6IkdsYXppbmcgQ2VudHJlIiwic3RhcnRfdXJsIjoiLi4vIiwidGhlbWVfY29sb3IiOiIjZjJmMmY3In0=">
+<link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2RmZjJmZiIsImNhdGVnb3JpZXMiOlsiZmluYW5jZSIsInByb2R1Y3Rpdml0eSJdLCJkZXNjcmlwdGlvbiI6IkdMQVpJTkcgQ0VOVFJFIG1vbnRobHkgYmlsbCDigJQgNCBzYXdhYWwsIGJpbGwgcmVhZHkuIFBERiwgV29yZCBhdXIgSW1hZ2UgZG93bmxvYWQsIGJpbmEgbG9naW4sIG9mZmxpbmUgYmhpLiIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiZGlzcGxheV9vdmVycmlkZSI6WyJmdWxsc2NyZWVuIiwic3RhbmRhbG9uZSIsIm1pbmltYWwtdWkiXSwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE4MHgxODAiLCJzcmMiOiJpY29uLTE4MC5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwiaWQiOiIuLi8iLCJsYW5nIjoiaGkiLCJuYW1lIjoiR2xhemluZyBDZW50cmUg4oCUIEJpbGwgTWFrZXIiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJHbGF6aW5nIENlbnRyZSIsInN0YXJ0X3VybCI6Ii4uLyIsInRoZW1lX2NvbG9yIjoiI2RmZjJmZiJ9">
 <script>
   /* home-screen (standalone) mode pehle paint se pehle pakdo, taaki
      edge-to-edge blur pattiyan bina layout shift ke lag jayein.
@@ -30,7 +30,7 @@
   }catch(e){}
   try{
     var THEME_META = {
-      light:["#f2f2f7","light"], dark:["#060a14","dark"], blue:["#dff2ff","light"],
+      light:["#f2f2f7","light"], dark:["#101a30","dark"], blue:["#dff2ff","light"],
       green:["#dcf6e4","light"], yellow:["#ffedb8","light"], orange:["#ffdfc2","light"]
     };
     var savedTheme = localStorage.getItem("bill-maker-theme-v1");
@@ -2575,6 +2575,154 @@
     .nav .btn:first-child:not(.grow){flex-basis:104px}
     .party-row .btn{padding:0 12px}
   }
+
+  /* ============================================================
+     OVERFLOW FIX — screenshot wali gadbadein (right side se card
+     bahar, date fields overlap, action bar subject line par)
+     Root cause: iOS Safari date/month input apni intrinsic
+     min-width (~187px) rakhta hai aur width:100% ko ignore karta
+     hai — do date fields card ko screen se bahar dhakel dete the
+     aur ek dusre par chadh jaate the. Upar se sticky action bar
+     scroll par content ke upar aa jaata tha, glass ke peeche
+     text dikhta tha. Neeche: har cheez phone width ke andar,
+     date fields asli shrink, action bar content ke BAAAD
+     in-flow (kabhi upar nahi chadhega).
+     ============================================================ */
+  html,body{overflow-x:clip;max-width:100%}
+  .wrap{width:100%;max-width:1240px}
+  .layout,.wizard,.topbar,.panel,.preview-col{min-width:0;max-width:100%}
+  .layout>*,.wizard>*,.panel.active>*,.topbar>*{min-width:0;max-width:100%}
+  .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%}
+  .grid2>*{min-width:0;max-width:100%}
+  input,select,textarea{min-width:0;max-width:100%}
+  /* iOS date/month: intrinsic width band, cell ke andar hi rahe */
+  input[type="date"],input[type="month"]{
+    -webkit-appearance:none;appearance:none;
+    display:block;width:100%;min-width:0;max-width:100%;
+    text-align:center;padding:0 8px;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="month"]::-webkit-date-and-time-value{
+    text-align:center;margin:0 auto;min-width:0;
+  }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="month"]::-webkit-datetime-edit{padding:0}
+  /* flex rows ke andar ke hisse kabhi row ko bahar na dhakelen */
+  .big-input input{flex:1 1 auto;min-width:0;width:auto}
+  .party-row select,.profile-switch select{flex:1 1 auto;min-width:0}
+  .pay-link input,#wFileName{flex:1 1 auto;min-width:0}
+  .brandline{min-width:0;max-width:100%}
+  .brandline>div:last-child{min-width:0;overflow:hidden}
+  .brandline .eyebrow,.brandline .b1{overflow:hidden;text-overflow:ellipsis}
+  .prefix-row{flex-wrap:wrap}
+  .prefix-chip{max-width:100%}
+  .pay-head{flex-wrap:wrap}
+  .qr-upload-row .btn{white-space:normal;line-height:20px}
+  .bills-tools>*{min-width:0}
+  .subject-preview{margin-bottom:16px;overflow-wrap:anywhere}
+  .panel.active>.err{margin-bottom:16px}
+  .full-bill{overflow-wrap:anywhere}
+
+  @media (max-width:560px){
+    .wrap{
+      padding:max(16px,env(safe-area-inset-top,0px)) var(--margin)
+        calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    }
+    /* upar wali patti thodi compact — screen par jagah bache */
+    .topbar{gap:12px;padding:14px}
+    .brandmark{width:38px;height:38px;border-radius:12px}
+    .bubble-menu{height:54px}
+    .bubble-item .blabel{bottom:3px}
+    .profile-switch .btn{padding:0 12px;font-size:14.5px}
+    .profile-switch select{font-size:14.5px}
+    /* month chips: text kinaron ko na chhuye */
+    .chip{font-size:12.5px;padding:0 2px;overflow:hidden;text-overflow:ellipsis}
+    .grid2{gap:12px}
+    .grid2 label{font-size:11.5px;line-height:16px}
+    input[type="date"],input[type="month"]{font-size:15px}
+    .party-row .btn{padding:0 12px;font-size:14px}
+    /* action bar: sticky/floating BAND — content ke baad, hamesha
+       poora dikhega, kisi line par kabhi nahi chadhega. Chhoti
+       screen par margin-top:auto use card ke neeche rakhta hai,
+       lambi screen par 16px gap ke saath scroll ke end par. */
+    .nav{
+      position:static;bottom:auto;z-index:auto;
+      margin-top:auto;padding:8px;gap:8px;width:100%;
+    }
+    .panel.active>.nav{margin-top:auto}
+    .panel.active>*:nth-last-child(2){margin-bottom:16px}
+    /* nav se pehle wale block ke neeche hamesha 16 ka gap */
+    .party-picker,.amount-live,.extra-ask,.off-note,.zero-note,.running{margin-bottom:16px}
+    .wizard{padding-bottom:16px}
+  }
+  @media (max-width:380px){
+    .chip{font-size:12px}
+    .grid2{gap:8px}
+    input[type="date"],input[type="month"]{font-size:14px;padding:0 4px}
+    .profile-switch .btn{padding:0 10px;font-size:13.5px}
+    .party-row .btn{font-size:13.5px}
+  }
+
+  /* ============================================================
+     FULL-SCREEN / EDGE-TO-EDGE FIX — upar black band band,
+     gradual blur sirf UPAR (Dynamic Island ke paas), neeche nahi
+     Root cause: jab iOS status-bar band reserve karta hai to
+     safe-area-inset-top 0 aata hai — tab status-strip ki 14px
+     patti (dark theme me kaali) upar band ban jaati thi, upar
+     wale blur ke mask sat=0 se turant transparent ho jaate the
+     (blur gayab), aur neeche wala blur sabse zyada dikhta tha.
+     Ab: koi painted band nahi, wallpaper fixed layer se poori
+     screen par, blur band ki height kam-se-kam 47px base par
+     (island ki jagah) aur sirf scroll par naram fade-in —
+     bilkul iOS scroll-edge effect jaisa. Neeche blur band.
+     ============================================================ */
+  .status-strip{display:none !important}
+  .edge-blur.bottom{display:none !important}
+  .edge-blur.top{
+    --sat:max(env(safe-area-inset-top,0px),47px);
+    height:calc(var(--sat) + 56px);
+    opacity:0;transition:opacity .35s cubic-bezier(.32,.72,0,1);
+  }
+  body.scrolled .edge-blur.top{opacity:1}
+  /* tint halki — status text padhe, par kaali patti na bane */
+  .edge-blur.top::after{
+    background:linear-gradient(to bottom,
+      rgba(var(--edge-tint-rgb),.20) 0,
+      rgba(var(--edge-tint-rgb),.08) calc(var(--sat)*.75),
+      rgba(var(--edge-tint-rgb),0) calc(var(--sat) + 56px));
+  }
+  @media (max-width:900px){
+    /* island ke neeche sirf 12 ka saans — upar khaali kaala gap nahi */
+    html.standalone-app .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .edge-blur.top{transition:none}
+  }
+  /* saved-bill card: title span inline tha, isliye sub-text ek-ek
+     shabd me toot raha tha — title/sub block, amt apni jagah */
+  .bill-card .bc-title,.bill-card .bc-sub{display:block;max-width:100%}
+  .bill-card .bc-sub{overflow-wrap:break-word}
+  .bill-card .bc-amt span{white-space:nowrap}
+  .detail-top .dt-title{display:block;max-width:100%}
+  @media (max-width:560px){
+    /* phone par amount title ke neeche — main text ko poori width */
+    .bill-card{
+      display:grid;gap:6px 12px;align-items:center;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      grid-template-areas:"ic main chev" "ic amt chev";
+    }
+    .bill-card .bc-ic{grid-area:ic;width:44px;height:44px}
+    .bill-card .bc-main{grid-area:main}
+    .bill-card .bc-amt{
+      grid-area:amt;text-align:left;
+      display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+    }
+    .bill-card .bc-amt b,.bill-card .bc-amt span{display:inline;margin:0}
+    .bill-card .bc-chev{grid-area:chev}
+    .bill-card .bc-title{font-size:15px;line-height:22px}
+  }
+  /* toast sikudte waqt text kata hua na dikhe — fade ke saath gayab */
+  .toast.leaving .island-text{visibility:hidden}
 
 </style>
 </head>
@@ -7639,7 +7787,7 @@
      theme ke hisaab se. Bill preview/export isse kabhi nahi badalta. */
   var THEME_META = {
     light:{label:"Light", color:"#f2f2f7", scheme:"light"},
-    dark:{label:"Dark", color:"#060a14", scheme:"dark"},
+    dark:{label:"Dark", color:"#101a30", scheme:"dark"},
     blue:{label:"Blue", color:"#dff2ff", scheme:"light"},
     green:{label:"Light Green", color:"#dcf6e4", scheme:"light"},
     yellow:{label:"Yellow", color:"#ffedb8", scheme:"light"},
